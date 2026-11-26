@@ -372,6 +372,104 @@ document.querySelector(".mobile-menu-toggle")?.addEventListener("click", event =
     menu?.classList.toggle("is-open", open);
 });
 
+const siteHeader = document.querySelector(".site-header");
+function actualizarEstadoHeaderScroll() {
+    if (!siteHeader) return;
+    siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+}
+actualizarEstadoHeaderScroll();
+window.addEventListener("scroll", actualizarEstadoHeaderScroll, { passive: true });
+
+document.querySelectorAll("[data-smooth-scroll]").forEach(enlace => {
+    enlace.addEventListener("click", event => {
+        const selectorDestino = enlace.getAttribute("data-smooth-scroll") || enlace.getAttribute("href");
+        const destino = selectorDestino && selectorDestino.startsWith("#")
+            ? document.querySelector(selectorDestino)
+            : null;
+        if (!destino) return;
+        event.preventDefault();
+        destino.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+});
+
+let categoriaPendienteDock = null;
+
+function renderizarProductosFiltradosEnCatalogo(productos, categoriaSeleccionada) {
+    limpiarContenedor(catalogoContainer);
+    const productosFiltrados = (Array.isArray(productos) ? productos : []).filter(producto =>
+        producto?.activo === true && coincideCategoria(producto, categoriaSeleccionada)
+    );
+
+    if (productosFiltrados.length === 0) {
+        const estado = document.createElement("div");
+        estado.className = "no-products";
+        const titulo = document.createElement("h3");
+        titulo.textContent = "No hay productos disponibles";
+        const descripcion = document.createElement("p");
+        descripcion.textContent = "Actualmente no tenemos productos disponibles en esta categoría.";
+        estado.append(titulo, descripcion);
+        catalogoContainer?.appendChild(estado);
+        return;
+    }
+
+    productosFiltrados.forEach(producto => {
+        const tarjeta = document.createElement("article");
+        tarjeta.classList.add("product-card");
+        tarjeta.innerHTML = `
+            <div class="product-image">
+                <img src="" alt="${window.escapeHTML(producto.nombre)}">
+            </div>
+            <div class="product-info">
+                <h3>${window.escapeHTML(producto.nombre)}</h3>
+                <p>${window.escapeHTML(producto.descripcion)}</p>
+                <span class="product-price">S/ ${window.escapeHTML(Number(producto.precio || 0).toFixed(2))}</span>
+                <a href="#" class="product-button" data-id="${window.escapeHTML(producto.id)}">Ver producto</a>
+            </div>
+        `;
+        catalogoContainer?.appendChild(tarjeta);
+        prepararTarjetaProducto(tarjeta, producto);
+    });
+}
+
+function seleccionarCategoriaDesdeDock(categoriaSeleccionada, { scroll = true } = {}) {
+    if (!categoriaSeleccionada) return;
+    const seccionCatalogo = document.getElementById("catalogo-completo");
+    seccionCatalogo?.classList.add("is-visible");
+
+    const botonesFiltro = document.querySelectorAll(".catalog-filter");
+    botonesFiltro.forEach(boton => boton.classList.remove("active"));
+    const filtroCorrespondiente = Array.from(botonesFiltro).find(
+        boton => normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaSeleccionada)
+    );
+    if (filtroCorrespondiente) filtroCorrespondiente.classList.add("active");
+
+    document.querySelectorAll(".category-card[data-categoria]").forEach(boton => {
+        const activa = normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaSeleccionada);
+        boton.classList.toggle("is-active", activa);
+        boton.setAttribute("aria-pressed", String(activa));
+    });
+
+    if (productosCatalogoCargado && !productosCatalogoError) {
+        categoriaPendienteDock = null;
+        renderizarProductosFiltradosEnCatalogo(productosDisponibles, categoriaSeleccionada);
+    } else if (!productosCatalogoCargado) {
+        categoriaPendienteDock = categoriaSeleccionada;
+        mostrarSkeletons(catalogoContainer, 6);
+    }
+
+    if (scroll) {
+        seccionCatalogo?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+document.querySelectorAll(".category-card").forEach(categoria => {
+    if (categoria.dataset.action === "open-special-customization") return;
+    categoria.addEventListener("click", event => {
+        event.preventDefault();
+        seleccionarCategoriaDesdeDock(categoria.dataset.categoria, { scroll: true });
+    });
+});
+
 document.querySelectorAll("[data-featured-filter]").forEach(link => link.addEventListener("click", event => {
     event.preventDefault();
     const fullCatalog = document.getElementById("catalogo-completo");
@@ -435,85 +533,6 @@ fetch(`${window.SUBLI_API_URL}/productos`, {
         actualizarFiltrosCategoriasAdicionales(productosDisponibles);
 
         limpiarContenedor(contenedorProductos);
-                const categorias = document.querySelectorAll(".category-card");
-
-        categorias.forEach(categoria => {
-            if (categoria.dataset.action === "open-special-customization") return;
-
-            categoria.addEventListener("click", function(event) {
-
-                event.preventDefault();
-
-                document.getElementById("catalogo-completo").classList.add("is-visible");
-
-                const categoriaSeleccionada = this.dataset.categoria;
-
-                const filtrosCatalogo = document.querySelectorAll(".catalog-filter");
-
-filtrosCatalogo.forEach(boton => {
-    boton.classList.remove("active");
-});
-
-const filtroCorrespondiente = Array.from(filtrosCatalogo).find(
-    boton => boton.dataset.categoria === categoriaSeleccionada
-);
-
-if (filtroCorrespondiente) {
-    filtroCorrespondiente.classList.add("active");
-}
-
-                document.querySelectorAll(".category-card").forEach(boton => boton.classList.toggle("is-active", boton === this));
-                const productosFiltrados = productos.filter(producto =>
-                    producto.activo === true && coincideCategoria(producto, categoriaSeleccionada)
-                );
-
-                limpiarContenedor(catalogoContainer);
-
-                productosFiltrados.forEach(producto => {
-
-                    const tarjeta = document.createElement("article");
-
-                    tarjeta.classList.add("product-card");
-
-                    tarjeta.innerHTML = `
-                        <div class="product-image">
-
-                            <img 
-                                src=""
-                                alt="${window.escapeHTML(producto.nombre)}"
-                            >
-
-                        </div>
-
-                        <div class="product-info">
-
-                            <h3>${window.escapeHTML(producto.nombre)}</h3>
-
-                            <p>${window.escapeHTML(producto.descripcion)}</p>
-
-                            <span class="product-price">
-                                S/ ${window.escapeHTML(producto.precio.toFixed(2))}
-                            </span>
-
-                            <a href="#" class="product-button" data-id="${window.escapeHTML(producto.id)}">
-    Ver producto
-</a>
-
-                        </div>
-                    `;
-
-                    catalogoContainer.appendChild(tarjeta);
-                    prepararTarjetaProducto(tarjeta, producto);
-
-                });
-
-                document.getElementById("catalogo-completo")?.scrollIntoView({
-                    behavior: "smooth"
-                });
-
-            });
-
-        });
 
         if (!buscando) {
         const productosActivos = productos.filter(producto => producto.activo === true);
@@ -570,9 +589,18 @@ if (filtroCorrespondiente) {
             contenedorProductos.appendChild(estado);
         }
 
-        renderizarCatalogoCompleto(
-            productosActivos
-        );
+        if (categoriaPendienteDock) {
+            const categoriaAplicar = categoriaPendienteDock;
+            categoriaPendienteDock = null;
+            renderizarProductosFiltradosEnCatalogo(productosDisponibles, categoriaAplicar);
+        } else {
+            renderizarCatalogoCompleto(
+                productosActivos
+            );
+        }
+        if (buscador && document.activeElement === buscador && buscador.value.trim()) {
+            renderizarLiveSearch(buscador.value);
+        }
 }
     })
 
@@ -588,6 +616,9 @@ if (filtroCorrespondiente) {
     productosCatalogoCargado = true;
     productosCatalogoError = true;
     renderizarFavoritos();
+    if (buscador && document.activeElement === buscador && buscador.value.trim()) {
+        renderizarLiveSearch(buscador.value);
+    }
 
 });
 
@@ -1483,6 +1514,10 @@ modal?.addEventListener("click", function (event) {
 
 document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
+    if (liveSearchDropdown && !liveSearchDropdown.hidden) {
+        cerrarLiveSearch();
+        return;
+    }
     if (specialCustomizationModal?.classList.contains("is-open")) cerrarModalPersonalizacionEspecial();
     else if (wishlistModal?.classList.contains("is-open")) cerrarPanelFavoritos();
     else if (modal.classList.contains("is-open")) cerrarModalProducto();
@@ -1496,19 +1531,214 @@ document.addEventListener("keydown", event => {
 
 
     // =====================================================
-// BUSCADOR
+// BUSCADOR Y LIVE SEARCH DROPDOWN
 // =====================================================
 
+const searchBox = document.getElementById("search-box");
 const buscador = document.getElementById("buscador");
 const btnBuscar = document.getElementById("btn-buscar");
+const liveSearchDropdown = document.getElementById("live-search-dropdown");
+
+function normalizarTextoBusqueda(valor) {
+    return String(valor || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
+function filtrarProductosPorTexto(lista, consulta) {
+    const termino = normalizarTextoBusqueda(consulta);
+    if (!termino) return [];
+    return (Array.isArray(lista) ? lista : []).filter(producto => {
+        if (producto?.activo !== true) return false;
+        const nombre = normalizarTextoBusqueda(producto.nombre);
+        const categoria = normalizarTextoBusqueda(producto.categoria);
+        const descripcion = normalizarTextoBusqueda(producto.descripcion);
+        return nombre.includes(termino) || categoria.includes(termino) || descripcion.includes(termino);
+    });
+}
+
+function cerrarLiveSearch() {
+    if (!liveSearchDropdown) return;
+    liveSearchDropdown.hidden = true;
+    buscador?.setAttribute("aria-expanded", "false");
+}
+
+function renderizarLiveSearch(consultaRaw) {
+    if (!liveSearchDropdown || !buscador) return;
+    const consulta = String(consultaRaw || "").trim();
+    if (!consulta) {
+        cerrarLiveSearch();
+        return;
+    }
+
+    liveSearchDropdown.replaceChildren();
+    liveSearchDropdown.hidden = false;
+    buscador.setAttribute("aria-expanded", "true");
+
+    if (!productosCatalogoCargado) {
+        const cargando = document.createElement("div");
+        cargando.className = "live-search-empty";
+        const titulo = document.createElement("strong");
+        titulo.textContent = "Buscando productos…";
+        const detalle = document.createElement("span");
+        detalle.textContent = "Cargando catálogo de SUBLI-INCA";
+        cargando.append(titulo, detalle);
+        liveSearchDropdown.appendChild(cargando);
+        return;
+    }
+
+    if (productosCatalogoError && productosDisponibles.length === 0) {
+        const errorBox = document.createElement("div");
+        errorBox.className = "live-search-empty";
+        const titulo = document.createElement("strong");
+        titulo.textContent = "Catálogo temporalmente sin conexión";
+        const detalle = document.createElement("span");
+        detalle.textContent = "Inicia el servidor backend para buscar productos en vivo.";
+        errorBox.append(titulo, detalle);
+        liveSearchDropdown.appendChild(errorBox);
+        return;
+    }
+
+    const coincidencias = filtrarProductosPorTexto(productosDisponibles, consulta);
+
+    const header = document.createElement("div");
+    header.className = "live-search-header";
+    const etiqueta = document.createElement("span");
+    etiqueta.textContent = `Resultados para «${consulta}»`;
+    const contador = document.createElement("strong");
+    contador.textContent = `${coincidencias.length} ${coincidencias.length === 1 ? "producto" : "productos"}`;
+    header.append(etiqueta, contador);
+    liveSearchDropdown.appendChild(header);
+
+    if (coincidencias.length === 0) {
+        const vacio = document.createElement("div");
+        vacio.className = "live-search-empty";
+        const titulo = document.createElement("strong");
+        titulo.textContent = `No encontramos coincidencias para «${consulta}»`;
+        const sugerencia = document.createElement("span");
+        sugerencia.textContent = "Prueba con: polos, tazas, tomatodos, cojines o regalos.";
+        vacio.append(titulo, sugerencia);
+        liveSearchDropdown.appendChild(vacio);
+        return;
+    }
+
+    const lista = document.createElement("div");
+    lista.className = "live-search-list";
+
+    coincidencias.slice(0, 6).forEach(producto => {
+        const item = document.createElement("div");
+        item.className = "live-search-item";
+        item.setAttribute("role", "option");
+
+        const thumb = document.createElement("img");
+        thumb.className = "live-search-thumb";
+        thumb.alt = producto.nombre || "Producto SUBLI-INCA";
+        configurarImagenProducto(thumb, producto);
+
+        const info = document.createElement("div");
+        info.className = "live-search-info";
+        const nombre = document.createElement("p");
+        nombre.className = "live-search-name";
+        nombre.textContent = producto.nombre || "Producto personalizado";
+
+        const meta = document.createElement("div");
+        meta.className = "live-search-meta";
+        const precio = document.createElement("span");
+        precio.className = "live-search-price";
+        precio.textContent = `S/ ${Number(producto.precio || 0).toFixed(2)}`;
+        meta.appendChild(precio);
+        if (producto.categoria) {
+            const categoria = document.createElement("span");
+            categoria.textContent = `· ${producto.categoria}`;
+            meta.appendChild(categoria);
+        }
+        info.append(nombre, meta);
+
+        const abrirDetalle = () => {
+            cerrarLiveSearch();
+            abrirVistaProducto(producto.id, buscador);
+        };
+        thumb.addEventListener("click", abrirDetalle);
+        info.addEventListener("click", abrirDetalle);
+
+        const acciones = document.createElement("div");
+        acciones.className = "live-search-actions";
+
+        const btnAgregar = document.createElement("button");
+        btnAgregar.type = "button";
+        btnAgregar.className = "live-search-btn live-search-btn-add";
+        btnAgregar.textContent = "+ Agregar";
+        btnAgregar.setAttribute("aria-label", `Agregar ${producto.nombre || "producto"} al carrito`);
+        btnAgregar.addEventListener("click", event => {
+            event.stopPropagation();
+            agregarProductoAlCarrito(producto);
+            btnAgregar.textContent = "✓ Listo";
+            btnAgregar.classList.add("is-added");
+            window.setTimeout(() => {
+                btnAgregar.textContent = "+ Agregar";
+                btnAgregar.classList.remove("is-added");
+            }, 1200);
+        });
+
+        const btnVer = document.createElement("button");
+        btnVer.type = "button";
+        btnVer.className = "live-search-btn live-search-btn-view";
+        btnVer.textContent = "Ver";
+        btnVer.setAttribute("aria-label", `Ver detalles de ${producto.nombre || "producto"}`);
+        btnVer.addEventListener("click", event => {
+            event.stopPropagation();
+            abrirDetalle();
+        });
+
+        acciones.append(btnAgregar, btnVer);
+        item.append(thumb, info, acciones);
+        lista.appendChild(item);
+    });
+
+    liveSearchDropdown.appendChild(lista);
+
+    const footer = document.createElement("button");
+    footer.type = "button";
+    footer.className = "live-search-footer";
+    footer.textContent = `Ver todos los resultados (${coincidencias.length}) →`;
+    footer.addEventListener("click", () => {
+        cerrarLiveSearch();
+        btnBuscar?.click();
+    });
+    liveSearchDropdown.appendChild(footer);
+}
+
+buscador?.addEventListener("input", () => {
+    renderizarLiveSearch(buscador.value);
+});
+
+buscador?.addEventListener("focus", () => {
+    if (buscador.value.trim()) {
+        renderizarLiveSearch(buscador.value);
+    }
+});
 
 buscador?.addEventListener("keydown", event => {
-    if (event.key === "Enter") btnBuscar?.click();
+    if (event.key === "Enter") {
+        cerrarLiveSearch();
+        btnBuscar?.click();
+    } else if (event.key === "Escape") {
+        cerrarLiveSearch();
+    }
+});
+
+document.addEventListener("click", event => {
+    if (liveSearchDropdown && !liveSearchDropdown.hidden && !searchBox?.contains(event.target)) {
+        cerrarLiveSearch();
+    }
 });
 
 btnBuscar?.addEventListener("click", function () {
+    cerrarLiveSearch();
 
-    const texto = buscador.value.toLowerCase().trim();
+    const texto = normalizarTextoBusqueda(buscador.value);
     buscando = true;
     if (texto === "") {
     location.reload();
@@ -1525,30 +1755,14 @@ btnBuscar?.addEventListener("click", function () {
 
             limpiarContenedor(contenedorProductos);
 
-    productosDisponibles = Array.isArray(productos) ? productos : [];
-    const productosEncontrados = productos.filter(producto => {
+    const productosEncontrados = filtrarProductosPorTexto(productosDisponibles, texto);
 
-    if (producto.activo !== true) {
-        return false;
-    }
-
-    const nombre = producto.nombre.toLowerCase();
-
-    const categoria = producto.categoria
-        ? producto.categoria.toLowerCase()
-        : "";
-
-    const descripcion = producto.descripcion
-        ? producto.descripcion.toLowerCase()
-        : "";
-
-    return (
-        nombre.includes(texto) ||
-        categoria.includes(texto) ||
-        descripcion.includes(texto)
-    );
-
-});
+            if (productosEncontrados.length === 0) {
+                const estado = document.createElement("p");
+                estado.className = "no-products";
+                estado.textContent = `No se encontraron productos para "${buscador.value.trim()}".`;
+                contenedorProductos.appendChild(estado);
+            }
 
             productosEncontrados.forEach(producto => {
 
@@ -1715,8 +1929,10 @@ filtrosCatalogo?.addEventListener("click", event => {
     const categoriaSeleccionada = filtro.dataset.categoria;
     document.querySelectorAll(".catalog-filter").forEach(boton => boton.classList.remove("active"));
     filtro.classList.add("active");
-    document.querySelectorAll(".category-card").forEach(boton => {
-        boton.classList.toggle("is-active", boton.dataset.categoria === categoriaSeleccionada);
+    document.querySelectorAll(".category-card[data-categoria]").forEach(boton => {
+        const activa = normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaSeleccionada);
+        boton.classList.toggle("is-active", activa);
+        boton.setAttribute("aria-pressed", String(activa));
     });
 
     mostrarSkeletons(catalogoContainer, 6);

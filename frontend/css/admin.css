@@ -3595,3 +3595,62 @@ body {
     grid-template-columns:1fr
   }
 }
+.image-upload-preview {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:6px;
+  padding:8px 10px;
+  border:1px solid #ffffff1a;
+  border-radius:10px;
+  background:#12131c
+}
+.image-upload-preview[hidden] {
+  display:none
+}
+.image-upload-preview img {
+  width:52px;
+  height:52px;
+  flex:0 0 52px;
+  border-radius:8px;
+  border:1px solid #ffffff1a;
+  object-fit:cover;
+  background:#0b0b12
+}
+.image-upload-meta {
+  display:grid;
+  gap:3px;
+  min-width:0
+}
+.image-upload-meta strong {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#f8fafc;
+  font-size:11px;
+  font-weight:600
+}
+.image-optimization-badge {
+  display:inline-flex;
+  width:fit-content;
+  max-width:100%;
+  align-items:center;
+  padding:2px 7px;
+  border:1px solid #69c78d40;
+  border-radius:999px;
+  color:#86efac;
+  background:#16a34a1f;
+  font-size:10px;
+  font-weight:600;
+  line-height:1.35
+}
+.image-optimization-badge.is-pending {
+  border-color:#e5a91a45;
+  color:#f5c955;
+  background:#e5a91a1a
+}
+.image-optimization-badge.is-error {
+  border-color:#f8717145;
+  color:#fda4af;
+  background:#dc26261f
+}

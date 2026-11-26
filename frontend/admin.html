@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/admin.css?v=21">
+  <link rel="stylesheet" href="css/admin.css?v=22">
 </head>
 <body>
   <div class="admin-app">
@@ -314,7 +314,15 @@
         <label>Categoria<select id="product-category" required><option value="">Selecciona una categoría</option><option>Polos</option><option>Tomatodos</option><option>Termos</option><option>Llaveros</option><option>Pijamas</option><option>Otros</option></select></label>
         <label class="form-span-2">Descripción<textarea id="product-description" rows="3" maxlength="600"></textarea></label>
         <label>Precio (S/)<input id="product-price" type="number" min="0" step="0.01" required></label>
-        <label>Imagen<input id="product-image" type="file" accept="image/jpeg,image/png"><small id="product-image-current">En creación, la imagen es obligatoria.</small></label>
+        <label>Imagen<input id="product-image" type="file" accept="image/jpeg,image/png,image/webp"><small id="product-image-current">En creación, la imagen es obligatoria.</small>
+          <div class="image-upload-preview" id="product-image-preview" hidden>
+            <img id="product-image-preview-img" alt="Vista previa del producto">
+            <div class="image-upload-meta">
+              <strong id="product-image-preview-name"></strong>
+              <span class="image-optimization-badge" id="product-image-stats"></span>
+            </div>
+          </div>
+        </label>
         <div class="form-section-title form-span-2">Receta de inventario por unidad</div>
         <label>Insumo base<select id="product-base-stock"><option value="">Sin insumo base</option></select></label>
         <label>Unidades por producto<input id="product-base-quantity" type="number" min="0" step="0.1" value="1"></label>
@@ -342,7 +350,15 @@
         <label>Cantidad<input id="order-quantity" type="number" min="1" step="1" value="1" required></label>
         <label>Insumo base / color<select id="order-inventory-base"><option value="auto">Automático por producto</option></select></label>
         <label class="form-span-2">Diseño de referencia<select id="order-design"><option value="">Sin diseño asociado</option></select></label>
-        <label class="form-span-2">Imagen de referencia (opcional)<input id="order-reference-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <label class="form-span-2">Imagen de referencia (opcional)<input id="order-reference-image" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="image-upload-preview" id="order-reference-preview" hidden>
+            <img id="order-reference-preview-img" alt="Vista previa de imagen de referencia">
+            <div class="image-upload-meta">
+              <strong id="order-reference-preview-name"></strong>
+              <span class="image-optimization-badge" id="order-reference-stats"></span>
+            </div>
+          </div>
+        </label>
         <label>Precio Total (S/)<input id="order-total" type="number" min="0" step="0.01" required></label>
         <label>Costo de Producción (S/)<input id="order-production-cost" type="number" min="0" step="0.01" placeholder="Estimado automático: 45% del precio"><small>Si lo dejas vacío, se estimará al 45% del precio total; puedes editarlo.</small></label>
         <p class="form-span-2" id="order-profit-preview" aria-live="polite">Ganancia estimada: S/ 0.00</p>
@@ -394,7 +410,15 @@
         <label>Nombre del diseño<input id="design-name" type="text" maxlength="100" required></label>
         <label>Categoría<input id="design-category" type="text" maxlength="60" placeholder="Polos, tazas, eventos..." required></label>
         <label>Producto asociado<select id="design-product"><option value="">Sin producto asociado</option></select></label>
-        <label>Archivo de imagen<input id="design-image" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+        <label>Archivo de imagen<input id="design-image" type="file" accept="image/jpeg,image/png,image/webp" required>
+          <div class="image-upload-preview" id="design-image-preview" hidden>
+            <img id="design-image-preview-img" alt="Vista previa del diseño">
+            <div class="image-upload-meta">
+              <strong id="design-image-preview-name"></strong>
+              <span class="image-optimization-badge" id="design-image-stats"></span>
+            </div>
+          </div>
+        </label>
         <label class="form-span-2">Notas<textarea id="design-notes" rows="2" maxlength="300"></textarea></label>
         <div class="form-actions form-span-2"><button type="submit" class="button button-primary">Guardar diseño</button><button type="button" class="button button-secondary" data-close-modal>Cancelar</button></div>
         <p class="form-message form-span-2" id="design-form-message" role="status"></p>
@@ -473,6 +497,6 @@
   <script src="js/config.js" defer></script>
   <script src="js/auth.js?v=2" defer></script>
   <script src="js/proteger-admin.js" defer></script>
-  <script src="js/admin.js?v=25" defer></script>
+  <script src="js/admin.js?v=26" defer></script>
 </body>
 </html>

@@ -2491,6 +2491,10 @@ function openProductForm(product = null) {
     document.getElementById("product-image-current").textContent = product?.imagen
         ? `Imagen actual: ${product.imagen}. Puedes reemplazarla.`
         : "En creación, la imagen es obligatoria.";
+    clearUploadPreview("product");
+    if (product?.imagen) {
+        showExistingUploadPreview("product", product.imagen, product.imagen, "Imagen actual en catálogo");
+    }
     document.getElementById("product-modal-title").textContent = product ? "Editar producto" : "Agregar producto";
     productSubmit.textContent = product ? "Guardar cambios" : "Guardar producto";
     productFormMessage.textContent = "";
@@ -2581,6 +2585,7 @@ function openManualOrderForm(mode = "order", selectedDesign = null, existingOrde
         ? "Guardar cambios"
         : mode === "sale" ? "Registrar venta" : "Guardar pedido";
     document.getElementById("order-status").disabled = mode === "sale";
+    clearUploadPreview("orderReference");
     renderOrderModalItemsBreakdown(existingOrder);
     if (!existingOrder && prefillClient) {
         document.getElementById("order-customer").value = prefillClient.name || "";
@@ -2613,6 +2618,10 @@ function openManualOrderForm(mode = "order", selectedDesign = null, existingOrde
             document.getElementById("order-inventory-base").value = existingBase;
         }
         document.getElementById("order-note").value = item.note || "";
+        const existingRefImage = item.referenceImage || item.imagenReferencia || "";
+        if (existingRefImage) {
+            showExistingUploadPreview("orderReference", existingRefImage, "Referencia actual adjunta", "Puedes subir otra imagen para reemplazarla");
+        }
     }
     const associatedProduct = selectedDesign && state.products.find(product => String(product.id) === String(selectedDesign.productId));
     if (associatedProduct) {
@@ -2654,14 +2663,342 @@ function deleteDesign(id) {
     }
 }
 
-async function uploadProductImage(file) {
+const MAX_UPLOAD_IMAGE_BYTES = 15 * 1024 * 1024;
+const IMAGE_UPLOAD_PREVIEW_CONFIG = {
+    product: {
+        containerId: "product-image-preview",
+        imgId: "product-image-preview-img",
+        nameId: "product-image-preview-name",
+        statsId: "product-image-stats",
+        messageId: "product-form-message",
+        allowSvg: false
+    },
+    orderReference: {
+        containerId: "order-reference-preview",
+        imgId: "order-reference-preview-img",
+        nameId: "order-reference-preview-name",
+        statsId: "order-reference-stats",
+        messageId: "order-form-message",
+        allowSvg: true
+    },
+    design: {
+        containerId: "design-image-preview",
+        imgId: "design-image-preview-img",
+        nameId: "design-image-preview-name",
+        statsId: "design-image-stats",
+        messageId: "design-form-message",
+        allowSvg: true
+    }
+};
+const imageUploadPreviewState = {
+    product: { sourceFile: null, optimizedFile: null, pendingPromise: null, previewUrl: "", existing: null, token: 0 },
+    orderReference: { sourceFile: null, optimizedFile: null, pendingPromise: null, previewUrl: "", existing: null, token: 0 },
+    design: { sourceFile: null, optimizedFile: null, pendingPromise: null, previewUrl: "", existing: null, token: 0 }
+};
+
+function formatBytes(bytes) {
+    const size = Number(bytes);
+    if (!Number.isFinite(size) || size < 0) return "0 B";
+    if (size < 1024) return `${Math.round(size)} B`;
+    if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+    return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function getImageFormatLabel(file) {
+    const mime = String(file?.type || "").toLowerCase();
+    if (mime === "image/jpeg" || mime === "image/jpg") return "JPG";
+    if (mime === "image/png") return "PNG";
+    if (mime === "image/webp") return "WebP";
+    if (mime === "image/svg+xml") return "SVG";
+    const extMatch = /\.([a-z0-9]+)$/i.exec(String(file?.name || ""));
+    if (!extMatch) return "IMG";
+    const ext = extMatch[1].toLowerCase();
+    if (ext === "jpeg" || ext === "jpg") return "JPG";
+    if (ext === "webp") return "WebP";
+    return ext.toUpperCase();
+}
+
+function renameToWebpFilename(filename) {
+    const raw = String(filename || "imagen").trim();
+    const base = raw.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, "") || "imagen";
+    return `${base}.webp`;
+}
+
+function isSvgFile(file) {
+    return String(file?.type || "").toLowerCase() === "image/svg+xml"
+        || /\.svg$/i.test(String(file?.name || ""));
+}
+
+function isSupportedRasterImage(file) {
+    if (!file) return false;
+    const mime = String(file.type || "").toLowerCase();
+    if (/^image\/(jpeg|jpg|png|webp)$/.test(mime)) return true;
+    return !mime && /\.(jpe?g|png|webp)$/i.test(String(file.name || ""));
+}
+
+function validateImageUploadFile(file, { allowSvg = false } = {}) {
+    if (!file) {
+        throw new Error("Selecciona un archivo de imagen.");
+    }
+    if (file.size > MAX_UPLOAD_IMAGE_BYTES) {
+        throw new Error("La imagen supera el límite de 15 MB antes de optimizar.");
+    }
+    if (isSupportedRasterImage(file) || (allowSvg && isSvgFile(file))) {
+        return;
+    }
+    throw new Error(allowSvg
+        ? "Selecciona una imagen JPG, PNG, WebP o SVG."
+        : "Selecciona una imagen JPG, PNG o WebP.");
+}
+
+async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.84 } = {}) {
+    if (!file) {
+        throw new Error("No se proporcionó ningún archivo de imagen.");
+    }
+    if (isSvgFile(file) || !isSupportedRasterImage(file)) {
+        return file;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    try {
+        const image = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error("El archivo seleccionado no es una imagen válida."));
+            img.src = objectUrl;
+        });
+
+        const naturalWidth = image.naturalWidth || image.width;
+        const naturalHeight = image.naturalHeight || image.height;
+        if (!naturalWidth || !naturalHeight) {
+            return file;
+        }
+
+        const scale = naturalWidth > maxWidth ? maxWidth / naturalWidth : 1;
+        const targetWidth = Math.max(1, Math.round(naturalWidth * scale));
+        const targetHeight = Math.max(1, Math.round(naturalHeight * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        const context = canvas.getContext("2d");
+        if (!context || typeof canvas.toBlob !== "function") {
+            return file;
+        }
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = "high";
+        context.drawImage(image, 0, 0, targetWidth, targetHeight);
+
+        const webpBlob = await new Promise(resolve => {
+            try {
+                canvas.toBlob(blob => resolve(blob), "image/webp", quality);
+            } catch {
+                resolve(null);
+            }
+        });
+
+        if (!webpBlob || webpBlob.type !== "image/webp") {
+            return file;
+        }
+
+        const wasAlreadyWebp = String(file.type || "").toLowerCase() === "image/webp"
+            || /\.webp$/i.test(String(file.name || ""));
+        if (wasAlreadyWebp && scale === 1 && webpBlob.size >= file.size) {
+            return file;
+        }
+
+        const webpName = renameToWebpFilename(file.name);
+        if (typeof File === "function") {
+            return new File([webpBlob], webpName, {
+                type: "image/webp",
+                lastModified: Date.now()
+            });
+        }
+        webpBlob.name = webpName;
+        return webpBlob;
+    } finally {
+        URL.revokeObjectURL(objectUrl);
+    }
+}
+
+function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("No se pudo leer el archivo de imagen."));
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.readAsDataURL(file);
+    });
+}
+
+function formatOptimizationBadge(originalFile, optimizedFile) {
+    const beforeLabel = `${getImageFormatLabel(originalFile)} ${formatBytes(originalFile.size)}`;
+    if (optimizedFile === originalFile) {
+        return `${beforeLabel} (original conservado)`;
+    }
+    const afterLabel = `${getImageFormatLabel(optimizedFile)} ${formatBytes(optimizedFile.size)}`;
+    return `${beforeLabel} → ${afterLabel}`;
+}
+
+function revokePreviewObjectUrl(entry) {
+    if (entry?.previewUrl) {
+        URL.revokeObjectURL(entry.previewUrl);
+        entry.previewUrl = "";
+    }
+}
+
+function clearUploadPreview(key) {
+    const config = IMAGE_UPLOAD_PREVIEW_CONFIG[key];
+    const entry = imageUploadPreviewState[key];
+    if (!config || !entry) return;
+    entry.token += 1;
+    entry.sourceFile = null;
+    entry.optimizedFile = null;
+    entry.pendingPromise = null;
+    entry.existing = null;
+    revokePreviewObjectUrl(entry);
+    const container = document.getElementById(config.containerId);
+    const img = document.getElementById(config.imgId);
+    const nameEl = document.getElementById(config.nameId);
+    const statsEl = document.getElementById(config.statsId);
+    if (container) container.hidden = true;
+    if (img) img.removeAttribute("src");
+    if (nameEl) nameEl.textContent = "";
+    if (statsEl) {
+        statsEl.textContent = "";
+        statsEl.classList.remove("is-pending", "is-error");
+    }
+}
+
+function showExistingUploadPreview(key, imageSource, label, statsText) {
+    const config = IMAGE_UPLOAD_PREVIEW_CONFIG[key];
+    const entry = imageUploadPreviewState[key];
+    if (!config || !entry || !imageSource) return;
+    entry.existing = { imageSource, label, statsText };
+    const container = document.getElementById(config.containerId);
+    const img = document.getElementById(config.imgId);
+    const nameEl = document.getElementById(config.nameId);
+    const statsEl = document.getElementById(config.statsId);
+    if (!container || !img || !nameEl || !statsEl) return;
+    setImage(img, imageSource, label || "Vista previa");
+    nameEl.textContent = label || "Imagen actual";
+    statsEl.textContent = statsText || "";
+    statsEl.classList.remove("is-pending", "is-error");
+    container.hidden = false;
+}
+
+async function handleImageInputPreview(key, file) {
+    const config = IMAGE_UPLOAD_PREVIEW_CONFIG[key];
+    const entry = imageUploadPreviewState[key];
+    if (!config || !entry) return;
+
+    const container = document.getElementById(config.containerId);
+    const img = document.getElementById(config.imgId);
+    const nameEl = document.getElementById(config.nameId);
+    const statsEl = document.getElementById(config.statsId);
+    const formMessage = document.getElementById(config.messageId);
+
+    entry.token += 1;
+    const currentToken = entry.token;
+    entry.sourceFile = null;
+    entry.optimizedFile = null;
+    entry.pendingPromise = null;
+    revokePreviewObjectUrl(entry);
+
+    if (!file) {
+        if (entry.existing) {
+            showExistingUploadPreview(key, entry.existing.imageSource, entry.existing.label, entry.existing.statsText);
+        } else if (container) {
+            container.hidden = true;
+        }
+        return;
+    }
+
+    if (formMessage) formMessage.textContent = "";
+    try {
+        validateImageUploadFile(file, { allowSvg: config.allowSvg });
+    } catch (error) {
+        if (container && nameEl && statsEl && img) {
+            img.removeAttribute("src");
+            nameEl.textContent = file.name || "Archivo no válido";
+            statsEl.textContent = error.message;
+            statsEl.classList.remove("is-pending");
+            statsEl.classList.add("is-error");
+            container.hidden = false;
+        }
+        if (formMessage) formMessage.textContent = error.message;
+        return;
+    }
+
+    if (container && nameEl && statsEl) {
+        nameEl.textContent = file.name || "Imagen seleccionada";
+        statsEl.textContent = "Optimizando a WebP...";
+        statsEl.classList.remove("is-error");
+        statsEl.classList.add("is-pending");
+        container.hidden = false;
+    }
+
+    entry.sourceFile = file;
+    const optimizationPromise = optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.84 });
+    entry.pendingPromise = optimizationPromise;
+
+    try {
+        const optimizedFile = await optimizationPromise;
+        if (entry.token !== currentToken) return;
+        entry.optimizedFile = optimizedFile;
+        const previewUrl = URL.createObjectURL(optimizedFile);
+        entry.previewUrl = previewUrl;
+        if (img) {
+            img.src = previewUrl;
+            img.alt = optimizedFile.name || "Vista previa optimizada";
+        }
+        if (nameEl) nameEl.textContent = optimizedFile.name || file.name;
+        if (statsEl) {
+            statsEl.textContent = formatOptimizationBadge(file, optimizedFile);
+            statsEl.classList.remove("is-pending", "is-error");
+        }
+    } catch (error) {
+        if (entry.token !== currentToken) return;
+        entry.sourceFile = null;
+        entry.optimizedFile = null;
+        entry.pendingPromise = null;
+        if (statsEl) {
+            statsEl.textContent = error.message || "No se pudo optimizar la imagen.";
+            statsEl.classList.remove("is-pending");
+            statsEl.classList.add("is-error");
+        }
+        if (formMessage) formMessage.textContent = error.message || "No se pudo procesar la imagen.";
+    }
+}
+
+async function getOptimizedInputFile(key, file) {
+    const config = IMAGE_UPLOAD_PREVIEW_CONFIG[key];
+    const entry = imageUploadPreviewState[key];
+    validateImageUploadFile(file, { allowSvg: config?.allowSvg === true });
+    if (entry && entry.sourceFile === file) {
+        if (entry.optimizedFile) return entry.optimizedFile;
+        if (entry.pendingPromise) return entry.pendingPromise;
+    }
+    return optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.84 });
+}
+
+async function uploadProductImage(file, { alreadyOptimized = false } = {}) {
+    const fileToUpload = alreadyOptimized ? file : await optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.84 });
     const formData = new FormData();
-    formData.append("imagen", file);
+    formData.append("imagen", fileToUpload, fileToUpload.name || "imagen.webp");
     const response = await fetchAdmin("/api/productos/imagen", {
         method: "POST",
         body: formData
     });
-    if (!response.ok) throw new Error(`No se pudo subir la imagen (${response.status}).`);
+    if (!response.ok) {
+        let serverMessage = "";
+        try {
+            const payload = await response.json();
+            serverMessage = payload?.message || "";
+        } catch {
+            // Ignora cuerpos de error sin JSON
+        }
+        throw new Error(serverMessage || `No se pudo subir la imagen (${response.status}).`);
+    }
     return response.text();
 }
 
@@ -2675,7 +3012,10 @@ async function submitProduct(event) {
 
     try {
         let image = existing?.imagen || "";
-        if (file) image = await uploadProductImage(file);
+        if (file) {
+            const optimizedFile = await getOptimizedInputFile("product", file);
+            image = await uploadProductImage(optimizedFile, { alreadyOptimized: true });
+        }
         if (!existing && !image) {
             productFormMessage.textContent = "Selecciona una imagen para el nuevo producto.";
             return;
@@ -2705,6 +3045,7 @@ async function submitProduct(event) {
             paperQuantity: document.getElementById("product-uses-paper").checked ? 1 : 0
         };
         if (!persistERPData({ productRecipes: recipes })) return;
+        clearUploadPreview("product");
         closeModal(productModal);
         await loadProducts();
     } catch (error) {
@@ -2875,7 +3216,8 @@ async function submitManualOrder(event) {
     const referenceFile = document.getElementById("order-reference-image").files[0];
     if (referenceFile) {
         try {
-            referenceImage = await readResizedImage(referenceFile);
+            const optimizedReference = await getOptimizedInputFile("orderReference", referenceFile);
+            referenceImage = await fileToDataUrl(optimizedReference);
         } catch (error) {
             message.textContent = error.message || "No se pudo leer la imagen de referencia.";
             return;
@@ -3013,6 +3355,7 @@ async function submitManualOrder(event) {
         syncInventoryAndNewMovements(prevInventory, nextInventory, prevMovements, nextMovements)
     ]);
     state.editingOrderId = null;
+    clearUploadPreview("orderReference");
     closeModal(orderModal);
     manualOrderForm.reset();
     setActiveView(state.orderMode === "sale" ? "sales" : "orders");
@@ -3177,6 +3520,7 @@ function submitCost(event) {
 
 function openDesignForm() {
     designForm.reset();
+    clearUploadPreview("design");
     populateDesignProductSelect();
     document.getElementById("design-form-message").textContent = "";
     openModal(designModal, "#design-name");
@@ -3211,34 +3555,10 @@ async function submitExpense(event) {
     await saveExpenseToServer(expense);
 }
 
-function readResizedImage(file) {
-    return new Promise((resolve, reject) => {
-        if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 5 * 1024 * 1024) {
-            reject(new Error("Selecciona una imagen JPG, PNG o WEBP menor de 5 MB."));
-            return;
-        }
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("No se pudo leer el archivo de imagen."));
-        reader.onload = () => {
-            const image = new Image();
-            image.onerror = () => reject(new Error("El archivo seleccionado no es una imagen válida."));
-            image.onload = () => {
-                const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight));
-                const canvas = document.createElement("canvas");
-                canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-                canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-                const context = canvas.getContext("2d");
-                if (!context) {
-                    reject(new Error("El navegador no pudo procesar la imagen."));
-                    return;
-                }
-                context.drawImage(image, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL("image/jpeg", 0.82));
-            };
-            image.src = String(reader.result);
-        };
-        reader.readAsDataURL(file);
-    });
+async function readResizedImage(file) {
+    validateImageUploadFile(file, { allowSvg: true });
+    const optimizedFile = await optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.84 });
+    return fileToDataUrl(optimizedFile);
 }
 
 async function submitDesign(event) {
@@ -3247,7 +3567,8 @@ async function submitDesign(event) {
     message.textContent = "";
     try {
         const file = document.getElementById("design-image").files[0];
-        const image = await readResizedImage(file);
+        const optimizedFile = await getOptimizedInputFile("design", file);
+        const image = await fileToDataUrl(optimizedFile);
         const product = state.products.find(item => String(item.id) === document.getElementById("design-product").value);
         const design = {
             id: createOrderId(),
@@ -3260,6 +3581,7 @@ async function submitDesign(event) {
             createdAt: new Date().toISOString()
         };
         if (!persistERPData({ designs: [design, ...state.designs] })) return;
+        clearUploadPreview("design");
         closeModal(designModal);
         designForm.reset();
     } catch (error) {
@@ -3596,6 +3918,15 @@ document.getElementById("sales-search").addEventListener("input", renderSales);
 document.getElementById("design-category-filter").addEventListener("change", renderDesigns);
 document.getElementById("order-design").addEventListener("change", applySelectedDesignProduct);
 document.getElementById("backup-file").addEventListener("change", restoreBackup);
+document.getElementById("product-image").addEventListener("change", event => {
+    handleImageInputPreview("product", event.target.files?.[0]);
+});
+document.getElementById("order-reference-image").addEventListener("change", event => {
+    handleImageInputPreview("orderReference", event.target.files?.[0]);
+});
+document.getElementById("design-image").addEventListener("change", event => {
+    handleImageInputPreview("design", event.target.files?.[0]);
+});
 productForm.addEventListener("submit", submitProduct);
 manualOrderForm.addEventListener("submit", submitManualOrder);
 inventoryForm.addEventListener("submit", submitInventory);

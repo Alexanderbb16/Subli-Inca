@@ -35,13 +35,17 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/productos")
 public class ProductoController {
 
-    private static final long MAX_IMAGE_SIZE_BYTES = 5L * 1024 * 1024;
+    private static final long MAX_IMAGE_SIZE_BYTES = 15L * 1024 * 1024;
     private static final long MAX_IMAGE_PIXELS = 40_000_000L;
     private static final Map<String, String> MIME_BY_EXTENSION = Map.of(
             "jpg", "image/jpeg",
             "jpeg", "image/jpeg",
             "png", "image/png",
             "webp", "image/webp");
+    private static final Map<String, String> CANONICAL_EXTENSION_BY_MIME = Map.of(
+            "image/jpeg", "jpg",
+            "image/png", "png",
+            "image/webp", "webp");
 
     private final ProductoRepository productoRepository;
 
@@ -93,8 +97,8 @@ public class ProductoController {
 
     @PostMapping("/imagen")
     public String guardarImagen(@RequestParam("imagen") MultipartFile imagen) throws IOException {
-        byte[] contenido = validarImagen(imagen);
-        String extension = obtenerExtensionPermitida(imagen.getOriginalFilename());
+        ValidatedImage imagenValidada = validarImagen(imagen);
+        String extension = CANONICAL_EXTENSION_BY_MIME.getOrDefault(imagenValidada.mime(), imagenValidada.extension());
         String nombreSeguro = UUID.randomUUID() + "." + extension;
 
         Path carpetaImagenes = obtenerCarpetaImagenes();
@@ -103,7 +107,7 @@ public class ProductoController {
         if (!carpetaImagenes.equals(rutaArchivo.getParent())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre de imagen no es válido.");
         }
-        Files.write(rutaArchivo, contenido, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+        Files.write(rutaArchivo, imagenValidada.contenido(), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
         return nombreSeguro;
     }
 
@@ -128,25 +132,34 @@ public class ProductoController {
                         HttpStatus.NOT_FOUND, "No se encontró el producto solicitado."));
     }
 
-    private byte[] validarImagen(MultipartFile imagen) throws IOException {
+    private record ValidatedImage(byte[] contenido, String mime, String extension) {
+    }
+
+    private ValidatedImage validarImagen(MultipartFile imagen) throws IOException {
         if (imagen == null || imagen.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona una imagen no vacía.");
         }
         if (imagen.getSize() > MAX_IMAGE_SIZE_BYTES) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La imagen supera el límite de 5 MB.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La imagen supera el límite de 15 MB.");
         }
 
         String extension = obtenerExtensionPermitida(imagen.getOriginalFilename());
         byte[] contenido = imagen.getBytes();
         String mimeReal = detectarMimeReal(contenido);
-        if (mimeReal == null || !MIME_BY_EXTENSION.get(extension).equals(mimeReal)) {
+        if (mimeReal == null || !CANONICAL_EXTENSION_BY_MIME.containsKey(mimeReal)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Solo se permiten imágenes JPEG, PNG o WEBP válidas.");
+        }
+        if (!MIME_BY_EXTENSION.get(extension).equals(mimeReal)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "El contenido real de la imagen no coincide con su extensión.");
         }
 
         String mimeDeclarado = normalizarMime(imagen.getContentType());
-        if (mimeDeclarado != null && !mimeDeclarado.equals(mimeReal)) {
+        if (mimeDeclarado != null && (!CANONICAL_EXTENSION_BY_MIME.containsKey(mimeDeclarado)
+                || !mimeDeclarado.equals(mimeReal))) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "El tipo MIME declarado no coincide con el contenido real de la imagen.");
@@ -155,7 +168,7 @@ public class ProductoController {
         if (!"image/webp".equals(mimeReal)) {
             validarImagenDecodificable(contenido);
         }
-        return contenido;
+        return new ValidatedImage(contenido, mimeReal, extension);
     }
 
     private String obtenerExtensionPermitida(String nombreOriginal) {
@@ -213,7 +226,7 @@ public class ProductoController {
                     | ((bytes[17] & 0xFFL) << 8)
                     | ((bytes[18] & 0xFFL) << 16)
                     | ((bytes[19] & 0xFFL) << 24);
-            long finChunk = 12 + longitudChunk + (longitudChunk & 1L);
+            long finChunk = 12 + longitudChunk;
             if (longitudChunk > 0
                     && longitudRiff >= finChunk
                     && longitudRiff + 8 <= bytes.length) {

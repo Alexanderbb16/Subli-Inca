@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/studio.css?v=47">
+  <link rel="stylesheet" href="css/studio.css?v=49">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
@@ -26,12 +26,24 @@
       <a href="#contacto">Contacto</a>
     </nav>
     <div class="header-actions">
-      <div class="search-box">
-        <input type="search" id="buscador" placeholder="Buscar productos..." aria-label="Buscar productos" autocomplete="off">
-        <button id="btn-buscar" type="button" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
+      <div class="search-box" id="search-box">
+        <input type="search" id="buscador" placeholder="Buscar productos..." aria-label="Buscar productos" aria-autocomplete="list" aria-controls="live-search-dropdown" aria-expanded="false" autocomplete="off">
+        <button id="btn-buscar" type="button" aria-label="Buscar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <path d="m20 20-3.8-3.8"></path>
+          </svg>
+        </button>
+        <div class="live-search-dropdown" id="live-search-dropdown" role="listbox" aria-label="Resultados de búsqueda" hidden></div>
       </div>
       <button type="button" class="btn-carrito" id="btn-carrito" aria-label="Abrir carrito">
-        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><span class="cart-word">Carrito</span><span class="cart-count" id="carrito-contador">0</span>
+        <svg class="cart-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="20" r="1.4"></circle>
+          <circle cx="18" cy="20" r="1.4"></circle>
+          <path d="M2.5 4h2.5l2.2 10.6a1.8 1.8 0 0 0 1.76 1.4h8.64a1.8 1.8 0 0 0 1.74-1.34L21 7.5H5.8"></path>
+        </svg>
+        <span class="cart-word">Carrito</span>
+        <span class="cart-count" id="carrito-contador">0</span>
       </button>
     </div>
   </header>
@@ -42,7 +54,21 @@
       <div class="hero-copy">
         <h1 id="hero-title">Tu creatividad merece <em>hacerse realidad</em></h1>
         <p class="hero-description">Personaliza tus productos con diseños únicos y calidad premium.</p>
-        <a class="button button-gold" href="#productos"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Explorar productos <span aria-hidden="true">→</span></a>
+        <div class="hero-cta-group">
+          <a class="button button-gold hero-cta-primary" href="#productos">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+              <path d="M3 6h18"></path>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span>Explorar productos</span>
+            <span class="cta-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="button button-glass hero-cta-secondary" href="#personalizar" data-smooth-scroll="#personalizar">
+            <span>Personalizar en 3D</span>
+            <span aria-hidden="true">✨</span>
+          </a>
+        </div>
       </div>
       <div class="hero-showcase" id="showcase-stage" aria-label="Escaparate de productos SUBLI-INCA">
         <div class="hero-vitrina-stage">
@@ -88,12 +114,71 @@
     </section>
 
     <nav class="category-dock" aria-label="Explorar categorías">
-      <button type="button" class="category-card is-active" data-categoria="Polos"><i class="fa-solid fa-shirt"></i><span>Polos<small>Personalizados</small></span></button>
-      <button type="button" class="category-card" data-categoria="Tazas"><i class="fa-solid fa-mug-hot"></i><span>Tazas<small>Personalizadas</small></span></button>
-      <button type="button" class="category-card" data-categoria="Tomatodos"><i class="fa-solid fa-bottle-water"></i><span>Tomatodos<small>Estampados</small></span></button>
-      <button type="button" class="category-card" data-categoria="Cojines"><i class="fa-solid fa-couch"></i><span>Cojines<small>Personalizados</small></span></button>
-      <button type="button" class="category-card" data-categoria="Regalos"><i class="fa-solid fa-gift"></i><span>Regalos<small>Únicos</small></span></button>
-      <button type="button" class="category-card" data-action="open-special-customization" aria-haspopup="dialog" aria-controls="special-customization-modal" aria-expanded="false"><i class="fa-solid fa-circle-plus"></i><span>Y mucho<small>más...</small></span></button>
+      <button type="button" class="category-card is-active" data-categoria="Polos" aria-pressed="true">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"></path>
+          </svg>
+        </span>
+        <span class="category-label">Polos<small>Personalizados</small></span>
+      </button>
+      <button type="button" class="category-card" data-categoria="Tazas" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+            <path d="M6 2v3"></path>
+            <path d="M10 2v3"></path>
+            <path d="M14 2v3"></path>
+          </svg>
+        </span>
+        <span class="category-label">Tazas<small>Personalizadas</small></span>
+      </button>
+      <button type="button" class="category-card" data-categoria="Tomatodos" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v2.5L7.8 8.2A3 3 0 0 0 7 10.2V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8.8a3 3 0 0 0-.8-2L14 5.5V3"></path>
+            <path d="M7 13h10"></path>
+          </svg>
+        </span>
+        <span class="category-label">Tomatodos<small>Estampados</small></span>
+      </button>
+      <button type="button" class="category-card" data-categoria="Cojines" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="5" width="16" height="14" rx="4"></rect>
+            <path d="M8 9.5c1.5 1 6.5 1 8 0"></path>
+            <path d="M8 14.5c1.5-1 6.5-1 8 0"></path>
+            <path d="M4 9c-.8-.5-1.2-1.2-1-2"></path>
+            <path d="M20 9c.8-.5 1.2-1.2 1-2"></path>
+            <path d="M4 15c-.8.5-1.2 1.2-1 2"></path>
+            <path d="M20 15c.8.5 1.2 1.2 1 2"></path>
+          </svg>
+        </span>
+        <span class="category-label">Cojines<small>Personalizados</small></span>
+      </button>
+      <button type="button" class="category-card" data-categoria="Regalos" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+            <path d="M12 8v13"></path>
+            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"></path>
+          </svg>
+        </span>
+        <span class="category-label">Regalos<small>Únicos</small></span>
+      </button>
+      <button type="button" class="category-card" data-action="open-special-customization" aria-haspopup="dialog" aria-controls="special-customization-modal" aria-expanded="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 8v8"></path>
+            <path d="M8 12h8"></path>
+          </svg>
+        </span>
+        <span class="category-label">Y mucho<small>más...</small></span>
+      </button>
     </nav>
 
     <div class="special-customization-modal" id="special-customization-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="special-customization-title">
@@ -314,6 +399,6 @@
   </div>
 
   <script src="js/config.js?v=5" defer></script>
-  <script src="js/script.js?v=37" defer></script>
+  <script src="js/script.js?v=38" defer></script>
 </body>
 </html>
