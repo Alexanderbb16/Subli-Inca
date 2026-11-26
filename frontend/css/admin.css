@@ -69,7 +69,7 @@ a {
   pointer-events:none
 }
 .admin-sidebar::before {
-  background:url("../assets/studio/tejido-andino.png") left bottom/100% auto no-repeat;
+  background:url("../assets/studio/tejido-andino.webp") left bottom/100% auto no-repeat;
   opacity:.06;
   -webkit-mask-image:linear-gradient(180deg,transparent 35%,#000 100%);
   mask-image:linear-gradient(180deg,transparent 35%,#000 100%);
@@ -203,8 +203,8 @@ a {
   width:min(440px,42vw);
   height:250px;
   background:
-    url("../assets/studio/tejido-andino.png") left bottom/260px auto no-repeat,
-    url("../assets/studio/tejido-andino.png") right bottom/440px auto no-repeat;
+    url("../assets/studio/tejido-andino.webp") left bottom/260px auto no-repeat,
+    url("../assets/studio/tejido-andino.webp") right bottom/440px auto no-repeat;
   opacity:.06;
   -webkit-mask-image:linear-gradient(135deg,transparent 5%,#000 100%);
   mask-image:linear-gradient(135deg,transparent 5%,#000 100%);
@@ -359,7 +359,7 @@ a {
   background:
     linear-gradient(90deg,#111214f5 0%,#141518e8 38%,#141518a8 72%,#111214d9 100%),
     linear-gradient(0deg,#111214b8 0%,transparent 55%,#11121452 100%),
-    url("../assets/hero-bg.jpg") center 52%/cover;
+    url("../assets/hero-bg.webp") center 52%/cover;
   box-shadow:0 18px 50px #0005,inset 0 1px 0 #ffffff0a
 }
 .dashboard-banner::after {
@@ -2066,7 +2066,7 @@ body {
   background:
     linear-gradient(90deg,#0b0b12 0%,#0b0b12e8 40%,#0b0b1280 72%,#0b0b12d9 100%),
     linear-gradient(180deg,#0b0b1240,#0b0b1299),
-    url("../assets/hero-bg.jpg") center 48%/cover no-repeat,
+    url("../assets/hero-bg.webp") center 48%/cover no-repeat,
     #171322;
   box-shadow:0 20px 55px #0005,inset 0 0 55px #7c3aed18
 }
@@ -2076,7 +2076,7 @@ body {
   bottom:-28px;
   width:min(32%,300px);
   height:190px;
-  background:url("../assets/hero-vitrina.png") center/contain no-repeat;
+  background:url("../assets/hero-vitrina.webp") center/contain no-repeat;
   content:"";
   opacity:.86;
   pointer-events:none

@@ -54,6 +54,8 @@ function resolverUrlImagen(producto) {
 
 function configurarImagenProducto(imagen, producto) {
     if (!imagen) return;
+    imagen.loading = "lazy";
+    imagen.decoding = "async";
     imagen.onerror = () => {
         if (imagen.dataset.fallbackApplied !== "true") {
             imagen.dataset.fallbackApplied = "true";
@@ -326,14 +328,30 @@ document.querySelector("[data-showcase-next]")?.addEventListener("click", () => 
 
 const spinStudio = document.querySelector("[data-spin-studio]");
 if (spinStudio) {
-    import("./mug-3d.js?v=9").then(({ mountMugViewer }) => mountMugViewer(spinStudio)).catch(error => {
-        console.error("No se pudo iniciar el visor 3D de la taza.", error);
-        const status = spinStudio.querySelector("[data-spin-status]");
-        if (status) {
-            status.textContent = "No se pudo cargar el visor 3D. Comprueba la conexión e inténtalo de nuevo.";
-            status.hidden = false;
-        }
-    });
+    let mugViewerLoaded = false;
+    const cargarVisorTaza3D = () => {
+        if (mugViewerLoaded) return;
+        mugViewerLoaded = true;
+        import("./mug-3d.js?v=9").then(({ mountMugViewer }) => mountMugViewer(spinStudio)).catch(error => {
+            console.error("No se pudo iniciar el visor 3D de la taza.", error);
+            const status = spinStudio.querySelector("[data-spin-status]");
+            if (status) {
+                status.textContent = "No se pudo cargar el visor 3D. Comprueba la conexión e inténtalo de nuevo.";
+                status.hidden = false;
+            }
+        });
+    };
+    if ("IntersectionObserver" in window) {
+        const mugObserver = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                mugObserver.disconnect();
+                cargarVisorTaza3D();
+            }
+        }, { rootMargin: "300px 0px" });
+        mugObserver.observe(spinStudio);
+    } else {
+        cargarVisorTaza3D();
+    }
 }
 
 const mugComparison = document.querySelector("[data-mug-comparison]");
@@ -1935,7 +1953,7 @@ function mostrarCarrito() {
         const item = document.createElement("article");
         item.className = "cart-item";
         item.innerHTML = `
-            <img class="cart-item-thumb" src="${window.escapeHTML(resolverUrlImagen(producto))}" alt="${window.escapeHTML(producto.nombre || "Producto SUBLI-INCA")}" loading="lazy">
+            <img class="cart-item-thumb" src="${window.escapeHTML(resolverUrlImagen(producto))}" alt="${window.escapeHTML(producto.nombre || "Producto SUBLI-INCA")}" loading="lazy" decoding="async">
             <div class="cart-item-info">
                 <button type="button" class="cart-remove" data-indice="${window.escapeHTML(indice)}" aria-label="Eliminar ${window.escapeHTML(producto.nombre || "producto")}" title="Eliminar producto"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                 <div class="cart-item-heading">

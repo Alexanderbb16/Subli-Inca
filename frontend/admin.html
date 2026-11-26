@@ -16,7 +16,7 @@
   <div class="admin-app">
     <aside class="admin-sidebar" id="admin-sidebar">
       <a class="admin-brand" href="index.html" aria-label="SUBLI-INCA, ver tienda">
-        <img src="assets/studio/logo-subli-inca.png" alt="SUBLI-INCA">
+        <img src="assets/logo-subli-inca.webp" alt="SUBLI-INCA" decoding="async">
         <span>DISEÑA · PERSONALIZA · DESTACA</span>
       </a>
       <p class="sidebar-label">TALLER</p>
@@ -405,7 +405,7 @@
   <div class="admin-modal design-preview-modal" id="design-preview-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="design-preview-name">
     <section class="admin-modal-panel design-preview-panel">
       <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar vista previa del diseño">&times;</button>
-      <div class="design-preview-art"><img id="design-preview-image" alt=""></div>
+      <div class="design-preview-art"><img id="design-preview-image" alt="" loading="lazy" decoding="async"></div>
       <div class="design-preview-details">
         <p class="panel-eyebrow">VISTA PREVIA DEL ARTE</p>
         <h2 id="design-preview-name"></h2>
@@ -426,7 +426,7 @@
     <section class="admin-modal-panel reference-modal-panel">
       <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar vista previa">&times;</button>
       <div class="reference-modal-art">
-        <img id="reference-modal-image" src="" alt="Diseño de referencia adjunto por el cliente">
+        <img id="reference-modal-image" src="" alt="Diseño de referencia adjunto por el cliente" loading="lazy" decoding="async">
       </div>
       <div class="reference-modal-details">
         <p class="panel-eyebrow">DISEÑO ADJUNTO DEL CLIENTE</p>
@@ -470,9 +470,9 @@
     </section>
   </div>
 
-  <script src="js/config.js"></script>
-  <script src="js/auth.js?v=2"></script>
-  <script src="js/proteger-admin.js"></script>
-  <script src="js/admin.js?v=25"></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/auth.js?v=2" defer></script>
+  <script src="js/proteger-admin.js" defer></script>
+  <script src="js/admin.js?v=25" defer></script>
 </body>
 </html>

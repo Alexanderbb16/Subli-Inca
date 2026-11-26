@@ -292,7 +292,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   position:absolute;
   inset:0;
   z-index:-1;
-  background:url("../assets/studio/hero-bg.jpg") 20% center/cover no-repeat;
+  background:url("../assets/hero-bg.webp") 20% center/cover no-repeat;
   filter:contrast(1.18) saturate(1.35) brightness(1.08);
   content:"";
   pointer-events:none
@@ -301,7 +301,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   position:absolute;
   inset:0;
   z-index:3;
-  background:url("../assets/studio/hero-bg.jpg") 20% center/cover no-repeat;
+  background:url("../assets/hero-bg.webp") 20% center/cover no-repeat;
   filter:brightness(1.45) contrast(1.25) saturate(1.4) drop-shadow(0 0 12px rgba(229,169,26,.7));
   pointer-events:none;
   -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 4%,transparent 14%,transparent 86%,#000 96%,#000 100%);
@@ -1286,7 +1286,7 @@ body.mug-is-dragging * {
   border-radius:25px;
   color:white;
   background-color:#201713;
-  background-image:url("../assets/studio/tejido-andino.png");
+  background-image:url("../assets/studio/tejido-andino.webp");
   background-size:cover;
   background-position:center;
   background-repeat:no-repeat

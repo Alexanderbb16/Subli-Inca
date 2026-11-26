@@ -845,6 +845,7 @@ function setImage(imageElement, source, alt) {
     imageElement.src = getProductImageUrl(source);
     imageElement.alt = alt;
     imageElement.loading = "lazy";
+    imageElement.decoding = "async";
     imageElement.addEventListener("error", () => {
         imageElement.onerror = null;
         imageElement.src = "assets/studio/regalo.svg";
@@ -1501,6 +1502,7 @@ function renderDesigns() {
         image.src = design.image;
         image.alt = design.name;
         image.loading = "lazy";
+        image.decoding = "async";
         preview.appendChild(image);
         const copy = document.createElement("div");
         copy.className = "design-card-copy";
