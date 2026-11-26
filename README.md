@@ -60,7 +60,7 @@ Subli-inca/
 │   ├── index.html                  # Tienda y catálogo
 │   ├── login.html                  # Inicio de sesión administrativo
 │   ├── assets/                     # Imágenes y logotipos del frontend
-│   ├── css/styles.css
+│   ├── css/admin.css
 │   └── js/                         # Catálogo, carrito, autenticación y configuración
 ├── iniciar-backend.ps1             # Carga variables locales e inicia Spring Boot
 └── README.md

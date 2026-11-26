@@ -1,5 +1,11 @@
 (function () {
-    const apiBase = window.SUBLI_API_BASE;
+    const hostname = window.location.hostname || "localhost";
+    const localHosts = ["localhost", "127.0.0.1", "192.168.100.28"];
+    const apiBase = window.location.protocol === "file:"
+        ? "http://localhost:8080"
+        : localHosts.includes(hostname)
+            ? `http://${hostname}:8080`
+            : window.SUBLI_API_BASE;
     const loginPath = "/api/auth/login";
     const safeMethods = ["GET", "HEAD", "OPTIONS", "TRACE"];
     let csrf = null;
@@ -22,6 +28,7 @@
         const response = await fetch(`${apiBase}/api/auth/csrf`, {
             method: "GET",
             credentials: "include",
+            redirect: "error",
             headers: { "Accept": "application/json" }
         });
 
@@ -48,7 +55,8 @@
             ...options,
             method,
             headers,
-            credentials: "include"
+            credentials: "include",
+            redirect: "error"
         });
 
         if (response.status === 401 && path !== loginPath) {
@@ -75,6 +83,21 @@
 
     async function login(username, password) {
         csrf = null;
+        const credentials = btoa(`${username}:${password}`);
+        const validation = await fetch(`${apiBase}/api/auth/session`, {
+            method: "GET",
+            credentials: "include",
+            redirect: "error",
+            headers: {
+                "Accept": "application/json",
+                "Authorization": `Basic ${credentials}`
+            }
+        });
+
+        if (!validation.ok) {
+            return validation;
+        }
+
         const form = new URLSearchParams({ username, password });
         const response = await request(loginPath, {
             method: "POST",

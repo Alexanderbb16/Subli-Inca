@@ -14,6 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
+import java.util.List;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.test.web.servlet.MockMvc;
@@ -63,13 +66,49 @@ class SecurityConfigTest {
                         .header("X-CSRF-TOKEN", token)
                         .param("username", "test-admin")
                         .param("password", "test-only-password-12345"))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isNoContent())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().doesNotExist("Location"));
     }
 
     @Test
     void administrativeReadRequiresAnAdminSession() throws Exception {
         mockMvc.perform(get("/api/productos/admin"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void publicOrderCreationDoesNotRequireCsrfOrAnAdminSession() throws Exception {
+        mockMvc.perform(post("/api/pedidos"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void orderManagementRoutesRequireAnAdminSession() throws Exception {
+        mockMvc.perform(get("/api/pedidos"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(put("/api/pedidos/1").with(csrf()))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/pedidos/1").with(csrf()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void protectedSessionEndpointAcceptsBasicAuthenticationWithoutAChallenge() throws Exception {
+        mockMvc.perform(get("/api/auth/session")
+                        .header("Authorization", basicAuthorization("test-admin", "test-only-password-12345")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.authenticated").value(true))
+                .andExpect(jsonPath("$.username").value("test-admin"));
+    }
+
+    @Test
+    void invalidBasicCredentialsReturnUnauthorizedWithoutBrowserChallenge() throws Exception {
+        mockMvc.perform(get("/api/auth/session")
+                        .header("Authorization", basicAuthorization("test-admin", "wrong-password")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().doesNotExist("WWW-Authenticate"));
     }
 
     @Test
@@ -162,15 +201,18 @@ class SecurityConfigTest {
 
     @Test
     void corsAllowsConfiguredFrontendWithCredentials() throws Exception {
-        mockMvc.perform(options("/api/auth/login")
-                        .header("Origin", "http://localhost:5500")
-                        .header("Access-Control-Request-Method", "POST")
-                        .header("Access-Control-Request-Headers", "content-type,x-csrf-token"))
-                .andExpect(status().isOk())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
-                        .header().string("Access-Control-Allow-Origin", "http://localhost:5500"))
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
-                        .header().string("Access-Control-Allow-Credentials", "true"));
+        for (String origin : List.of("http://localhost:5500", "http://127.0.0.1:5500")) {
+            mockMvc.perform(options("/api/auth/login")
+                            .header("Origin", origin)
+                            .header("Access-Control-Request-Method", "POST")
+                            .header("Access-Control-Request-Headers",
+                                    "authorization,content-type,x-csrf-token,x-xsrf-token,x-requested-with"))
+                    .andExpect(status().isOk())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                            .header().string("Access-Control-Allow-Origin", origin))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                            .header().string("Access-Control-Allow-Credentials", "true"));
+        }
     }
 
     @Test
@@ -179,5 +221,11 @@ class SecurityConfigTest {
                         .header("Origin", "https://unlisted.example")
                         .header("Access-Control-Request-Method", "POST"))
                 .andExpect(status().isForbidden());
+    }
+
+    private String basicAuthorization(String username, String password) {
+        String credentials = username + ":" + password;
+        return "Basic " + Base64.getEncoder().encodeToString(
+                credentials.getBytes(StandardCharsets.UTF_8));
     }
 }

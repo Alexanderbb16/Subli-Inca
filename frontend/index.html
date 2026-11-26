@@ -1,930 +1,319 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="es">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SUBLI-INCA | Productos personalizados</title>
-
-    <link rel="stylesheet" href="css/styles.css">
-
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12100e">
+  <title>SUBLI-INCA | Diseña, personaliza, regala</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312100e'/%3E%3Cpath d='M13 40h13V21h12v23h13' fill='none' stroke='%23E5A91A' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='12' r='3' fill='%230097A7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/studio.css?v=47">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
-
-
 <body>
-
-
-    <!-- =====================================================
-        HEADER
-    ====================================================== -->
-
-    <header>
-
-    <div class="logo">
-    <img src="assets/LOGOSUBLI.png" alt="SUBLI-INCA" width="50">
-</div>
-
-    <!-- BUSCADOR -->
-    <div class="search-box">
-
-        <input 
-            type="text" 
-            id="buscador"
-            placeholder="Buscar productos..."
-        >
-
-        <button id="btn-buscar" type="button">
-            🔍
-        </button>
-
+  <header class="site-header" id="top">
+    <a class="brand-lockup" href="#inicio" aria-label="SUBLI-INCA, inicio">
+      <img src="assets/studio/logo-subli-inca.png" alt="SUBLI-INCA — Sublimación personalizada" width="320" height="92">
+    </a>
+    <button type="button" class="mobile-menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+    <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+      <a class="is-current" href="#inicio">Inicio</a>
+      <a href="#productos">Productos</a>
+      <a href="#personalizar">Personalizar</a>
+      <a href="#productos" data-featured-filter="ofertas">Ofertas</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-box">
+        <input type="search" id="buscador" placeholder="Buscar productos..." aria-label="Buscar productos" autocomplete="off">
+        <button id="btn-buscar" type="button" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
+      <button type="button" class="btn-carrito" id="btn-carrito" aria-label="Abrir carrito">
+        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><span class="cart-word">Carrito</span><span class="cart-count" id="carrito-contador">0</span>
+      </button>
     </div>
+  </header>
 
+  <main>
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-gold-ornaments" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <h1 id="hero-title">Tu creatividad merece <em>hacerse realidad</em></h1>
+        <p class="hero-description">Personaliza tus productos con diseños únicos y calidad premium.</p>
+        <a class="button button-gold" href="#productos"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Explorar productos <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hero-showcase" id="showcase-stage" aria-label="Escaparate de productos SUBLI-INCA">
+        <div class="hero-vitrina-stage">
+          <div class="hero-vitrina-sparkles" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="hero-vitrina-light" aria-hidden="true"></div>
+          <div class="hero-vitrina-contact-shadow" aria-hidden="true"></div>
+          <svg class="hero-light-trails" viewBox="0 0 700 500" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="golden-trail-gradient" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#FFF3B0" stop-opacity=".08"></stop>
+                <stop offset=".38" stop-color="#FFF3B0" stop-opacity=".9"></stop>
+                <stop offset=".72" stop-color="#E5A91A" stop-opacity=".72"></stop>
+                <stop offset="1" stop-color="#E5A91A" stop-opacity="0"></stop>
+              </linearGradient>
+              <filter id="golden-trail-glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="soft-glow"></feGaussianBlur>
+                <feMerge>
+                  <feMergeNode in="soft-glow"></feMergeNode>
+                  <feMergeNode in="SourceGraphic"></feMergeNode>
+                </feMerge>
+              </filter>
+            </defs>
+            <g fill="none" stroke="url(#golden-trail-gradient)" stroke-linecap="round" filter="url(#golden-trail-glow)">
+              <path d="M24 414 C105 355 152 453 232 427 S360 403 428 440 S559 456 676 398" stroke-width="3"></path>
+              <path d="M54 455 C142 408 205 474 296 448 S488 418 646 451" stroke-width="1.8"></path>
+              <path d="M84 388 C137 354 180 373 216 409 M492 407 C537 374 581 379 626 412" stroke-width="2"></path>
+            </g>
+            <g fill="#FFF3B0" filter="url(#golden-trail-glow)">
+              <circle cx="92" cy="404" r="2.2"></circle>
+              <circle cx="166" cy="444" r="1.7"></circle>
+              <circle cx="249" cy="422" r="2"></circle>
+              <circle cx="387" cy="425" r="1.6"></circle>
+              <circle cx="514" cy="438" r="2.1"></circle>
+              <circle cx="600" cy="407" r="1.8"></circle>
+            </g>
+          </svg>
+          <img class="hero-vitrina" data-showcase-item src="assets/studio/hero-vitrina.png" alt="Polo, taza, tomatodo y cojín personalizados sobre una base de piedra" fetchpriority="high">
+        </div>
+      </div>
+    </section>
 
-    <nav>
-
-        <a href="#inicio">Inicio</a>
-
-        <a href="#catalogo-completo">Catálogo</a>
-
-        <a href="#nosotros">Nosotros</a>
-
-        <a href="#contacto">Contacto</a>
-
+    <nav class="category-dock" aria-label="Explorar categorías">
+      <button type="button" class="category-card is-active" data-categoria="Polos"><i class="fa-solid fa-shirt"></i><span>Polos<small>Personalizados</small></span></button>
+      <button type="button" class="category-card" data-categoria="Tazas"><i class="fa-solid fa-mug-hot"></i><span>Tazas<small>Personalizadas</small></span></button>
+      <button type="button" class="category-card" data-categoria="Tomatodos"><i class="fa-solid fa-bottle-water"></i><span>Tomatodos<small>Estampados</small></span></button>
+      <button type="button" class="category-card" data-categoria="Cojines"><i class="fa-solid fa-couch"></i><span>Cojines<small>Personalizados</small></span></button>
+      <button type="button" class="category-card" data-categoria="Regalos"><i class="fa-solid fa-gift"></i><span>Regalos<small>Únicos</small></span></button>
+      <button type="button" class="category-card" data-action="open-special-customization" aria-haspopup="dialog" aria-controls="special-customization-modal" aria-expanded="false"><i class="fa-solid fa-circle-plus"></i><span>Y mucho<small>más...</small></span></button>
     </nav>
 
-
-<a 
-    href="#"
-    data-whatsapp-link
-    class="btn-whatsapp"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="WhatsApp"
->
-    <i class="fa-brands fa-whatsapp"></i>
-    <span class="texto-whatsapp">WhatsApp</span>
-</a>
-
-<button
-    type="button"
-    class="btn-carrito"
-    id="btn-carrito"
-    aria-label="Carrito de compras"
->
-    <span class="carrito-icono">🛒</span>
-    <span class="texto-carrito">Carrito</span>
-    <span id="carrito-contador">0</span>
-</button>
-
-</header>
-
-
-    <main>
-
-
-        <!-- =====================================================
-             HERO
-        ====================================================== -->
-
-        <section class="hero" id="inicio">
-
-
-            <div class="hero-content">
-
-
-                <p class="hero-subtitle">
-                    PRODUCTOS PERSONALIZADOS
-                </p>
-
-
-                <h1>
-                    Tu idea,<br>
-                    hecha realidad.
-                </h1>
-
-
-                <p class="hero-description">
-
-                    Personalizamos polos, tomatodos, termos,
-                    llaveros, pijamas y mucho más.
-
-                </p>
-
-
-                <div class="hero-buttons">
-
-
-                    <a href="#catalogo" class="btn-primary">
-                        Ver catálogo
-                    </a>
-
-
-                    <a 
-                        href="#"
-                        data-whatsapp-link
-                        class="btn-secondary"
-                        target="_blank"
-    rel="noopener noreferrer"
->
-    Consultar por WhatsApp
-</a>
-
-
-                </div>
-
-
-            </div>
-
-
-        </section>
-
-
-
-        <!-- =====================================================
-             CATEGORÍAS
-        ====================================================== -->
-
-        <section class="categories" id="catalogo">
-
-
-            <div class="section-header">
-
-
-                <p class="section-subtitle">
-                    EXPLORA NUESTRO CATÁLOGO
-                </p>
-
-
-                <h2>
-                    Elige una categoría
-                </h2>
-
-
-                <p>
-                    Encuentra el producto perfecto para ti
-                    o para regalar.
-                </p>
-
-
-            </div>
-
-
-
-            <div class="categories-grid">
-
-
-                <!-- POLOS -->
-
-                <a href="#" class="category-card" data-categoria="Polos">
-
-                    <div class="category-icon">
-                        👕
-                    </div>
-
-                    <h3>
-                        Polos
-                    </h3>
-
-                    <p>
-                        Diseños personalizados para cada ocasión.
-                    </p>
-
-                </a>
-
-
-
-                <!-- TOMATODOS -->
-
-                <a href="#" class="category-card" data-categoria="Tomatodos">
-
-                    <div class="category-icon">
-                        🥤
-                    </div>
-
-                    <h3>
-                        Tomatodos
-                    </h3>
-
-                    <p>
-                        Lleva tu diseño favorito contigo.
-                    </p>
-
-                </a>
-
-
-
-                <!-- TERMOS -->
-
-                <a href="#" class="category-card" data-categoria="Termos">
-
-                    <div class="category-icon">
-                        🧊
-                    </div>
-
-                    <h3>
-                        Termos
-                    </h3>
-
-                    <p>
-                        Personaliza tus termos con tu estilo.
-                    </p>
-
-                </a>
-
-
-
-                <!-- LLAVEROS -->
-
-                <a href="#" class="category-card" data-categoria="Llaveros">
-
-                    <div class="category-icon">
-                        🔑
-                    </div>
-
-                    <h3>
-                        Llaveros
-                    </h3>
-
-                    <p>
-                        Pequeños detalles con un gran significado.
-                    </p>
-
-                </a>
-
-
-
-                <!-- PIJAMAS -->
-
-                <a href="#" class="category-card" data-categoria="Pijamas">
-
-                    <div class="category-icon">
-                        💤
-                    </div>
-
-                    <h3>
-                        Pijamas
-                    </h3>
-
-                    <p>
-                        Diseños únicos para descansar con estilo.
-                    </p>
-
-                </a>
-
-
-
-                <!-- OTROS -->
-
-                <a href="#" class="category-card" data-categoria="Otros">
-
-                    <div class="category-icon">
-                        ✨
-                    </div>
-
-                    <h3>
-                        Otros
-                    </h3>
-
-                    <p>
-                        Personalizamos mucho más para ti.
-                    </p>
-
-                </a>
-
-
-            </div>
-
-
-        </section>
-
-
-
-        <!-- =====================================================
-             PRODUCTOS DESTACADOS
-        ====================================================== -->
-
-        <section class="products" id="productos">
-
-
-            <div class="section-header">
-
-
-                <p class="section-subtitle">
-                    NUESTROS PRODUCTOS
-                </p>
-
-
-                <h2>
-                    Productos destacados
-                </h2>
-
-
-                <p>
-                    Encuentra el producto perfecto para ti
-                    o para regalar.
-                </p>
-
-
-            </div>
-
-
-
-            <!--
-                IMPORTANTE:
-
-                Este ID NO SE DEBE CAMBIAR.
-
-                script.js utiliza este contenedor
-                para mostrar los productos de la base de datos.
-            -->
-
-            <div class="products-grid" id="productos-container">
-
-            </div>
-
-
-
-            <div class="products-more">
-
-                <a href="#catalogo-completo" class="btn-primary">
-                    Ver todo el catálogo
-                </a>
-
-            </div>
-
-
-        </section>
-
-        <!-- =====================================================
-        CATÁLOGO COMPLETO
-===================================================== -->
-
-<section class="products catalog-full" id="catalogo-completo">
-
-    <div class="section-header">
-
-        <p class="section-subtitle">
-            NUESTRO CATÁLOGO
-        </p>
-
-        <h2>
-            Catálogo completo
-        </h2>
-
-        <p>
-            Descubre todos nuestros productos personalizados.
-        </p>
-
-    </div>
-
-    <div class="catalog-filters">
-
-    <button type="button" class="catalog-filter active" data-categoria="Todos">
-        Todos
-    </button>
-
-    <button type="button" class="catalog-filter" data-categoria="Polos">
-        Polos
-    </button>
-
-    <button type="button" class="catalog-filter" data-categoria="Tomatodos">
-        Tomatodos
-    </button>
-
-    <button type="button" class="catalog-filter" data-categoria="Termos">
-        Termos
-    </button>
-
-    <button type="button" class="catalog-filter" data-categoria="Llaveros">
-        Llaveros
-    </button>
-
-    <button type="button" class="catalog-filter" data-categoria="Pijamas">
-        Pijamas
-    </button>
-
-    <button type="button" class="catalog-filter" data-categoria="Otros">
-        Otros
-    </button>
-
-</div>
-
-    <div class="products-grid" id="catalogo-container">
-
-    </div>
-
-</section>
-
-
-        <!-- =====================================================
-             ¿TIENES UNA IDEA?
-        ====================================================== -->
-
-        <section class="personalize">
-
-
-            <div class="personalize-content">
-
-
-                <p class="section-subtitle">
-                    ¿TIENES UNA IDEA? 🎨
-                </p>
-
-
-                <h2>
-                    Nosotros la hacemos realidad.
-                </h2>
-
-
-                <p>
-                    Cuéntanos qué tienes en mente y crearemos
-                    un producto personalizado especialmente para ti.
-                </p>
-
-
-                <a 
-                    href="#"
-                    data-whatsapp-link
-                    class="btn-whatsapp"
-                    target="_blank"
-    rel="noopener noreferrer"
->
-    Personaliza tu producto
-</a>
-
-
-            </div>
-
-
-        </section>
-
-
-
-        <!-- =====================================================
-             ¿CÓMO COMPRAR?
-        ====================================================== -->
-
-        <section class="how-buy">
-
-
-            <div class="section-header">
-
-
-                <p class="section-subtitle">
-                    COMPRA FÁCIL Y RÁPIDO
-                </p>
-
-
-                <h2>
-                    ¿Cómo comprar?
-                </h2>
-
-
-                <p>
-                    Realizar tu pedido es muy sencillo.
-                </p>
-
-
-            </div>
-
-
-
-            <div class="steps-grid">
-
-
-                <!-- PASO 1 -->
-
-                <div class="step">
-
-                    <span class="step-number">
-                        01
-                    </span>
-
-
-                    <h3>
-                        Elige
-                    </h3>
-
-
-                    <p>
-                        Selecciona el producto que deseas personalizar.
-                    </p>
-
-                </div>
-
-
-
-                <!-- PASO 2 -->
-
-                <div class="step">
-
-                    <span class="step-number">
-                        02
-                    </span>
-
-
-                    <h3>
-                        Personaliza
-                    </h3>
-
-
-                    <p>
-                        Envíanos tu diseño, foto, nombre o frase.
-                    </p>
-
-                </div>
-
-
-
-                <!-- PASO 3 -->
-
-                <div class="step">
-
-                    <span class="step-number">
-                        03
-                    </span>
-
-
-                    <h3>
-                        Pide por WhatsApp
-                    </h3>
-
-
-                    <p>
-                        Coordinamos contigo los detalles de tu pedido.
-                    </p>
-
-                </div>
-
-
-            </div>
-
-
-        </section>
-
-
-
-        <!-- =====================================================
-             NOSOTROS
-        ====================================================== -->
-
-        <section class="about" id="nosotros">
-
-
-            <div class="section-header">
-
-
-                <p class="section-subtitle">
-                    CONÓCENOS
-                </p>
-
-
-                <h2>
-                    Somos SUBLI-INCA
-                </h2>
-
-
-                <p>
-                    Creamos productos personalizados pensados
-                    para convertir tus ideas, recuerdos y momentos
-                    especiales en algo único.
-                </p>
-
-
-            </div>
-
-
-
-            <div class="about-grid">
-
-
-                <div class="about-card">
-
-                    <h3>
-                        🎨 Creatividad
-                    </h3>
-
-                    <p>
-                        Transformamos tus ideas en diseños
-                        personalizados.
-                    </p>
-
-                </div>
-
-
-
-                <div class="about-card">
-
-                    <h3>
-                        ❤️ Personalización
-                    </h3>
-
-                    <p>
-                        Cada producto puede tener tu propio
-                        estilo, nombre, foto o frase.
-                    </p>
-
-                </div>
-
-
-
-                <div class="about-card">
-
-                    <h3>
-                        ⭐ Calidad
-                    </h3>
-
-                    <p>
-                        Buscamos ofrecer productos que puedas
-                        disfrutar y regalar.
-                    </p>
-
-                </div>
-
-
-            </div>
-
-
-        </section>
-
-
-    </main>
-
-
-
-    <!-- =====================================================
-         FOOTER
-    ====================================================== -->
-
-    <footer id="contacto">
-
-
-        <div class="footer-container">
-
-
-            <!-- MARCA -->
-
-            <div class="footer-brand">
-
-                <div class="logo">
-                    SUBLI-INCA
-                </div>
-
-
-                <p>
-                    Tu idea, hecha realidad.
-                </p>
-
-            </div>
-
-
-
-            <!-- ENLACES -->
-
-            <div class="footer-links">
-
-                <h3>
-                    Enlaces
-                </h3>
-
-
-                <a href="#inicio">
-                    Inicio
-                </a>
-
-
-                <a href="#catalogo-completo">
-                    Catálogo
-                </a>
-
-
-                <a href="#nosotros">
-                    Nosotros
-                </a>
-
-
-                <a href="#contacto">
-                    Contacto
-                </a>
-
-            </div>
-
-
-
-            <!-- REDES SOCIALES -->
-
-<div class="footer-social">
-
-    <h3>
-        Síguenos
-    </h3>
-
-    <div class="social-links">
-
-        <a href="#" aria-label="Instagram">
-            <i class="fa-brands fa-instagram"></i>
-            <span>Instagram</span>
-        </a>
-
-        <a href="#" aria-label="Facebook">
-            <i class="fa-brands fa-facebook-f"></i>
-            <span>Facebook</span>
-        </a>
-
-        <a href="#" aria-label="TikTok">
-            <i class="fa-brands fa-tiktok"></i>
-            <span>TikTok</span>
-        </a>
-
-        <a 
-            href="#"
-            data-whatsapp-link
-            aria-label="WhatsApp"
-            target="_blank"
-    rel="noopener noreferrer"
->
-        <i class="fa-brands fa-whatsapp"></i>
-        <span>WhatsApp</span> 
-        </a>
-
-    </div>
-
-</div>
-
-
+    <div class="special-customization-modal" id="special-customization-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="special-customization-title">
+      <section class="special-customization-dialog">
+        <button type="button" class="modal-close" id="special-customization-close" aria-label="Cerrar">&times;</button>
+        <p class="eyebrow">PERSONALIZACIÓN BAJO PEDIDO</p>
+        <h2 id="special-customization-title">¿Buscas algo diferente? También sublimamos:</h2>
+        <ul class="special-customization-grid">
+          <li><i class="fa-solid fa-hat-cowboy" aria-hidden="true"></i><span>Gorras trucker</span></li>
+          <li><i class="fa-solid fa-couch" aria-hidden="true"></i><span>Cojines decorativos</span></li>
+          <li><i class="fa-solid fa-key" aria-hidden="true"></i><span>Llaveros personalizados</span></li>
+          <li><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i><span>Rompecabezas</span></li>
+          <li><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Bolsas ecológicas</span></li>
+          <li><i class="fa-solid fa-gift" aria-hidden="true"></i><span>Packs corporativos / eventos</span></li>
+        </ul>
+        <div class="special-customization-actions">
+          <a class="button button-gold" id="special-customization-whatsapp" href="#" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Cotizar por WhatsApp</a>
+          <a class="special-customization-secondary" id="special-customization-personalize" href="#personalizar">Ver sección de personalización</a>
         </div>
+      </section>
+    </div>
 
-
-
-        <div class="footer-bottom">
-
-            <p>
-                © 2026 SUBLI-INCA. Todos los derechos reservados.
-            </p>
-
+    <section class="showcase-pair" id="personalizar" aria-label="Explora nuestros productos">
+      <article class="feature-card explore-3d">
+        <div class="feature-copy"><span class="pill-label"><i class="fa-solid fa-cube"></i> EXPLORA EN 3D</span><h2>Nuestros<br>productos</h2><p>Gira, descubre y elige<br>tu favorito.</p><a class="button button-outline-gold" href="#productos">Ver catálogo <span>→</span></a></div>
+        <div class="spin-studio" data-spin-studio aria-label="Producto 3D interactivo, arrastra para rotar" tabindex="0">
+          <div class="spin-halo"></div>
+          <canvas data-mug-canvas role="img" aria-label="Taza SUBLI-INCA en 3D. Usa las flechas o arrastra para rotar."></canvas>
+          <span class="spin-status" data-spin-status role="status" hidden></span>
+          <span class="spin-hint"><i class="fa-solid fa-arrows-left-right"></i> Arrastra para rotar</span>
         </div>
+      </article>
+      <article class="feature-card comparison-card">
+        <div class="feature-copy"><span class="pill-label"><i class="fa-solid fa-wand-magic-sparkles"></i> ANTES / DESPUÉS</span><h2>La magia de<br>la sublimación</h2><p>Descubre la diferencia<br>en un solo deslizador.</p></div>
+        <div class="mug-comparison" data-mug-comparison style="--compare-position:50%" role="group" aria-label="Comparación de taza blanca y taza sublimada">
+          <div class="mug-before"><img src="assets/studio/taza-antes.jpg" alt="Taza blanca sin personalizar"><span class="compare-tag before-tag">Antes · Sin personalizar</span></div>
+          <div class="mug-after"><img src="assets/studio/taza-despues.jpg" alt="Taza SUBLI-INCA personalizada a todo color"><span class="compare-tag after-tag">Después · Personalizado</span></div>
+          <span class="mug-divider"><i>‹ ›</i></span>
+          <input class="mug-range" type="range" min="0" max="100" value="50" aria-label="Arrastra para comparar el antes y el después">
+        </div>
+      </article>
+    </section>
 
+    <section class="products featured-products" id="productos" aria-labelledby="products-title">
+      <div class="section-title-row">
+        <span class="title-rule"><i></i></span>
+        <div><p class="eyebrow">CREACIONES PARA CADA OCASIÓN</p><h2 id="products-title">Productos destacados</h2><p>Calidad, color y creatividad en cada detalle</p></div>
+        <span class="title-rule"><i></i></span>
+        <button type="button" class="button button-gold button-small products-more"><span>Ver todos los productos</span><b aria-hidden="true">→</b></button>
+      </div>
+      <div class="products-grid" id="productos-container" aria-live="polite" aria-busy="true"></div>
+    </section>
 
-    </footer>
+    <section class="products catalog-full" id="catalogo-completo" aria-labelledby="catalog-title">
+      <div class="section-title-row catalog-heading"><span class="title-rule"><i></i></span><div><p class="eyebrow">ENCUENTRA TU FAVORITO</p><h2 id="catalog-title">Todo el catálogo</h2><p>Explora todas las opciones de personalización.</p></div><span class="title-rule"><i></i></span></div>
+      <div class="catalog-filters" aria-label="Filtrar catálogo">
+        <button type="button" class="catalog-filter active" data-categoria="Todos">Todos</button><button type="button" class="catalog-filter" data-categoria="Ofertas">Destacados</button><button type="button" class="catalog-filter" data-categoria="Polos">Polos</button><button type="button" class="catalog-filter" data-categoria="Tazas">Tazas</button><button type="button" class="catalog-filter" data-categoria="Tomatodos">Tomatodos</button><button type="button" class="catalog-filter" data-categoria="Cojines">Cojines</button><button type="button" class="catalog-filter" data-categoria="Regalos">Regalos</button>
+      </div>
+      <div class="products-grid" id="catalogo-container" aria-live="polite" aria-busy="true"></div>
+    </section>
 
-<!-- =====================================================
-        MODAL - DETALLE DEL PRODUCTO
-===================================================== -->
+    <section class="benefit-strip" aria-label="Beneficios SUBLI-INCA">
+      <div><i class="fa-solid fa-truck-fast"></i><span><b>Envíos a todo el Perú</b><small>Rápidos y seguros</small></span></div>
+      <div><i class="fa-solid fa-shield-halved"></i><span><b>Compra segura</b><small>Atención en cada paso</small></span></div>
+      <div><i class="fa-solid fa-headset"></i><span><b>Atención personalizada</b><small>Resolvemos tus dudas</small></span></div>
+      <div><i class="fa-solid fa-star"></i><span><b>Calidad garantizada</b><small>Productos premium</small></span></div>
+    </section>
 
-<div class="product-modal" id="product-modal">
+    <section class="textile-banner" id="contacto" aria-labelledby="banner-title">
+      <div class="textile-pattern" aria-hidden="true"></div>
+      <div class="banner-copy"><p class="eyebrow">TU IDEA, EN NUESTRAS MANOS</p><h2 id="banner-title">Convierte tus ideas en <em>productos únicos</em></h2><a href="#" data-whatsapp-link class="button button-gold" target="_blank" rel="noopener noreferrer">Personaliza ahora <span>→</span></a></div>
+      <div class="banner-products"><img src="assets/studio/taza-cumpleanos.png" alt="Taza de cumpleaños personalizada"><img src="assets/studio/polo-cusco.png" alt="Polo personalizado Cusco - Perú"><img src="assets/studio/tomatodo-aventura.png" alt="Tomatodo metálico personalizado"></div>
+    </section>
+  </main>
 
+  <footer class="site-footer">
+    <div class="footer-main">
+      <a class="footer-brand" href="#inicio"><img src="assets/studio/logo-subli-inca.png" alt="SUBLI-INCA"><span>Diseña <b>•</b> Personaliza <b>•</b> Regala</span></a>
+      <div class="footer-social"><small>SÍGUENOS EN</small><div class="social-links"><a href="https://www.tiktok.com/" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-tiktok"></i></a><a href="https://www.facebook.com/" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f"></i></a><a href="https://www.instagram.com/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i></a><a href="https://www.youtube.com/" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i></a></div></div>
+      <div class="footer-contact"><small>CONTÁCTANOS</small><a href="#" data-whatsapp-link target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i><span id="whatsapp-number">WhatsApp SUBLI-INCA</span></a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 SUBLI-INCA. Todos los derechos reservados.</span><div><a href="#contacto">Términos y condiciones</a><a href="#contacto">Política de privacidad</a></div></div>
+  </footer>
+  <button type="button" class="wishlist-floating-button" id="btn-favoritos-flotante" aria-label="Abrir Mis Favoritos: 0 productos" aria-controls="wishlist-modal" aria-expanded="false">
+    <i class="fa-solid fa-heart" aria-hidden="true"></i><span>Favoritos</span><span class="wishlist-floating-count" id="favoritos-flotante-contador">0</span>
+  </button>
+
+  <div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-dialog-title">
     <div class="product-modal-content">
-
-        <button class="modal-close" id="modal-close">
-            &times;
-        </button>
-
-        <div class="modal-image">
-
-            <img id="modal-product-image" src="" alt="">
-
-        </div>
-
-        <div class="modal-info">
-
-            <p class="section-subtitle">
-                PRODUCTO PERSONALIZADO
-            </p>
-
-            <h2 id="modal-product-name">
-                Nombre del producto
-            </h2>
-
-            <p id="modal-product-description">
-                Descripción del producto
-            </p>
-
-            <span class="modal-price" id="modal-product-price">
-                S/ 0.00
-            </span>
-
-
-<div class="modal-order">
-
-    <label for="modal-cantidad">
-        Cantidad
-    </label>
-
-    <input 
-        type="number" 
-        id="modal-cantidad"
-        min="1"
-        value="1"
-    >
-
-</div>
-
-<p class="modal-total">
-    Total estimado:
-    <strong id="modal-product-total">S/ 0.00</strong>
-</p>
-
-<div class="modal-order">
-
-    <label for="modal-personalizacion">
-        ¿Cómo deseas personalizarlo?
-    </label>
-
-    <textarea
-        id="modal-personalizacion"
-        rows="4"
-        placeholder="Ejemplo: Nombre, frase, color, foto o diseño que deseas..."
-    ></textarea>
-
-</div>
-
-<button
-    type="button"
-    class="btn-whatsapp"
-    id="modal-agregar-carrito"
->
-    🛒 Agregar al carrito
-</button>
-
-        </div>
-
+      <header class="quickview-header">
+        <h2 id="modal-dialog-title"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Vista rápida</h2>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Cerrar vista rápida">&times;</button>
+      </header>
+      <div class="quickview-body">
+        <section class="quickview-visual" aria-label="Galería del producto">
+          <div class="gallery-main">
+            <figure class="modal-image"><img id="modal-product-image" src="" alt=""></figure>
+            <button type="button" class="gallery-arrow gallery-previous" id="modal-gallery-previous" aria-label="Ver imagen anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="gallery-arrow gallery-next" id="modal-gallery-next" aria-label="Ver imagen siguiente"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="gallery-favorite" data-modal-favorite aria-label="Añadir a favoritos" aria-pressed="false"><i class="fa-regular fa-heart" aria-hidden="true"></i></button>
+          </div>
+          <div class="gallery-thumbnails" id="modal-gallery-thumbnails" role="group" aria-label="Elegir imagen del producto"></div>
+        </section>
+        <section class="modal-info" aria-label="Detalles del producto">
+          <div class="modal-product-summary">
+            <span class="product-highlight-badge" id="modal-product-category"><i class="fa-solid fa-tag" aria-hidden="true"></i> 100% Personalizable</span>
+            <h2 id="modal-product-name">Nombre del producto</h2>
+            <div class="product-rating" aria-label="Sublimación HD, acabado garantizado">
+              <span class="quality-mark" aria-hidden="true">✦</span><span>Sublimación HD • Acabado garantizado</span>
+            </div>
+            <div class="modal-pricing">
+              <span class="modal-price" id="modal-product-price">S/ 0.00</span>
+            </div>
+            <p class="modal-description" id="modal-product-description">Detalles del producto</p>
+          </div>
+          <div class="modal-order modal-variant-field">
+            <span class="modal-field-label" id="modal-variante-label">Talla / variante</span>
+            <div class="variant-pills" id="modal-variantes" role="group" aria-labelledby="modal-variante-label"></div>
+            <input type="hidden" id="modal-variante" value="Estándar">
+          </div>
+          <div class="customization-details" id="modal-customization">
+            <button type="button" class="customization-toggle" id="modal-customization-toggle" aria-expanded="false" aria-controls="modal-customization-fields">
+              <span class="customization-plus" aria-hidden="true">+</span> Agregar nota o diseño de personalización <span>(opcional)</span>
+            </button>
+            <div class="customization-fields" id="modal-customization-fields">
+              <div class="customization-fields-inner">
+                <div class="modal-order">
+                  <label for="modal-nota-pedido">Nota adicional para el pedido <span>(opcional)</span></label>
+                  <textarea id="modal-nota-pedido" maxlength="180" rows="2" placeholder="Cuéntanos un detalle que debamos considerar"></textarea>
+                </div>
+                <div class="modal-order design-order">
+                  <label for="modal-diseno">Subir tu diseño o referencia <span>(opcional, JPG/PNG)</span></label>
+                  <input class="design-file-input" type="file" id="modal-diseno" accept="image/png, image/jpeg">
+                  <label class="design-dropzone" for="modal-diseno"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i><span>Adjuntar imagen</span></label>
+                  <div class="design-preview" id="modal-diseno-preview" hidden><img id="modal-diseno-imagen" src="" alt="Vista previa del diseño"><span id="modal-diseno-nombre"></span><button type="button" id="modal-diseno-quitar" aria-label="Quitar imagen adjunta">&times;</button></div>
+                  <p class="design-status" id="modal-diseno-estado" role="status" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-order modal-quantity-order">
+            <label for="modal-cantidad">Cantidad</label>
+            <div class="quantity-stepper"><button type="button" class="quantity-step" data-modal-quantity-step="-1" aria-label="Disminuir cantidad">−</button><input type="number" id="modal-cantidad" min="1" step="1" value="1" inputmode="numeric"><button type="button" class="quantity-step" data-modal-quantity-step="1" aria-label="Aumentar cantidad">+</button></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="button button-gold modal-add-button" id="modal-agregar-carrito"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><span id="modal-add-label">Agregar al carrito</span></button>
+            <button type="button" class="favorite-secondary" data-modal-favorite aria-pressed="false"><i class="fa-regular fa-heart" aria-hidden="true"></i><span data-favorite-label>Añadir a favoritos</span></button>
+          </div>
+        </section>
+      </div>
+      <footer class="quickview-trust-bar" aria-label="Beneficios de compra">
+        <div><i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Envíos a todo el Perú</span></div>
+        <div><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Compra segura</span></div>
+        <div><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Diseño 100% personalizado</span></div>
+      </footer>
     </div>
+  </div>
 
-</div>
-
-
-
-<!-- =====================================================
-     MODAL - CARRITO DE COMPRAS
-===================================================== -->
-
-<div class="cart-modal" id="cart-modal">
-
+  <div class="cart-modal" id="cart-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Carrito de compras">
     <div class="cart-modal-content">
-
-        <button
-            type="button"
-            class="modal-close"
-            id="cart-close"
-        >
-            &times;
-        </button>
-
-        <p class="section-subtitle">
-            TU PEDIDO
-        </p>
-
-        <h2>
-            Carrito de compras
-        </h2>
-
-        <div id="carrito-productos">
-
-            <p class="carrito-vacio">
-                Tu carrito está vacío.
-            </p>
-
+      <button type="button" class="modal-close" id="cart-close" aria-label="Cerrar carrito">&times;</button>
+      <div class="cart-header">
+        <p class="eyebrow">TU PEDIDO</p>
+        <h2>Carrito de compras</h2>
+        <div class="cart-header-meta">
+          <span class="cart-units-chip"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><strong id="carrito-unidades-header">0</strong> unidades</span>
+          <button type="button" class="cart-clear-button" id="btn-vaciar-carrito" hidden><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Vaciar</button>
         </div>
-
+      </div>
+      <div class="cart-items" id="carrito-productos" aria-live="polite" hidden></div>
+      <div class="cart-empty-state" id="cart-empty-state">
+        <span class="cart-empty-icon"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></span>
+        <p>Tu carrito está vacío</p>
+        <button type="button" class="cart-empty-button" id="btn-carrito-catalogo">Volver al catálogo</button>
+      </div>
+      <div class="cart-footer" id="cart-footer" hidden>
+        <div class="checkout-customer-fields">
+          <div class="checkout-field">
+            <label for="checkout-customer-name">Nombre del cliente</label>
+            <input id="checkout-customer-name" name="customerName" type="text" maxlength="100" autocomplete="name" required>
+          </div>
+          <div class="checkout-field">
+            <label for="checkout-customer-phone">Teléfono / WhatsApp <span>(opcional)</span></label>
+            <input id="checkout-customer-phone" name="customerPhone" type="tel" maxlength="24" autocomplete="tel" inputmode="tel">
+          </div>
+        </div>
+        <label class="cart-delivery-field" for="cart-delivery-mode">
+          <span><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Modalidad de entrega</span>
+          <select id="cart-delivery-mode">
+            <option value="Recojo">Recojo</option>
+            <option value="Envío">Envío</option>
+          </select>
+        </label>
         <div class="cart-summary">
-
-            <p>
-                Unidades:
-                <strong id="carrito-unidades">0</strong>
-            </p>
-
-            <p class="cart-total">
-                Total:
-                <strong id="carrito-total">S/ 0.00</strong>
-            </p>
-
+          <p>Unidades: <strong id="carrito-unidades">0</strong></p>
+          <p class="cart-total">Total: <strong id="carrito-total">S/ 0.00</strong></p>
         </div>
-
-        <button
-            type="button"
-            class="btn-whatsapp"
-            id="btn-finalizar-pedido"
-        >
-            <i class="fa-brands fa-whatsapp"></i>
-            Realizar pedido por WhatsApp
-        </button>
-
+        <button type="button" class="button button-gold checkout-button" id="btn-finalizar-pedido"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Realizar pedido por WhatsApp</button>
+      </div>
     </div>
+  </div>
 
-</div>
+  <div class="wishlist-modal" id="wishlist-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="wishlist-title">
+    <div class="wishlist-modal-content">
+      <button type="button" class="modal-close" id="wishlist-close" aria-label="Cerrar Mis Favoritos">&times;</button>
+      <header class="wishlist-header">
+        <p class="eyebrow">TUS PRODUCTOS GUARDADOS</p>
+        <h2 id="wishlist-title">Mis Favoritos</h2>
+        <p>Encuentra aquí tus diseños favoritos.</p>
+      </header>
+      <div class="wishlist-items" id="wishlist-items" role="list" aria-live="polite"></div>
+      <div class="wishlist-empty-state" id="wishlist-empty-state" hidden>
+        <span class="cart-empty-icon"><i class="fa-regular fa-heart" aria-hidden="true"></i></span>
+        <p id="wishlist-empty-message">Aún no tienes productos favoritos</p>
+        <button type="button" class="cart-empty-button" id="btn-wishlist-catalogo">Explorar catálogo</button>
+      </div>
+    </div>
+  </div>
 
-
-<!-- =====================================================
-     JAVASCRIPT
-===================================================== -->
-
-<script src="js/config.js"></script>
-<script src="js/script.js"></script>
-
+  <script src="js/config.js?v=5"></script>
+  <script src="js/script.js?v=37"></script>
+</body>
+</html>

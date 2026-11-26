@@ -1,8 +1,18 @@
-# Archivos generados por Java
+# Archivos generados por Java / compilados
+backend/target/
 **/target/
 backend/bin/
+**/*.class
+
+# IDEs y editores
+.idea/
+.vscode/
+
+# Logs
+*.log
 
 # Credenciales y configuracion local
+.env
 **/.env
 **/.env.*
 !**/.env.example
@@ -11,6 +21,7 @@ backend/bin/
 **/application.yml
 **/application.yaml
 
-# Archivos de Windows
-Thumbs.db
+# Archivos del sistema operativo
 .DS_Store
+Thumbs.db
+

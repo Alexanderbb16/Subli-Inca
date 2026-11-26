@@ -29,7 +29,10 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityConfig {
 
     private static final String DEFAULT_FRONTEND_ORIGINS =
-            "http://127.0.0.1:5500,http://localhost:5500,http://192.168.100.28:5500";
+            "http://localhost:5500,http://127.0.0.1:5500," +
+            "http://localhost:5501,http://127.0.0.1:5501," +
+            "http://localhost:3000,http://127.0.0.1:3000," +
+            "http://192.168.100.28:5500";
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -78,8 +81,8 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(Environment environment) {
-        String allowedOrigins = environment.getProperty(
-                "SUBLI_CORS_ALLOWED_ORIGINS", DEFAULT_FRONTEND_ORIGINS);
+        String configuredOrigins = environment.getProperty("SUBLI_CORS_ALLOWED_ORIGINS", "");
+        String allowedOrigins = DEFAULT_FRONTEND_ORIGINS + "," + configuredOrigins;
         List<String> origins = Arrays.stream(allowedOrigins.split(","))
                 .map(String::trim)
                 .filter(origin -> !origin.isEmpty())
@@ -92,7 +95,12 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN"));
+        configuration.setAllowedHeaders(List.of(
+                "Authorization",
+                "Content-Type",
+                "X-CSRF-TOKEN",
+                "X-XSRF-TOKEN",
+                "X-Requested-With"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -104,7 +112,9 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .cors(Customizer.withDefaults())
-                .csrf(Customizer.withDefaults())
+                .csrf(csrf -> csrf.ignoringRequestMatchers(request ->
+                        HttpMethod.POST.matches(request.getMethod())
+                                && "/api/pedidos".equals(request.getRequestURI())))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/",
@@ -119,10 +129,15 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/productos")
                         .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/pedidos")
+                        .permitAll()
                         .requestMatchers("/api/**")
                         .hasRole("ADMIN")
                         .anyRequest()
                         .permitAll())
+                .httpBasic(basic -> basic
+                        .authenticationEntryPoint((request, response, exception) ->
+                                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED)))
                 .formLogin(form -> form
                         .loginProcessingUrl("/api/auth/login")
                         .usernameParameter("username")

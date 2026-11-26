@@ -1,341 +1,478 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="es">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-        Administración | SUBLI-INCA
-    </title>
-
-    <link rel="stylesheet" href="css/styles.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b12">
+  <title>Panel del taller | SUBLI-INCA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312100e'/%3E%3Cpath d='M13 40h13V21h12v23h13' fill='none' stroke='%23E5A91A' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/admin.css?v=21">
 </head>
-
-
 <body>
+  <div class="admin-app">
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <a class="admin-brand" href="index.html" aria-label="SUBLI-INCA, ver tienda">
+        <img src="assets/studio/logo-subli-inca.png" alt="SUBLI-INCA">
+        <span>DISEÑA · PERSONALIZA · DESTACA</span>
+      </a>
+      <p class="sidebar-label">TALLER</p>
+      <nav class="sidebar-navigation" aria-label="Vistas administrativas">
+        <button type="button" class="sidebar-link is-active" data-view-target="dashboard">
+          <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Inicio</span>
+        </button>
+        <button type="button" class="sidebar-link" data-view-target="sales">
+          <i class="fa-solid fa-cash-register" aria-hidden="true"></i><span>Ventas</span>
+        </button>
+        <button type="button" class="sidebar-link" data-view-target="orders">
+          <i class="fa-solid fa-receipt" aria-hidden="true"></i><span>Pedidos</span><span class="sidebar-badge" id="pending-orders-badge">0</span>
+        </button>
+        <button type="button" class="sidebar-link" data-view-target="products">
+          <i class="fa-solid fa-box-open" aria-hidden="true"></i><span>Productos</span>
+        </button>
+        <button type="button" class="sidebar-link" data-view-target="designs">
+          <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Diseños</span>
+        </button>
+        <button type="button" class="sidebar-link" data-view-target="clients">
+          <i class="fa-solid fa-users" aria-hidden="true"></i><span>Clientes</span>
+        </button>
+        <button type="button" class="sidebar-link" data-view-target="inventory">
+          <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Inventario</span><span class="sidebar-badge" id="low-stock-badge">0</span>
+        </button>
+        <button type="button" class="sidebar-link" data-view-target="reports">
+          <i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Reportes</span>
+        </button>
+        <button type="button" class="sidebar-link" data-view-target="settings">
+          <i class="fa-solid fa-gear" aria-hidden="true"></i><span>Configuración</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-workshop-status"><span class="connection-dot"></span><span id="sidebar-api-label">Conectando con Spring Boot</span></div>
+        <a class="sidebar-link sidebar-store-link" href="index.html">
+          <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i><span>Ver tienda</span>
+        </a>
+        <button type="button" class="sidebar-link sidebar-logout" id="btn-cerrar-sesion">
+          <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Cerrar sesión</span>
+        </button>
+        <span class="sidebar-version">SUBLI-INCA · TALLER</span>
+      </div>
+    </aside>
 
+    <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Cerrar navegación"></button>
 
-    <!-- =====================================================
-         HEADER ADMINISTRACIÓN
-    ====================================================== -->
-
-    <header>
-
-        <div class="logo">
-            SUBLI-INCA
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <button type="button" class="mobile-menu-button" id="mobile-menu-button" aria-label="Abrir navegación" aria-controls="admin-sidebar" aria-expanded="false">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+        <label class="global-search">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="admin-global-search" type="search" placeholder="Buscar pedidos, clientes o productos..." autocomplete="off">
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="topbar-actions">
+          <button type="button" class="notification-button" id="notification-button" aria-label="Ver pedidos pendientes">
+            <i class="fa-regular fa-bell" aria-hidden="true"></i><span class="notification-count" id="notification-count">0</span>
+          </button>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <div class="admin-profile">
+            <span class="profile-avatar">A</span>
+            <span><strong id="active-admin-name">Administrador</strong><small id="active-admin-role">Cuenta activa</small></span>
+          </div>
         </div>
-
-
-        <nav>
-
-            <a href="index.html">
-                Ver tienda
-            </a>
-
-        </nav>
-
-
-    </header>
-
-
-
-    <main class="admin-page">
-
-
-        <!-- =====================================================
-             ENCABEZADO
-        ====================================================== -->
-
-        <section class="admin-header">
-
-            <p class="section-subtitle">
-                PANEL DE ADMINISTRACIÓN
-
-                <button id="btn-cerrar-sesion" type="button">
-                    Cerrar sesión
-                </button>
-            </p>
-
-            <h1>
-                Gestiona tus productos
-            </h1>
-
-            <p>
-                Agrega, edita y administra los productos
-                que aparecerán en SUBLI-INCA.
-            </p>
-
-        </section>
-
-
-
-        <!-- =====================================================
-             BOTÓN AGREGAR
-        ====================================================== -->
-
-        <section class="admin-actions">
-
-            <button
-                type="button"
-                class="btn-primary"
-                id="btn-agregar-producto"
-            >
-                + Agregar producto
-            </button>
-
-        </section>
-
-        <section class="admin-summary">
-
-    <div class="summary-card">
-        <span id="total-productos">0</span>
-        <p>Productos</p>
-    </div>
-
-    <div class="summary-card">
-        <span id="total-activos">0</span>
-        <p>Activos</p>
-    </div>
-
-    <div class="summary-card">
-        <span id="total-inactivos">0</span>
-        <p>Inactivos</p>
-    </div>
-
-
-</section>
-
-   <div class="admin-tools">
-
-    <div class="admin-search">
-        <input type="text" id="buscar-producto-admin" placeholder="Buscar producto...">
-    </div>
-
-    <div class="admin-filter">
-        <select id="filtro-categoria-admin">
-            <option value="Todos">Todas las categorías</option>
-            <option value="Polos">Polos</option>
-            <option value="Tomatodos">Tomatodos</option>
-            <option value="Termos">Termos</option>
-            <option value="Llaveros">Llaveros</option>
-            <option value="Pijamas">Pijamas</option>
-            <option value="Otros">Otros</option>
-        </select>
-    </div>
-
-</div>
-
-
-        <!-- =====================================================
-     FORMULARIO AGREGAR PRODUCTO
-===================================================== -->
-
-<section
-    class="admin-form-section"
-    id="formulario-producto"
-    style="display: none;"
->
-
-    <h2>
-        Agregar nuevo producto
-    </h2>
-
-
-    <form id="form-agregar-producto">
-
-
-        <!-- NOMBRE -->
-
-        <div class="form-group">
-
-            <label for="nombre">
-                Nombre del producto
-            </label>
-
-            <input
-                type="text"
-                id="nombre"
-                required
-            >
-
-        </div>
-
-
-        <!-- CATEGORÍA -->
-
-        <div class="form-group">
-
-            <label for="categoria">
-                Categoría
-            </label>
-
-            <select
-                id="categoria"
-                required
-            >
-
-                <option value="">
-                    Selecciona una categoría
-                </option>
-
-                <option value="Polos">
-                    Polos
-                </option>
-
-                <option value="Tomatodos">
-                    Tomatodos
-                </option>
-
-                <option value="Termos">
-                    Termos
-                </option>
-
-                <option value="Llaveros">
-                    Llaveros
-                </option>
-
-                <option value="Pijamas">
-                    Pijamas
-                </option>
-
-                <option value="Otros">
-                    Otros
-                </option>
-
-            </select>
-
-        </div>
-
-
-        <!-- DESCRIPCIÓN -->
-
-        <div class="form-group">
-
-            <label for="descripcion">
-                Descripción
-            </label>
-
-            <textarea
-                id="descripcion"
-                required
-            ></textarea>
-
-        </div>
-
-
-        <!-- PRECIO -->
-
-        <div class="form-group">
-
-            <label for="precio">
-                Precio (S/)
-            </label>
-
-            <input
-                type="number"
-                id="precio"
-                min="0"
-                step="0.01"
-                required
-            >
-
-        </div>
-
-
-
-
-        
-<!-- IMAGEN -->
-
-<div class="form-group">
-
-    <label for="imagen">
-        Imagen del producto
-    </label>
-
-    <input
-        type="file"
-        id="imagen"
-        accept="image/*"
-    >
-
-    <p id="imagen-actual">
-    No hay imagen seleccionada.
-</p>
-
-</div>
-
-
-
-        <!-- BOTONES -->
-
-        <div class="form-buttons">
-
-            <button
-                type="submit"
-                class="btn-primary"
-            >
-                Guardar producto
-            </button>
-
-
-            <button
-                type="button"
-                class="admin-cancel-button"
-                id="btn-cancelar-producto"
-            >
-                Cancelar
-            </button>
-
-        </div>
-
-
-    </form>
-
-</section>
-
-
-
-        <!-- =====================================================
-             LISTA DE PRODUCTOS
-        ====================================================== -->
-
-        <section class="admin-products">
-
-
-            <h2>
-                Productos registrados
-            </h2>
-
-
-            <div
-                class="admin-products-grid"
-                id="admin-productos-container"
-            >
-
-                <!-- Los productos aparecerán aquí -->
-
+      </header>
+
+      <div class="admin-content">
+        <section class="view-panel is-active" data-view="dashboard" aria-labelledby="dashboard-title">
+          <section class="dashboard-banner">
+            <div class="banner-copy">
+              <span class="banner-kicker"><i class="fa-solid fa-sun" aria-hidden="true"></i> TU TALLER, A TU RITMO</span>
+              <h1 id="dashboard-title">¡Hola, Alexander!</h1>
+              <p>Así marcha hoy tu taller. Un resumen claro de ventas, pedidos e inventario.</p>
             </div>
+            <label class="range-select-label" for="dashboard-range">Periodo
+              <select id="dashboard-range">
+                <option value="7">Últimos 7 días</option>
+                <option value="30" selected>Últimos 30 días</option>
+                <option value="90">Últimos 3 meses</option>
+                <option value="365">Último año</option>
+              </select>
+            </label>
+          </section>
 
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-heading"><span class="kpi-icon kpi-gold"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span><span class="kpi-caption">Ventas Totales</span></div>
+              <strong class="kpi-value" id="kpi-revenue">S/ 0.00</strong>
+              <div class="kpi-foot"><span>Pedidos y ventas · periodo</span><svg class="kpi-sparkline" data-sparkline="revenue" viewBox="0 0 90 30" aria-label="Tendencia de ingresos"></svg></div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-heading"><span class="kpi-icon kpi-cyan"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></span><span class="kpi-caption">Pedidos Realizados</span></div>
+              <strong class="kpi-value" id="kpi-orders">0</strong>
+              <div class="kpi-foot"><span>Registrados · periodo</span><svg class="kpi-sparkline" data-sparkline="orders" viewBox="0 0 90 30" aria-label="Tendencia de pedidos"></svg></div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-heading"><span class="kpi-icon kpi-magenta"><i class="fa-solid fa-users" aria-hidden="true"></i></span><span class="kpi-caption">Clientes Activos</span></div>
+              <strong class="kpi-value" id="kpi-active-clients">0</strong>
+              <div class="kpi-foot"><span>Con pedidos en el periodo</span><svg class="kpi-sparkline" data-sparkline="clients" viewBox="0 0 90 30" aria-label="Tendencia de clientes"></svg></div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-heading"><span class="kpi-icon kpi-violet"><i class="fa-solid fa-coins" aria-hidden="true"></i></span><span class="kpi-caption">Ganancia Neta</span></div>
+              <strong class="kpi-value" id="kpi-net-profit">S/ 0.00</strong>
+              <div class="kpi-foot"><span id="kpi-receivable">Por cobrar: S/ 0.00</span><svg class="kpi-sparkline sparkline-neutral" data-sparkline="profit" viewBox="0 0 90 30" aria-label="Tendencia de ganancia"></svg></div>
+            </article>
+          </div>
 
+          <div class="dashboard-grid dashboard-grid-main">
+            <section class="panel-card sales-panel" aria-labelledby="sales-title">
+              <div class="panel-heading">
+                <div><p class="panel-eyebrow">SEGUIMIENTO DEL TALLER</p><h2 id="sales-title">Ventas en el Tiempo</h2></div>
+                <div class="segmented-control" aria-label="Periodo del gráfico">
+                  <button type="button" data-sales-range="7">7D</button>
+                  <button type="button" class="is-active" data-sales-range="30">30D</button>
+                  <button type="button" data-sales-range="90">3M</button>
+                </div>
+              </div>
+              <div class="chart-summary"><strong id="sales-total">S/ 0.00</strong><span>en ventas del periodo <b class="chart-legend"><i class="legend-revenue"></i>Ventas <i class="legend-orders"></i>Pedidos</b></span></div>
+              <div class="sales-chart-wrap">
+                <svg id="sales-chart" viewBox="0 0 720 240" role="img" aria-label="Ventas en soles por día"></svg>
+                <div class="chart-empty" id="sales-empty" hidden><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><strong>Aún no hay ventas registradas</strong><small>Completa un pedido para comenzar a ver tu actividad.</small></div>
+              </div>
+            </section>
+
+            <section class="panel-card recent-panel" aria-labelledby="recent-orders-title">
+              <div class="panel-heading">
+                <div><p class="panel-eyebrow">ACTIVIDAD DEL TALLER</p><h2 id="recent-orders-title">Pedidos Recientes</h2></div>
+                <button type="button" class="text-action" data-view-target="orders">Ver todos <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="recent-orders-list" id="recent-orders-list"></div>
+            </section>
+          </div>
+
+          <div class="dashboard-grid dashboard-grid-bottom">
+            <section class="panel-card catalog-panel" aria-labelledby="catalog-distribution-title">
+              <div class="panel-heading">
+                <div><p class="panel-eyebrow">RANKING DE VENTAS</p><h2 id="catalog-distribution-title">Productos Más Vendidos</h2></div>
+                <span class="panel-meta" id="catalog-product-count">0 unidades</span>
+              </div>
+              <div class="top-products" id="top-products"></div>
+            </section>
+            <section class="panel-card inventory-summary-panel" aria-labelledby="inventory-summary-title">
+              <div class="panel-heading">
+                <div><p class="panel-eyebrow">INSUMOS DEL TALLER</p><h2 id="inventory-summary-title">Inventario</h2></div>
+                <button type="button" class="text-action" data-view-target="inventory">Ver todo <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="inventory-summary-list" id="inventory-summary-list"></div>
+            </section>
+            <section class="panel-card quick-actions-panel" aria-labelledby="quick-actions-title">
+              <div class="panel-heading">
+                <div><p class="panel-eyebrow">ACCESOS DIRECTOS</p><h2 id="quick-actions-title">Acciones Rápidas</h2></div>
+              </div>
+              <div class="quick-actions-grid">
+                <button type="button" class="quick-action" data-action="register-order"><span class="quick-action-icon gold"><i class="fa-solid fa-plus" aria-hidden="true"></i></span><span>Nuevo Pedido<small>Registrar encargo</small></span></button>
+                <button type="button" class="quick-action" data-action="register-sale"><span class="quick-action-icon violet"><i class="fa-solid fa-cash-register" aria-hidden="true"></i></span><span>Registrar Venta<small>Venta directa</small></span></button>
+                <button type="button" class="quick-action" data-action="add-product"><span class="quick-action-icon cyan"><i class="fa-solid fa-box-open" aria-hidden="true"></i></span><span>Agregar Producto<small>Al catálogo</small></span></button>
+                <button type="button" class="quick-action" data-view-target="reports"><span class="quick-action-icon magenta"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span><span>Ver Reportes<small>Finanzas del taller</small></span></button>
+              </div>
+              <div class="connection-status is-loading" id="api-connection-status" role="status"><span class="connection-dot"></span><span>Conectando con el backend...</span></div>
+            </section>
+          </div>
         </section>
 
+        <section class="view-panel" data-view="sales" aria-labelledby="sales-title-page" hidden>
+          <div class="page-heading">
+            <div><p class="panel-eyebrow">CAJA Y SEGUIMIENTO</p><h1 id="sales-title-page">Ventas</h1><p>Registra ventas directas, adelantos y abonos con su método de pago.</p></div>
+            <button type="button" class="button button-primary" data-action="register-sale"><i class="fa-solid fa-plus" aria-hidden="true"></i> Registrar venta</button>
+          </div>
+          <div class="product-summary-row financial-summary">
+            <article><span>Ventas</span><strong id="sales-lifetime-total">S/ 0.00</strong></article>
+            <article><span>Pagado</span><strong id="sales-paid-total">S/ 0.00</strong></article>
+            <article><span>Por cobrar</span><strong id="sales-receivable-total">S/ 0.00</strong></article>
+            <article><span>Ganancia real</span><strong id="sales-profit-total">S/ 0.00</strong></article>
+          </div>
+          <div class="list-toolbar"><span id="sales-result-count">0 registros</span><label>Buscar<input id="sales-search" type="search" placeholder="Cliente o código"></label></div>
+          <div class="erp-table-wrap"><table class="erp-table"><thead><tr><th>Venta / pedido</th><th>Cliente</th><th>Total</th><th>Pagado</th><th>Saldo</th><th>Ganancia</th><th>Acción</th></tr></thead><tbody id="sales-list"></tbody></table></div>
+        </section>
 
+        <section class="view-panel" data-view="orders" aria-labelledby="orders-title" hidden>
+          <div class="page-heading">
+            <div><p class="panel-eyebrow">GESTIÓN DEL TALLER</p><h1 id="orders-title">Pedidos</h1><p>Registra y actualiza los pedidos coordinados por WhatsApp.</p></div>
+            <button type="button" class="button button-primary" data-action="register-order"><i class="fa-solid fa-plus" aria-hidden="true"></i> Registrar pedido manual</button>
+          </div>
+          <div class="list-toolbar"><span id="orders-result-count">0 pedidos</span><label>Estado<select id="orders-status-filter"><option value="all">Todos los estados</option><option>Pendiente</option><option>Diseño</option><option>Producción</option><option>Terminado</option><option>Entregado</option><option>Cancelado</option></select></label></div>
+          <div class="orders-list" id="orders-list"></div>
+        </section>
+
+        <section class="view-panel" data-view="designs" aria-labelledby="designs-title" hidden>
+          <div class="page-heading"><div><p class="panel-eyebrow">BIBLIOTECA DEL TALLER</p><h1 id="designs-title">Diseños</h1><p>Artes y referencias asociados a categorías o productos del catálogo.</p></div><button type="button" class="button button-primary" data-action="add-design"><i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar diseño</button></div>
+          <div class="design-filter-row"><label>Categoría<select id="design-category-filter"><option value="all">Todas</option></select></label><span id="design-count">0 diseños</span></div>
+          <div class="designs-grid" id="designs-list"></div>
+        </section>
+
+        <section class="view-panel" data-view="clients" aria-labelledby="clients-title" hidden>
+          <div class="page-heading">
+            <div><p class="panel-eyebrow">RELACIÓN CON TUS CLIENTES</p><h1 id="clients-title">Clientes</h1><p>Lista consolidada a partir de los pedidos registrados.</p></div>
+            <button type="button" class="button button-primary" data-action="export-clients"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar clientes (CSV)</button>
+          </div>
+          <div class="product-summary-row clients-summary">
+            <article><span>Total de clientes</span><strong id="clients-total-count">0</strong></article>
+            <article><span>Con saldo por cobrar</span><strong id="clients-debt-count">0</strong></article>
+            <article><span>Total por cobrar</span><strong id="clients-receivable-total">S/ 0.00</strong></article>
+          </div>
+          <div class="list-toolbar clients-toolbar">
+            <span id="clients-result-count">0 clientes</span>
+            <div class="segmented-control clients-filter-group" role="group" aria-label="Filtrar clientes">
+              <button type="button" class="is-active" data-client-filter="all">Todos</button>
+              <button type="button" data-client-filter="debt">Con saldo pendiente</button>
+              <button type="button" data-client-filter="frequent">Frecuentes</button>
+            </div>
+          </div>
+          <div class="clients-grid" id="clients-list"></div>
+        </section>
+
+        <section class="view-panel" data-view="inventory" aria-labelledby="inventory-title" hidden>
+          <div class="page-heading"><div><p class="panel-eyebrow">CONTROL DE INSUMOS</p><h1 id="inventory-title">Inventario</h1><p>Los pedidos descuentan su receta al entrar en Producción; las ventas directas descuentan al registrarse.</p></div><button type="button" class="button button-primary" data-action="add-inventory"><i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar insumo</button></div>
+          <div class="inventory-alert" id="inventory-alert" hidden></div>
+          <div class="inventory-grid" id="inventory-list"></div>
+        </section>
+
+        <section class="view-panel" data-view="reports" aria-labelledby="reports-title" hidden>
+          <div class="page-heading"><div><p class="panel-eyebrow">RESULTADOS DEL TALLER</p><h1 id="reports-title">Reportes</h1><p>Ingresos, costos, ganancia neta y productos más vendidos, calculados desde los registros existentes.</p></div><button type="button" class="button button-primary" data-action="export-report"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar Reporte en Excel (CSV)</button></div>
+          <div class="product-summary-row financial-summary">
+            <article><span>Ingresos registrados</span><strong id="report-revenue">S/ 0.00</strong></article>
+            <article><span>Costos de producción</span><strong id="report-costs">S/ 0.00</strong></article>
+            <article><span>Gastos operativos</span><strong id="report-expenses">S/ 0.00</strong></article>
+            <article><span>Ganancia real</span><strong id="report-profit">S/ 0.00</strong></article>
+            <article><span>Saldos pendientes</span><strong id="report-receivable">S/ 0.00</strong></article>
+          </div>
+          <div class="inventory-alert" id="report-completeness-alert" hidden></div>
+          <div class="report-expense-toolbar"><h2>Gastos del taller</h2><button type="button" class="button button-secondary" data-action="add-expense"><i class="fa-solid fa-plus" aria-hidden="true"></i> Registrar gasto</button></div>
+          <div class="expense-list" id="expenses-list"></div>
+          <div class="report-columns"><section class="panel-card"><div class="panel-heading"><div><p class="panel-eyebrow">RANKING</p><h2>Productos más vendidos</h2></div></div><div class="top-products" id="report-top-products"></div></section><section class="panel-card"><div class="panel-heading"><div><p class="panel-eyebrow">INSUMOS</p><h2>Alertas de stock</h2></div></div><div class="inventory-summary-list" id="report-stock-alerts"></div></section></div>
+        </section>
+
+        <section class="view-panel" data-view="settings" aria-labelledby="settings-title" hidden>
+          <div class="page-heading"><div><p class="panel-eyebrow">OPERACIÓN DEL TALLER</p><h1 id="settings-title">Configuración</h1><p>Datos comerciales, reglas de alerta y mantenimiento local.</p></div><button type="button" class="button button-primary" data-action="export-report"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar Reporte en Excel (CSV)</button></div>
+          <article class="panel-card account-card"><div><p class="panel-eyebrow">AUTENTICACIÓN SPRING BOOT</p><h2>Cuenta Activa</h2><p id="account-session-name">Consultando sesión administrativa...</p></div><button type="button" class="button button-secondary" id="settings-logout"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Cerrar sesión</button></article>
+          <form id="settings-form" class="panel-card settings-form">
+            <div class="panel-heading"><div><p class="panel-eyebrow">DATOS OPERATIVOS</p><h2>Datos del taller</h2></div></div>
+            <div class="admin-form">
+              <label>Nombre comercial<input id="setting-business-name" type="text" maxlength="100" required></label>
+              <label>RUC / DNI (opcional)<input id="setting-legal-id" type="text" maxlength="20"></label>
+              <label>WhatsApp para pedidos<input id="setting-whatsapp" type="tel" maxlength="24"></label>
+              <label>Alerta de stock bajo<input id="setting-low-stock" type="number" min="0" step="1" required></label>
+              <label class="form-span-2">Mensaje de bienvenida / pie de comprobante<textarea id="setting-receipt-message" rows="3" maxlength="300"></textarea></label>
+              <div class="form-actions form-span-2"><button type="submit" class="button button-primary">Guardar configuración</button><span class="form-message" id="settings-form-message" role="status"></span></div>
+            </div>
+          </form>
+          <details class="backup-tools">
+            <summary>Respaldo local y mantenimiento avanzado</summary>
+            <div class="backup-tools-content">
+              <p>Guarda o restaura los pedidos, pagos, gastos, inventario, diseños y ajustes de este navegador.</p>
+              <div class="backup-tools-actions">
+                <button type="button" class="button button-secondary" data-action="export-backup">Descargar respaldo</button>
+                <button type="button" class="button button-secondary" data-action="import-backup">Restaurar respaldo</button>
+                <button type="button" class="button button-danger" data-action="clear-test-data">Limpiar datos de prueba</button>
+                <input id="backup-file" type="file" accept="application/json,.json" hidden>
+              </div>
+              <span class="form-message" id="backup-message" role="status"></span>
+            </div>
+          </details>
+        </section>
+
+        <section class="view-panel" data-view="products" aria-labelledby="products-title" hidden>
+          <div class="page-heading">
+            <div><p class="panel-eyebrow">CATÁLOGO CONECTADO A SPRING BOOT</p><h1 id="products-title">Productos</h1><p>Administra el catálogo publicado en tu tienda.</p></div>
+            <button type="button" class="button button-primary" data-action="add-product"><i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar Producto</button>
+          </div>
+          <div class="product-summary-row">
+            <article><span>Total</span><strong id="total-productos">0</strong></article>
+            <article><span>Activos</span><strong id="total-activos">0</strong></article>
+            <article><span>Inactivos</span><strong id="total-inactivos">0</strong></article>
+          </div>
+          <div class="list-toolbar">
+            <label class="product-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="buscar-producto-admin" type="search" placeholder="Buscar en el catálogo..."></label>
+            <label>Categoria<select id="filtro-categoria-admin"><option value="Todos">Todas las categorías</option></select></label>
+          </div>
+          <div class="product-grid" id="admin-productos-container" aria-live="polite"></div>
+        </section>
+      </div>
     </main>
+  </div>
 
+  <div class="admin-modal" id="product-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="product-modal-title">
+    <section class="admin-modal-panel">
+      <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar formulario de producto">&times;</button>
+      <p class="panel-eyebrow">CATÁLOGO SUBLI-INCA</p>
+      <h2 id="product-modal-title">Agregar producto</h2>
+      <form id="form-producto" class="admin-form">
+        <input id="product-id" type="hidden">
+        <label>Nombre del producto<input id="product-name" type="text" maxlength="120" required></label>
+        <label>Categoria<select id="product-category" required><option value="">Selecciona una categoría</option><option>Polos</option><option>Tomatodos</option><option>Termos</option><option>Llaveros</option><option>Pijamas</option><option>Otros</option></select></label>
+        <label class="form-span-2">Descripción<textarea id="product-description" rows="3" maxlength="600"></textarea></label>
+        <label>Precio (S/)<input id="product-price" type="number" min="0" step="0.01" required></label>
+        <label>Imagen<input id="product-image" type="file" accept="image/jpeg,image/png"><small id="product-image-current">En creación, la imagen es obligatoria.</small></label>
+        <div class="form-section-title form-span-2">Receta de inventario por unidad</div>
+        <label>Insumo base<select id="product-base-stock"><option value="">Sin insumo base</option></select></label>
+        <label>Unidades por producto<input id="product-base-quantity" type="number" min="0" step="0.1" value="1"></label>
+        <label class="check-field form-span-2"><input id="product-uses-paper" type="checkbox" checked> Descontar 1 hoja A4 por unidad</label>
+        <div class="form-actions form-span-2"><button type="submit" class="button button-primary" id="product-submit">Guardar producto</button><button type="button" class="button button-secondary" data-close-modal>Cancelar</button></div>
+        <p class="form-message form-span-2" id="product-form-message" role="status"></p>
+      </form>
+    </section>
+  </div>
 
-    <script src="js/config.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/proteger-admin.js"></script>
-    <script src="js/admin.js"></script>
+  <div class="admin-modal" id="order-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="order-modal-title">
+    <section class="admin-modal-panel">
+      <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar registro de pedido">&times;</button>
+      <p class="panel-eyebrow">CAPTURA MANUAL DESDE WHATSAPP</p>
+      <h2 id="order-modal-title">Registrar pedido</h2>
+      <div id="order-modal-items-breakdown" class="order-modal-breakdown form-span-2" hidden></div>
+      <form id="form-manual-order" class="admin-form">
+        <label>Nombre del cliente<input id="order-customer" type="text" maxlength="100" required></label>
+        <label>Teléfono / WhatsApp<input id="order-phone" type="tel" maxlength="24"></label>
+        <label>Producto del catálogo<select id="order-product"><option value="">Seleccionar producto...</option></select></label>
+        <label>Producto especial<input id="order-product-custom" type="text" maxlength="140" placeholder="Si no está en el catálogo"></label>
+        <label>Variante / talla<input id="order-variant" type="text" maxlength="80" placeholder="Estándar"></label>
+        <label>Color<input id="order-color" type="text" maxlength="40" placeholder="Ej. blanco, negro, azul"></label>
+        <label>Tipo de estampado<select id="order-print-type"><option>Sublimación</option><option>Vinil textil</option><option>DTF</option><option>Serigrafía</option><option>Otro</option></select></label>
+        <label>Cantidad<input id="order-quantity" type="number" min="1" step="1" value="1" required></label>
+        <label>Insumo base / color<select id="order-inventory-base"><option value="auto">Automático por producto</option></select></label>
+        <label class="form-span-2">Diseño de referencia<select id="order-design"><option value="">Sin diseño asociado</option></select></label>
+        <label class="form-span-2">Imagen de referencia (opcional)<input id="order-reference-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Precio Total (S/)<input id="order-total" type="number" min="0" step="0.01" required></label>
+        <label>Costo de Producción (S/)<input id="order-production-cost" type="number" min="0" step="0.01" placeholder="Estimado automático: 45% del precio"><small>Si lo dejas vacío, se estimará al 45% del precio total; puedes editarlo.</small></label>
+        <p class="form-span-2" id="order-profit-preview" aria-live="polite">Ganancia estimada: S/ 0.00</p>
+        <label>Adelanto / pago inicial (S/)<input id="order-advance" type="number" min="0" step="0.01" value="0" required></label>
+        <label>Método de pago<select id="order-payment-method"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></label>
+        <label>Estado<select id="order-status"><option>Pendiente</option><option>Diseño</option><option>Producción</option><option>Terminado</option><option>Entregado</option><option>Cancelado</option></select></label>
+        <label class="form-span-2">Nota de personalización<textarea id="order-note" rows="3" maxlength="500" placeholder="Texto, colores o instrucciones del cliente"></textarea></label>
+        <div class="form-actions form-span-2"><button type="submit" class="button button-primary">Guardar pedido</button><button type="button" class="button button-secondary" data-close-modal>Cancelar</button></div>
+        <p class="form-message form-span-2" id="order-form-message" role="status"></p>
+      </form>
+    </section>
+  </div>
 
+  <div class="admin-modal" id="inventory-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="inventory-modal-title">
+    <section class="admin-modal-panel">
+      <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar formulario de inventario">&times;</button>
+      <p class="panel-eyebrow">CONTROL DE INSUMOS</p><h2 id="inventory-modal-title">Ajustar inventario</h2>
+      <form id="inventory-form" class="admin-form">
+        <input id="inventory-id" type="hidden">
+        <label class="form-span-2">Nombre del insumo<input id="inventory-name" type="text" maxlength="100" required></label>
+        <label>Stock actual<input id="inventory-stock" type="number" min="0" step="0.1" required></label>
+        <label>Stock mínimo<input id="inventory-minimum" type="number" min="0" step="0.1" required></label>
+        <div class="form-actions form-span-2"><button type="submit" class="button button-primary">Guardar insumo</button><button type="button" class="button button-secondary" data-close-modal>Cancelar</button></div>
+        <p class="form-message form-span-2" id="inventory-form-message" role="status"></p>
+      </form>
+    </section>
+  </div>
 
+  <div class="admin-modal" id="payment-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="payment-modal-title">
+    <section class="admin-modal-panel">
+      <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar registro de abono">&times;</button>
+      <p class="panel-eyebrow">SEGUIMIENTO DE SALDO</p><h2 id="payment-modal-title">Registrar abono</h2>
+      <form id="payment-form" class="admin-form">
+        <input id="payment-order-id" type="hidden">
+        <p class="form-span-2" id="payment-balance"></p>
+        <label>Monto (S/)<input id="payment-amount" type="number" min="0.01" step="0.01" required></label>
+        <label>Método de pago<select id="payment-method"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></label>
+        <div class="form-actions form-span-2"><button type="submit" class="button button-primary">Guardar abono</button><button type="button" class="button button-secondary" data-close-modal>Cancelar</button></div>
+        <p class="form-message form-span-2" id="payment-form-message" role="status"></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="admin-modal" id="design-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="design-modal-title">
+    <section class="admin-modal-panel">
+      <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar formulario de diseño">&times;</button>
+      <p class="panel-eyebrow">BIBLIOTECA DE ARTES</p><h2 id="design-modal-title">Agregar diseño</h2>
+      <form id="design-form" class="admin-form">
+        <label>Nombre del diseño<input id="design-name" type="text" maxlength="100" required></label>
+        <label>Categoría<input id="design-category" type="text" maxlength="60" placeholder="Polos, tazas, eventos..." required></label>
+        <label>Producto asociado<select id="design-product"><option value="">Sin producto asociado</option></select></label>
+        <label>Archivo de imagen<input id="design-image" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+        <label class="form-span-2">Notas<textarea id="design-notes" rows="2" maxlength="300"></textarea></label>
+        <div class="form-actions form-span-2"><button type="submit" class="button button-primary">Guardar diseño</button><button type="button" class="button button-secondary" data-close-modal>Cancelar</button></div>
+        <p class="form-message form-span-2" id="design-form-message" role="status"></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="admin-modal design-preview-modal" id="design-preview-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="design-preview-name">
+    <section class="admin-modal-panel design-preview-panel">
+      <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar vista previa del diseño">&times;</button>
+      <div class="design-preview-art"><img id="design-preview-image" alt=""></div>
+      <div class="design-preview-details">
+        <p class="panel-eyebrow">VISTA PREVIA DEL ARTE</p>
+        <h2 id="design-preview-name"></h2>
+        <dl>
+          <div><dt>Categoría</dt><dd id="design-preview-category"></dd></div>
+          <div><dt>Producto asociado</dt><dd id="design-preview-product"></dd></div>
+          <div><dt>Notas</dt><dd id="design-preview-notes"></dd></div>
+        </dl>
+        <div class="design-preview-actions">
+          <button type="button" class="button button-primary" id="design-preview-use" data-action="use-design">Usar en Nuevo Pedido</button>
+          <button type="button" class="button button-danger" id="design-preview-delete" data-action="delete-design">Eliminar diseño</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="admin-modal reference-modal" id="reference-image-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reference-modal-title">
+    <section class="admin-modal-panel reference-modal-panel">
+      <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar vista previa">&times;</button>
+      <div class="reference-modal-art">
+        <img id="reference-modal-image" src="" alt="Diseño de referencia adjunto por el cliente">
+      </div>
+      <div class="reference-modal-details">
+        <p class="panel-eyebrow">DISEÑO ADJUNTO DEL CLIENTE</p>
+        <h2 id="reference-modal-title">Diseño de referencia</h2>
+        <p id="reference-modal-info" class="reference-modal-info"></p>
+        <div class="reference-modal-actions">
+          <button type="button" class="button button-primary" id="reference-modal-download">
+            <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar diseño
+          </button>
+          <button type="button" class="button button-secondary" data-close-modal>Cerrar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="admin-modal" id="expense-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="expense-modal-title">
+    <section class="admin-modal-panel">
+      <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar formulario de gasto">&times;</button>
+      <p class="panel-eyebrow">COSTOS DEL TALLER</p><h2 id="expense-modal-title">Registrar gasto</h2>
+      <form id="expense-form" class="admin-form">
+        <label class="form-span-2">Concepto<input id="expense-description" type="text" maxlength="120" required></label>
+        <label>Monto (S/)<input id="expense-amount" type="number" min="0.01" step="0.01" required></label>
+        <label>Fecha<input id="expense-date" type="date" required></label>
+        <div class="form-actions form-span-2"><button type="submit" class="button button-primary">Guardar gasto</button><button type="button" class="button button-secondary" data-close-modal>Cancelar</button></div>
+        <p class="form-message form-span-2" id="expense-form-message" role="status"></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="admin-modal" id="cost-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cost-modal-title">
+    <section class="admin-modal-panel">
+      <button type="button" class="modal-close-button" data-close-modal aria-label="Cerrar formulario de costo">&times;</button>
+      <p class="panel-eyebrow">COSTO REAL</p><h2 id="cost-modal-title">Registrar costo de producción</h2>
+      <form id="cost-form" class="admin-form">
+        <input id="cost-order-id" type="hidden">
+        <p class="form-span-2" id="cost-order-label"></p>
+        <label class="form-span-2">Costo de producción (S/)<input id="cost-amount" type="number" min="0" step="0.01" required></label>
+        <div class="form-actions form-span-2"><button type="submit" class="button button-primary">Guardar costo</button><button type="button" class="button button-secondary" data-close-modal>Cancelar</button></div>
+        <p class="form-message form-span-2" id="cost-form-message" role="status"></p>
+      </form>
+    </section>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/proteger-admin.js"></script>
+  <script src="js/admin.js?v=25"></script>
 </body>
-
 </html>
-

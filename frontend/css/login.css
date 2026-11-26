@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background: #111; color: #f5f2eb; }
+.login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px; background: radial-gradient(circle at top, rgba(217,169,40,.08), transparent 35%), #111; }
+.login-container { width: 100%; max-width: 420px; padding: 40px; border: 1px solid #292929; border-radius: 18px; background: #181818; box-shadow: 0 20px 50px rgba(0,0,0,.35); text-align: center; }
+.login-logo { margin-bottom: 18px; color: #d9a928; font-size: 30px; font-weight: 700; letter-spacing: 2px; }
+.login-subtitle { display: inline-block; margin: 0 0 16px; padding: 7px 13px; border: 1px solid #332d1d; border-radius: 20px; color: #d9a928; background: #181818; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+.login-container h1 { margin: 0 0 10px; color: #fff; font-size: 30px; }
+.login-description { margin: 0 0 30px; color: #999; font-size: 14px; line-height: 1.5; }
+.login-container .form-group { margin-bottom: 20px; text-align: left; }
+.login-container .form-group label { display: block; margin-bottom: 8px; color: #ddd; font-size: 13px; font-weight: 700; }
+.login-container .form-group input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #333; border-radius: 9px; outline: 0; color: #fff; background: #111; font-size: 14px; }
+.login-container .form-group input::placeholder { color: #666; }
+.login-container .form-group input:focus { border-color: #d9a928; box-shadow: 0 0 0 3px rgba(217,169,40,.08); }
+.login-button { width: 100%; height: 48px; margin-top: 5px; border: 1px solid #d9a928; border-radius: 9px; color: #111; background: #d9a928; font-size: 14px; font-weight: 700; cursor: pointer; transition: .3s; }
+.login-button:hover { transform: translateY(-1px); border-color: #e6b83a; background: #e6b83a; }
+.login-error { min-height: 20px; margin: 15px 0 0; color: #ff6b6b; font-size: 13px; }
+.login-back { display: inline-block; margin-top: 25px; color: #888; font-size: 13px; text-decoration: none; }
+.login-back:hover { color: #d9a928; }
+@media (max-width: 600px) { .login-page { padding: 25px 15px; } .login-container { padding: 30px 22px; border-radius: 15px; } .login-logo { font-size: 26px; } .login-container h1 { font-size: 26px; } .login-description { font-size: 13px; } }

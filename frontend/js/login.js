@@ -22,11 +22,13 @@ formularioLogin.addEventListener("submit", function (event) {
             if (error.status === 401) {
                 mensajeError.textContent = "Usuario o contraseña incorrectos.";
             } else if (error.status === 403) {
-                mensajeError.textContent = "No se pudo validar la solicitud segura. Recarga e intenta otra vez.";
+                mensajeError.textContent = "El servidor rechazó la solicitud segura (CSRF). Recarga la página e intenta otra vez.";
+            } else if (error.status === 404) {
+                mensajeError.textContent = "No se encontró el endpoint de acceso (/api/auth/login). Verifica que el backend esté actualizado.";
             } else if (Number.isInteger(error.status)) {
-                mensajeError.textContent = `El servidor respondió con un error (${error.status}). Intenta más tarde.`;
+                mensajeError.textContent = `El servidor de acceso respondió con un error (${error.status}). Intenta más tarde.`;
             } else {
-                mensajeError.textContent = "No se pudo conectar con el servidor. Verifica la configuración e intenta otra vez.";
+                mensajeError.textContent = `No se pudo conectar con ${window.SubliAuth.apiBase}. Comprueba que Spring Boot esté iniciado y que CORS permita este origen.`;
             }
         });
 });
