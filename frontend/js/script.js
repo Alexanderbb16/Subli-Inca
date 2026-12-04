@@ -1834,9 +1834,9 @@ function obtenerFuentesGaleria(producto) {
         producto?.imagen,
         ...parsearListaJsonProducto(producto?.imagenesAdicionales),
         ...parsearListaJsonProducto(producto?.galeriaJson),
-        ...(Array.isArray(producto?.imagenes) ? producto.imagenes : []),
-        ...(Array.isArray(producto?.galeria) ? producto.galeria : []),
-        ...(Array.isArray(producto?.images) ? producto.images : [])
+        ...parsearListaJsonProducto(producto?.imagenes),
+        ...parsearListaJsonProducto(producto?.galeria),
+        ...parsearListaJsonProducto(producto?.images)
     ];
     const rutas = fuentes
         .map(fuente => typeof fuente === "string"
@@ -2246,7 +2246,7 @@ function renderizarGaleria(producto) {
             modalGalleryThumbnails?.appendChild(boton);
         });
     }
-    mostrarImagenGaleria(0, { marcarMiniatura: false });
+    mostrarImagenGaleria(0, { marcarMiniatura: mostrarControles });
 }
 
 function seleccionarVarianteModal(valor) {

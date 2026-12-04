@@ -6748,18 +6748,18 @@ body {
     gap: 8px;
   }
   .gallery-main {
-    width: 235px;
-    height: 235px;
+    width: 204px;
+    height: 255px;
     max-width: 100%;
-    margin: 0 auto 14px;
+    margin: 0 auto 10px;
     background: transparent;
   }
   .modal-image {
-    width: 235px;
-    height: 235px;
-    min-height: 235px;
-    max-height: 235px;
-    aspect-ratio: 1 / 1;
+    width: 204px;
+    height: 255px;
+    min-height: 255px;
+    max-height: 255px;
+    aspect-ratio: 4 / 5;
     margin: 0 auto;
     padding: 0;
     background: transparent;
@@ -6769,15 +6769,52 @@ body {
     display: block;
   }
   .modal-image img {
-    width: 235px;
-    height: 235px;
-    max-height: 235px;
+    width: 204px;
+    height: 255px;
+    max-height: 255px;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center center;
     border-radius: 16px;
     display: block;
     padding: 0;
     background: transparent;
+  }
+  #modal-gallery-thumbnails:not(.is-empty) {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto 14px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 0;
+    width: 100%;
+  }
+  #modal-gallery-thumbnails.is-empty {
+    display: none !important;
+  }
+  #modal-gallery-thumbnails .gallery-thumbnail {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    background: transparent;
+  }
+  #modal-gallery-thumbnails .gallery-thumbnail.is-active {
+    border-color: #D4AF37;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
+  }
+  #modal-gallery-thumbnails .gallery-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
   }
   .modal-info {
     display: flex;
@@ -6979,10 +7016,10 @@ body {
     padding: 10px 12px 14px;
   }
   .modal-image {
-    width: 235px;
-    height: 235px;
-    max-height: 235px;
-    aspect-ratio: 1 / 1;
+    width: 204px;
+    height: 255px;
+    max-height: 255px;
+    aspect-ratio: 4 / 5;
   }
 }
 
