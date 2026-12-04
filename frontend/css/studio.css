@@ -6708,26 +6708,42 @@ body {
   .quickview-header {
     position: relative;
     flex-shrink: 0;
-    padding: 10px 50px 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    min-height: 48px;
   }
   .quickview-header h2 {
     font-size: 15.5px;
   }
-  .product-modal .modal-close {
-    position: absolute;
-    top: 7px;
-    right: 12px;
+  .product-modal .quickview-header .modal-close {
+    position: static;
+    top: auto;
+    right: auto;
     z-index: 10;
+    flex: 0 0 34px;
     width: 34px;
     height: 34px;
+    min-width: 34px;
     border-radius: 50%;
-    background: rgba(20, 20, 22, 0.82);
-    color: #fff;
-    border: 0;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    margin: 0;
+    padding: 0;
     line-height: 1;
+    font-size: 18px;
+    font-weight: 600;
+    background: rgba(24, 24, 27, 0.08);
+    color: #18181B;
+    border: 1px solid rgba(24, 24, 27, 0.12);
+    transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+  .product-modal .quickview-header .modal-close:active {
+    transform: scale(0.92);
+    background: #18181B;
+    color: #D4AF37;
   }
   .quickview-body {
     flex: 1 1 auto;
