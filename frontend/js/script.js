@@ -1323,14 +1323,14 @@ fetch(`${window.SUBLI_API_URL}/productos`, {
         const destacadosMarcados = productosActivos.filter(producto =>
             producto.destacado === true || producto.destacado === 1 || producto.destacado === "true"
         );
-        const limiteDestacados = destacadosMarcados.length > 6 && productosActivos.length >= 12 ? 12 : 6;
+        const limiteDestacados = 6;
         const productosDestacados = destacadosMarcados.slice(0, limiteDestacados);
         for (const producto of productosActivos) {
             if (productosDestacados.length >= limiteDestacados) break;
             if (!productosDestacados.includes(producto)) productosDestacados.push(producto);
         }
         if (productosDestacados.length === 0) productosDestacados.push(...productosActivos.slice(0, 6));
-        productosDestacados.forEach(producto => {
+        productosDestacados.slice(0, 6).forEach(producto => {
 
             const tarjeta = document.createElement("article");
 
