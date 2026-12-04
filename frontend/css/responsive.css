@@ -270,19 +270,18 @@
      -------------------------------------------------------------------------- */
   .hero {
     min-height: 0;
-    margin-bottom: 0;
+    margin-bottom: 0 !important;
     padding: 16px 14px 0 !important;
     padding-bottom: 0 !important;
     gap: 0;
-    background-color: #090807;
-    overflow-x: clip;
-    overflow-y: visible;
+    background-color: #0b0b0c;
+    overflow: hidden !important;
   }
   .hero::after {
     top: 0;
     bottom: 0;
     height: 100%;
-    background-color: #090807;
+    background-color: #0b0b0c;
     background-position: 35% 62%;
     background-size: 155% auto;
     background-repeat: no-repeat;
@@ -294,11 +293,11 @@
     background:
       linear-gradient(
         180deg,
-        #090807 0%,
-        rgba(9, 8, 7, 0.86) 36%,
-        rgba(9, 8, 7, 0.28) 66%,
-        rgba(9, 8, 7, 0.86) 92%,
-        #090807 100%
+        #0b0b0c 0%,
+        rgba(11, 11, 12, 0.86) 36%,
+        rgba(11, 11, 12, 0.28) 66%,
+        rgba(11, 11, 12, 0.86) 92%,
+        #0b0b0c 100%
       );
   }
   .hero-gold-ornaments {
@@ -390,16 +389,17 @@
     width: 92%;
     max-width: 350px;
     min-height: 0;
-    margin: 8px -12px -42px auto;
+    margin: 8px -12px 0 auto;
     padding-bottom: 0 !important;
-    overflow: visible;
+    overflow: hidden;
   }
   .hero-vitrina-stage {
     position: relative;
     width: 100%;
     height: auto;
+    margin-bottom: 0;
     padding-bottom: 0 !important;
-    overflow: visible;
+    overflow: hidden;
   }
   .hero-vitrina {
     position: relative;
@@ -419,14 +419,15 @@
   }
 
   /* --------------------------------------------------------------------------
-     3. CATEGORÍAS (CUADRÍCULA 4x2 UNIFORME CON MICRO-INTERACCIONES)
+     3. CATEGORÍAS (CUADRÍCULA 4x2 UNIFORME SIN MARGEN NEGATIVO)
      -------------------------------------------------------------------------- */
   .category-dock-shell {
     position: relative;
     z-index: 10;
     width: calc(100% - 18px);
     max-width: 100%;
-    margin: 0 auto 20px;
+    margin: 0 auto 20px !important;
+    margin-top: 0 !important;
   }
   .category-dock-shell::before {
     content: "";
@@ -434,9 +435,9 @@
     top: 0;
     left: -12px;
     right: -12px;
-    height: 28px;
+    height: 36px;
     z-index: -1;
-    background: #090807;
+    background: linear-gradient(180deg, #0b0b0c 0%, #0b0b0c 60%, transparent 100%);
     pointer-events: none;
   }
   .category-dock-nav {
