@@ -326,7 +326,19 @@ export function mountMugViewer(studio) {
     let isDraggingMug = false;
     let isMouseDragging = false;
     let lastTouchScrollY = 0;
+    let scrollVelocityY = 0;
+    let scrollInertiaRaf = 0;
+    let wasBackgroundScrollTouch = false;
     let lastInteraction = performance.now();
+
+    const stopScrollInertia = () => {
+        if (scrollInertiaRaf) {
+            window.cancelAnimationFrame(scrollInertiaRaf);
+            scrollInertiaRaf = 0;
+        }
+        scrollVelocityY = 0;
+    };
+    window.addEventListener("touchstart", stopScrollInertia, { passive: true, capture: true });
 
     controls.addEventListener("start", () => {
         controls.autoRotate = false;
@@ -361,11 +373,14 @@ export function mountMugViewer(studio) {
     }, { capture: true });
 
     canvas.addEventListener("touchstart", event => {
+        stopScrollInertia();
         if (!event.touches || event.touches.length !== 1) return;
         const touch = event.touches[0];
         lastTouchScrollY = touch.clientY;
+        scrollVelocityY = 0;
         const hitMug = isClientPointOnMug(touch.clientX, touch.clientY);
         isDraggingMug = hitMug;
+        wasBackgroundScrollTouch = !hitMug;
         controls.enabled = hitMug;
         if (hitMug) {
             event.preventDefault();
@@ -386,17 +401,34 @@ export function mountMugViewer(studio) {
         const currentY = event.touches[0].clientY;
         const deltaY = lastTouchScrollY - currentY;
         lastTouchScrollY = currentY;
+        scrollVelocityY = deltaY;
         if (deltaY !== 0) {
-            window.scrollBy(0, deltaY);
+            window.scrollBy({ top: deltaY * 1.35, left: 0, behavior: "instant" });
         }
     }, { passive: false, capture: true });
 
     const finishTouch = () => {
+        const shouldCoastScroll = wasBackgroundScrollTouch && !isDraggingMug && Math.abs(scrollVelocityY) > 2;
+        wasBackgroundScrollTouch = false;
         isDraggingMug = false;
         controls.enabled = true;
         lastInteraction = performance.now();
         studio.classList.remove("is-dragging");
         document.body.classList.remove("mug-is-dragging");
+
+        if (shouldCoastScroll) {
+            const stepScrollInertia = () => {
+                scrollVelocityY *= 0.92;
+                if (Math.abs(scrollVelocityY) < 0.5) {
+                    scrollInertiaRaf = 0;
+                    scrollVelocityY = 0;
+                    return;
+                }
+                window.scrollBy({ top: scrollVelocityY * 1.35, left: 0, behavior: "instant" });
+                scrollInertiaRaf = window.requestAnimationFrame(stepScrollInertia);
+            };
+            scrollInertiaRaf = window.requestAnimationFrame(stepScrollInertia);
+        }
     };
     canvas.addEventListener("touchend", finishTouch, { passive: true });
     canvas.addEventListener("touchcancel", finishTouch, { passive: true });
