@@ -2553,8 +2553,11 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
         }
         if (modalAgregarEtiqueta) modalAgregarEtiqueta.textContent = "Agregar al carrito";
         if (modalInfo) modalInfo.scrollTop = 0;
+        const quickviewBody = modal.querySelector(".quickview-body");
+        if (quickviewBody) quickviewBody.scrollTop = 0;
         modal.classList.add("is-open");
         modal.setAttribute("aria-hidden", "false");
+        document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
         modalClose?.focus();
     } catch (error) {
@@ -2679,6 +2682,7 @@ modal?.querySelectorAll("[data-modal-quantity-step]").forEach(boton => {
 function cerrarModalProducto() {
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
+    document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
     setModalCustomizationOpen(false);
     limpiarDisenoModal();
