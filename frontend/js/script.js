@@ -615,7 +615,10 @@ if (mugComparison && mugRange && mugHandle) {
             const rect = mugComparison.getBoundingClientRect();
             if (!rect.width) return;
             const offsetPercent = ((touch.clientX - touchStartX) / rect.width) * 100;
-            const nextPercent = Math.min(100, Math.max(0, touchStartPercent + offsetPercent));
+            const isMobileComparison = window.matchMedia("(max-width: 768px)").matches;
+            const minPercent = isMobileComparison ? 15 : 0;
+            const maxPercent = isMobileComparison ? 85 : 100;
+            const nextPercent = Math.min(maxPercent, Math.max(minPercent, touchStartPercent + offsetPercent));
             mugRange.value = nextPercent.toFixed(1);
             syncMugComparison();
         }

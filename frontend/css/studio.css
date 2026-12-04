@@ -6377,6 +6377,7 @@ body {
     width: 100%;
     height: 215px;
     aspect-ratio: auto;
+    background: #141416;
     touch-action: pan-y;
   }
   .comparison-card .mug-before img,
@@ -6386,7 +6387,7 @@ body {
     height: 100%;
     object-fit: contain;
     object-position: center center;
-    background: #0b0a09;
+    background: #141416;
     transform: none;
   }
   .comparison-card .compare-tag {
@@ -6397,10 +6398,10 @@ body {
     -webkit-backdrop-filter: blur(6px);
   }
   .comparison-card .before-tag {
-    left: 12px;
+    left: 16px;
   }
   .comparison-card .after-tag {
-    right: 12px;
+    right: 16px;
   }
   .comparison-card .mug-divider {
     z-index: 3;
@@ -6417,8 +6418,26 @@ body {
     pointer-events: none;
     touch-action: pan-y;
   }
-  .comparison-card .mug-comparison:after {
-    display: none;
+  .comparison-card .mug-comparison::after {
+    display: block;
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        to right,
+        #141416 11%,
+        rgba(20, 20, 22, 0.75) 17%,
+        transparent 25%,
+        transparent 75%,
+        rgba(20, 20, 22, 0.75) 83%,
+        #141416 89%
+      ),
+      linear-gradient(to top, #141416 0%, transparent 14%);
   }
   .comparison-cta,
   .explore-3d .button-outline-gold {
