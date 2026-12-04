@@ -2258,7 +2258,7 @@ function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false }
             track.scrollTo({ left: targetLeft, behavior: "smooth" });
             track._snapTimer = window.setTimeout(() => {
                 track.classList.remove("qv-is-scrolling");
-            }, 320);
+            }, 250);
         } else {
             track.classList.remove("qv-is-scrolling");
             track.scrollTo({ left: targetLeft, behavior: "instant" });

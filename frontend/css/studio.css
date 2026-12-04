@@ -6670,9 +6670,9 @@ body {
     align-items: center;
     justify-content: center;
     padding: 28px 18px;
-    background: rgba(10, 10, 12, 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(10, 10, 13, 0.80);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     touch-action: none;
     overscroll-behavior: contain;
   }
@@ -6697,7 +6697,9 @@ body {
     margin-top: 0;
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    transform: translateZ(0);
+    will-change: transform;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -6737,8 +6739,9 @@ body {
     padding: 14px 14px 16px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
     touch-action: pan-y;
+    contain: content;
   }
   .quickview-visual {
     width: 100%;
@@ -6765,7 +6768,7 @@ body {
     padding: 0;
     background: transparent;
     border-radius: 16px;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+    box-shadow: none;
     overflow: hidden;
     display: block;
   }
@@ -7058,11 +7061,11 @@ body {
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
   scrollbar-width: none;
   -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
+  contain: layout paint;
 }
 .qv-slider-track.qv-is-scrolling {
   scroll-snap-type: none !important;
