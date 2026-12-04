@@ -6785,7 +6785,7 @@ body {
     justify-content: center;
     align-items: center;
     gap: 8px;
-    margin: 0 auto 14px;
+    margin: 10px auto 14px;
     flex-wrap: wrap;
     height: auto;
     min-height: 0;
@@ -6795,11 +6795,11 @@ body {
     display: none !important;
   }
   #modal-gallery-thumbnails .gallery-thumbnail {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
     padding: 0;
-    border: 2px solid transparent;
+    border: 2px solid #e5e7eb;
     border-radius: 10px;
     overflow: hidden;
     cursor: pointer;

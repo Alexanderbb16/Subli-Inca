@@ -1655,17 +1655,27 @@ const COLORES_DISPONIBLES_HEX = {
 };
 
 function parsearListaJsonProducto(valor) {
+    const extraerTexto = item => {
+        if (typeof item === "string") return item.trim();
+        if (item && typeof item === "object") {
+            const candidate = item.url ?? item.src ?? item.imagen ?? item.ruta ?? item.nombre ?? item.valor ?? "";
+            return typeof candidate === "string" ? candidate.trim() : "";
+        }
+        return String(item || "").trim();
+    };
     if (Array.isArray(valor)) {
-        return valor.map(item => String(item || "").trim()).filter(Boolean);
+        return valor.map(extraerTexto).filter(Boolean);
     }
     if (typeof valor !== "string" || !valor.trim()) return [];
+    const trimmed = valor.trim();
+    if (/^data:image\//i.test(trimmed)) return [trimmed];
     try {
-        const parsed = JSON.parse(valor);
+        const parsed = JSON.parse(trimmed);
         return Array.isArray(parsed)
-            ? parsed.map(item => String(item || "").trim()).filter(Boolean)
-            : [];
+            ? parsed.map(extraerTexto).filter(Boolean)
+            : (typeof parsed === "string" && parsed.trim() ? [parsed.trim()] : []);
     } catch {
-        return valor.split(",").map(item => item.trim()).filter(Boolean);
+        return trimmed.split(",").map(item => item.trim()).filter(Boolean);
     }
 }
 
@@ -1833,10 +1843,13 @@ function obtenerFuentesGaleria(producto) {
     const fuentes = [
         producto?.imagen,
         ...parsearListaJsonProducto(producto?.imagenesAdicionales),
+        ...parsearListaJsonProducto(producto?.imagenes_adicionales),
         ...parsearListaJsonProducto(producto?.galeriaJson),
+        ...parsearListaJsonProducto(producto?.galeria_json),
         ...parsearListaJsonProducto(producto?.imagenes),
         ...parsearListaJsonProducto(producto?.galeria),
-        ...parsearListaJsonProducto(producto?.images)
+        ...parsearListaJsonProducto(producto?.images),
+        ...parsearListaJsonProducto(producto?.fotos)
     ];
     const rutas = fuentes
         .map(fuente => typeof fuente === "string"
@@ -1844,7 +1857,7 @@ function obtenerFuentesGaleria(producto) {
             : fuente?.url ?? fuente?.src ?? fuente?.imagen ?? fuente?.ruta)
         .filter(fuente => typeof fuente === "string" && fuente.trim())
         .map(fuente => resolverUrlImagen({ ...producto, imagen: fuente.trim() }));
-    const unicas = [...new Set(rutas)].slice(0, 4);
+    const unicas = [...new Set(rutas)].slice(0, 8);
     return unicas.length ? unicas : [resolverUrlImagen(producto)];
 }
 
