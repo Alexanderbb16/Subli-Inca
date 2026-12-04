@@ -1,4 +1,5 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const MUG_TEXTURE_URL = "assets/studio/goku-taza.webp";
 
@@ -266,26 +267,15 @@ export function mountMugViewer(studio) {
 
     const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 100);
     const target = new THREE.Vector3(0, .72, 0);
-    const controls = {
-        enablePan: false,
-        enableDamping: true,
-        dampingFactor: 0.08,
-        minPolarAngle: Math.PI * 0.22,
-        maxPolarAngle: Math.PI * 0.49,
-        polarAngle: Math.PI * 0.44
-    };
+    const initialPolarAngle = Math.PI * 0.44;
     let cameraDistance = 5.4;
 
-    const updateCameraPosition = () => {
-        controls.polarAngle = THREE.MathUtils.clamp(controls.polarAngle, controls.minPolarAngle, controls.maxPolarAngle);
-        camera.position.set(
-            0,
-            target.y + Math.cos(controls.polarAngle) * cameraDistance,
-            Math.sin(controls.polarAngle) * cameraDistance
-        );
-        camera.lookAt(target);
-    };
-    updateCameraPosition();
+    camera.position.set(
+        0,
+        target.y + Math.cos(initialPolarAngle) * cameraDistance,
+        Math.sin(initialPolarAngle) * cameraDistance
+    );
+    camera.lookAt(target);
 
     const pedestal = createPedestal();
     scene.add(pedestal);
@@ -305,113 +295,108 @@ export function mountMugViewer(studio) {
     });
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.copy(target);
+    controls.enableRotate = true;
+    controls.enableZoom = false;
+    controls.enablePan = false;
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.rotateSpeed = 0.85;
+    controls.minPolarAngle = Math.PI * 0.22;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.autoRotate = !reducedMotion;
+    controls.autoRotateSpeed = 0.8;
+    controls.update();
+
+    // En móvil permite scroll vertical fuera de la taza hasta que el toque caiga sobre la malla
+    canvas.style.touchAction = "pan-y";
+
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
-    const isTouchOnMug = touch => {
+    const isClientPointOnMug = (clientX, clientY) => {
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return false;
-        pointerNdc.x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
-        pointerNdc.y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
+        pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointerNdc, camera);
         return raycaster.intersectObject(mug, true).length > 0;
     };
 
-    let activePointer = null;
     let isDraggingMug = false;
-    let lastTouchX = 0;
-    let lastTouchY = 0;
-    let previousX = 0;
-    let previousY = 0;
-    let velocityY = 0;
-    let velocityPolar = 0;
+    let isMouseDragging = false;
     let lastInteraction = performance.now();
 
-    studio.addEventListener("pointerdown", event => {
-        if (event.pointerType === "touch") return;
-        activePointer = event.pointerId;
+    controls.addEventListener("start", () => {
+        controls.autoRotate = false;
+        lastInteraction = performance.now();
         studio.classList.add("is-dragging");
         document.body.classList.add("mug-is-dragging");
-        previousX = event.clientX;
-        previousY = event.clientY;
-        lastInteraction = performance.now();
-        studio.setPointerCapture(event.pointerId);
     });
 
-    studio.addEventListener("pointermove", event => {
-        if (activePointer !== event.pointerId) return;
-        const deltaX = event.clientX - previousX;
-        const deltaY = event.clientY - previousY;
-        mug.rotation.y += deltaX * .012;
-        controls.polarAngle = THREE.MathUtils.clamp(controls.polarAngle - deltaY * .006, controls.minPolarAngle, controls.maxPolarAngle);
-        updateCameraPosition();
-        velocityY = deltaX * .0012;
-        velocityPolar = -deltaY * .0005;
-        previousX = event.clientX;
-        previousY = event.clientY;
+    controls.addEventListener("end", () => {
         lastInteraction = performance.now();
-    });
-
-    const finishPointer = event => {
-        if (activePointer === event.pointerId) {
-            activePointer = null;
+        if (!isDraggingMug) {
             studio.classList.remove("is-dragging");
             document.body.classList.remove("mug-is-dragging");
         }
-    };
-    studio.addEventListener("pointerup", finishPointer);
-    studio.addEventListener("pointercancel", finishPointer);
-    studio.addEventListener("lostpointercapture", finishPointer);
+    });
+
+    canvas.addEventListener("pointerdown", event => {
+        if (event.pointerType === "touch") {
+            const hitMug = isClientPointOnMug(event.clientX, event.clientY);
+            isDraggingMug = hitMug;
+            controls.enabled = hitMug;
+            canvas.style.touchAction = hitMug ? "none" : "pan-y";
+            if (hitMug) {
+                controls.autoRotate = false;
+                lastInteraction = performance.now();
+            }
+            return;
+        }
+        isMouseDragging = true;
+        controls.enabled = true;
+        controls.autoRotate = false;
+        lastInteraction = performance.now();
+    }, { capture: true });
 
     canvas.addEventListener("touchstart", event => {
         if (!event.touches || event.touches.length !== 1) return;
         const touch = event.touches[0];
-        if (!isTouchOnMug(touch)) {
-            isDraggingMug = false;
-            return;
+        const hitMug = isClientPointOnMug(touch.clientX, touch.clientY);
+        isDraggingMug = hitMug;
+        controls.enabled = hitMug;
+        canvas.style.touchAction = hitMug ? "none" : "pan-y";
+        if (hitMug) {
+            controls.autoRotate = false;
+            lastInteraction = performance.now();
+            studio.classList.add("is-dragging");
+            document.body.classList.add("mug-is-dragging");
         }
-        event.preventDefault();
-        isDraggingMug = true;
-        lastTouchX = touch.clientX;
-        lastTouchY = touch.clientY;
-        velocityY = 0;
-        velocityPolar = 0;
-        lastInteraction = performance.now();
-        studio.classList.add("is-dragging");
-        document.body.classList.add("mug-is-dragging");
-    }, { passive: false });
+    }, { passive: true, capture: true });
 
     canvas.addEventListener("touchmove", event => {
-        if (!isDraggingMug || !event.touches || event.touches.length !== 1) return;
+        if (!isDraggingMug) return;
         event.preventDefault();
-        const touch = event.touches[0];
-        const deltaX = touch.clientX - lastTouchX;
-        const deltaY = touch.clientY - lastTouchY;
-        mug.rotation.y += deltaX * .014;
-        controls.polarAngle = THREE.MathUtils.clamp(
-            controls.polarAngle - deltaY * .011,
-            controls.minPolarAngle,
-            controls.maxPolarAngle
-        );
-        updateCameraPosition();
-        lastTouchX = touch.clientX;
-        lastTouchY = touch.clientY;
-        velocityY = 0;
-        velocityPolar = 0;
         lastInteraction = performance.now();
-    }, { passive: false });
+    }, { passive: false, capture: true });
 
     const finishTouch = () => {
-        if (!isDraggingMug) return;
         isDraggingMug = false;
-        velocityY = 0;
-        velocityPolar = 0;
+        canvas.style.touchAction = "pan-y";
+        controls.enabled = true;
         lastInteraction = performance.now();
         studio.classList.remove("is-dragging");
         document.body.classList.remove("mug-is-dragging");
     };
     canvas.addEventListener("touchend", finishTouch, { passive: true });
     canvas.addEventListener("touchcancel", finishTouch, { passive: true });
+    window.addEventListener("pointerup", event => {
+        if (event.pointerType !== "touch") isMouseDragging = false;
+    }, { passive: true });
 
+    const keySpherical = new THREE.Spherical();
+    const keyOffset = new THREE.Vector3();
     studio.addEventListener("keydown", event => {
         const rotations = {
             ArrowLeft: [0, -.16],
@@ -422,14 +407,18 @@ export function mountMugViewer(studio) {
         const rotation = rotations[event.key];
         if (!rotation) return;
         event.preventDefault();
-        controls.polarAngle = THREE.MathUtils.clamp(controls.polarAngle + rotation[0], controls.minPolarAngle, controls.maxPolarAngle);
-        updateCameraPosition();
-        mug.rotation.y += rotation[1];
+        controls.autoRotate = false;
+        keyOffset.copy(camera.position).sub(controls.target);
+        keySpherical.setFromVector3(keyOffset);
+        keySpherical.phi = THREE.MathUtils.clamp(keySpherical.phi + rotation[0], controls.minPolarAngle, controls.maxPolarAngle);
+        keySpherical.theta += rotation[1];
+        keyOffset.setFromSpherical(keySpherical);
+        camera.position.copy(controls.target).add(keyOffset);
+        controls.update();
         lastInteraction = performance.now();
-        velocityPolar = 0;
-        velocityY = 0;
     });
 
+    const resizeOffset = new THREE.Vector3();
     const resize = () => {
         const { width, height } = studio.getBoundingClientRect();
         if (!width || !height) return;
@@ -439,31 +428,25 @@ export function mountMugViewer(studio) {
         const zForHeight = 3.7 / (2 * Math.tan(vFov / 2));
         const zForWidth = 4.1 / (2 * Math.tan(vFov / 2) * camera.aspect);
         cameraDistance = Math.hypot(Math.max(4.9, zForHeight, zForWidth), 1.4 - target.y);
-        updateCameraPosition();
+        resizeOffset.copy(camera.position).sub(controls.target);
+        if (resizeOffset.lengthSq() < 1e-6) {
+            resizeOffset.set(0, Math.cos(initialPolarAngle), Math.sin(initialPolarAngle));
+        }
+        resizeOffset.normalize().multiplyScalar(cameraDistance);
+        camera.position.copy(controls.target).add(resizeOffset);
         camera.updateProjectionMatrix();
+        controls.update();
     };
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(studio);
     resize();
 
-    let previousFrame = performance.now();
     const animate = now => {
         requestAnimationFrame(animate);
-        const elapsed = Math.min((now - previousFrame) / 16.67, 2);
-        previousFrame = now;
-
-        if (activePointer === null && !isDraggingMug) {
-            mug.rotation.y += velocityY * elapsed;
-            if (Math.abs(velocityPolar) > 1e-5) {
-                controls.polarAngle = THREE.MathUtils.clamp(controls.polarAngle + velocityPolar * elapsed, controls.minPolarAngle, controls.maxPolarAngle);
-                updateCameraPosition();
-            }
-            velocityY *= Math.pow(.94, elapsed);
-            velocityPolar *= Math.pow(.94, elapsed);
-            if (!reducedMotion && now - lastInteraction > 2600 && Math.abs(velocityY) < .001) {
-                mug.rotation.y += .0015 * elapsed;
-            }
+        if (!reducedMotion && !isDraggingMug && !isMouseDragging && now - lastInteraction > 2600) {
+            controls.autoRotate = true;
         }
+        controls.update();
         renderer.render(scene, camera);
     };
     requestAnimationFrame(animate);
