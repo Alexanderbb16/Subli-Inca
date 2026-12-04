@@ -649,12 +649,58 @@ document.querySelectorAll("[data-personalize-taza]").forEach(boton => {
     });
 });
 
-document.querySelector(".mobile-menu-toggle")?.addEventListener("click", event => {
+const mobileMenuButton = document.querySelector(".mobile-menu-toggle");
+const mainNavElement = document.getElementById("main-nav");
+const navDropdownElement = mainNavElement?.querySelector(".nav-dropdown");
+const navDropdownTrigger = navDropdownElement?.querySelector(".nav-dropdown-trigger");
+
+function cerrarMenuMovil() {
+    if (!mainNavElement) return;
+    mainNavElement.classList.remove("is-open");
+    mobileMenuButton?.setAttribute("aria-expanded", "false");
+    navDropdownElement?.classList.remove("is-open");
+    navDropdownTrigger?.setAttribute("aria-expanded", "false");
+}
+
+mobileMenuButton?.addEventListener("click", event => {
+    event.stopPropagation();
     const button = event.currentTarget;
     const menu = document.getElementById(button.getAttribute("aria-controls"));
     const open = button.getAttribute("aria-expanded") !== "true";
     button.setAttribute("aria-expanded", String(open));
     menu?.classList.toggle("is-open", open);
+    if (!open) {
+        navDropdownElement?.classList.remove("is-open");
+        navDropdownTrigger?.setAttribute("aria-expanded", "false");
+    }
+});
+
+navDropdownTrigger?.addEventListener("click", event => {
+    if (!window.matchMedia("(max-width: 768px)").matches) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const isOpen = navDropdownElement?.classList.toggle("is-open");
+    navDropdownTrigger.setAttribute("aria-expanded", String(Boolean(isOpen)));
+});
+
+mainNavElement?.addEventListener("click", event => {
+    const link = event.target.closest?.("a:not(.nav-dropdown-trigger)");
+    if (link && window.matchMedia("(max-width: 768px)").matches) {
+        cerrarMenuMovil();
+    }
+});
+
+document.addEventListener("click", event => {
+    if (!mainNavElement?.classList.contains("is-open")) return;
+    if (!event.target.closest?.(".site-header")) {
+        cerrarMenuMovil();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && mainNavElement?.classList.contains("is-open")) {
+        cerrarMenuMovil();
+    }
 });
 
 const siteHeader = document.querySelector(".site-header");
