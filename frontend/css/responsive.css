@@ -266,39 +266,36 @@
   }
 
   /* --------------------------------------------------------------------------
-     2. PORTADA (HERO): COMPOSICIÓN CENTRADA, MACHU PICCHU Y BODEGÓN PROTAGONISTA
+     2. PORTADA (HERO): MACHU PICCHU ALEJADO + BODEGÓN COMPLETO A LA DERECHA
      -------------------------------------------------------------------------- */
   .hero {
     min-height: 0;
-    padding: 16px 14px 10px;
+    padding: 16px 14px 0;
     gap: 0;
+    overflow: hidden;
   }
   .hero::after {
-    background-position: 75% center;
-    background-size: cover;
+    background-position: 35% 62%;
+    background-size: 155% auto;
+    background-repeat: no-repeat;
   }
   .hero::before {
     background:
-      radial-gradient(
-        ellipse at 50% 24%,
-        rgba(9, 8, 7, 0.72) 0%,
-        rgba(9, 8, 7, 0.34) 60%,
-        rgba(9, 8, 7, 0.68) 100%
-      ),
       linear-gradient(
         180deg,
-        rgba(9, 8, 7, 0.84) 0%,
-        rgba(9, 8, 7, 0.48) 54%,
-        rgba(9, 8, 7, 0.78) 100%
+        #090807 0%,
+        rgba(9, 8, 7, 0.86) 36%,
+        rgba(9, 8, 7, 0.3) 68%,
+        rgba(9, 8, 7, 0.56) 100%
       );
   }
   .hero-gold-ornaments {
-    opacity: 0.18;
+    opacity: 0.16;
   }
   .hero-copy {
     width: 100%;
     max-width: 100%;
-    padding: 14px 12px 6px;
+    padding: 12px 12px 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -307,7 +304,7 @@
     background: radial-gradient(
       ellipse at 50% 40%,
       rgba(10, 9, 8, 0.56) 0%,
-      rgba(10, 9, 8, 0.24) 72%,
+      rgba(10, 9, 8, 0.2) 72%,
       transparent 100%
     );
     box-shadow: none;
@@ -354,7 +351,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: 16px;
+    margin-top: 14px;
     gap: 10px;
   }
   .hero-cta-primary,
@@ -377,25 +374,31 @@
   .hero-showcase {
     position: relative;
     display: block;
-    width: 88%;
-    max-width: 300px;
+    width: 82%;
+    max-width: 310px;
     min-height: 0;
-    margin: 14px auto 0;
+    margin: 10px 0 -4px auto;
+    padding-bottom: 0;
+    overflow: visible;
   }
   .hero-vitrina-stage {
     position: relative;
     width: 100%;
     height: auto;
     padding-bottom: 0;
+    overflow: visible;
   }
   .hero-vitrina {
     position: relative;
     display: block;
     width: 100%;
-    max-width: 300px;
+    max-width: 310px;
     height: auto;
-    margin: 0 auto;
+    margin: 0;
     object-fit: contain;
+    object-position: bottom center;
+    transform: none;
+    animation: none;
     filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
   }
 
@@ -405,7 +408,7 @@
   .category-dock-shell {
     width: calc(100% - 18px);
     max-width: 100%;
-    margin: 2px auto 20px;
+    margin: 0 auto 20px;
   }
   .category-dock-nav {
     display: none !important;
@@ -888,7 +891,7 @@
     padding: 8px 14px;
   }
   .hero {
-    padding: 14px 12px 8px;
+    padding: 14px 12px 0;
   }
   .hero-copy {
     padding: 10px 8px 4px;
