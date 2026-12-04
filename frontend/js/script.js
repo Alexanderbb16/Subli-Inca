@@ -533,7 +533,7 @@ if (spinStudio) {
     const cargarVisorTaza3D = () => {
         if (mugViewerLoaded) return;
         mugViewerLoaded = true;
-        import("./mug-3d.js?v=24").then(({ mountMugViewer }) => mountMugViewer(spinStudio)).catch(error => {
+        import("./mug-3d.js?v=25").then(({ mountMugViewer }) => mountMugViewer(spinStudio)).catch(error => {
             console.error("No se pudo iniciar el visor 3D de la taza.", error);
             const status = spinStudio.querySelector("[data-spin-status]");
             if (status) {
@@ -2685,8 +2685,10 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
         if (quickviewBody) quickviewBody.scrollTop = 0;
         modal.classList.add("is-open");
         modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("qv-open");
         document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
+        window.dispatchEvent(new CustomEvent("subli:qv-change"));
         modalClose?.focus();
     } catch (error) {
         console.error("No se pudo abrir la Vista Rápida del producto.", error);
@@ -2810,8 +2812,10 @@ modal?.querySelectorAll("[data-modal-quantity-step]").forEach(boton => {
 function cerrarModalProducto() {
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("qv-open");
     document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
+    window.dispatchEvent(new CustomEvent("subli:qv-change"));
     setModalCustomizationOpen(false);
     limpiarDisenoModal();
     if (elementoEnfoqueAnterior?.isConnected) elementoEnfoqueAnterior.focus();
@@ -4116,7 +4120,7 @@ document.addEventListener("click", event => {
     }
 
     function actualizarEstadoAnimacion() {
-        if (isHeroVisible && isTabVisible && !reducedMotion) {
+        if (isHeroVisible && isTabVisible && !reducedMotion && !document.body.classList.contains("qv-open")) {
             if (!rafId) {
                 lastTime = 0;
                 rafId = window.requestAnimationFrame(renderFrame);
@@ -4125,6 +4129,7 @@ document.addEventListener("click", event => {
             detenerAnimacion();
         }
     }
+    window.addEventListener("subli:qv-change", actualizarEstadoAnimacion);
 
     ajustarTamano();
 

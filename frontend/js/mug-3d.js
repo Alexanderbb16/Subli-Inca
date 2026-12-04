@@ -482,8 +482,19 @@ export function mountMugViewer(studio) {
     resizeObserver.observe(studio);
     resize();
 
+    let isStudioVisible = true;
+    if ("IntersectionObserver" in window) {
+        const studioVisibilityObserver = new IntersectionObserver(entries => {
+            isStudioVisible = entries.some(entry => entry.isIntersecting);
+        }, { threshold: 0.01 });
+        studioVisibilityObserver.observe(studio);
+    }
+
     const animate = now => {
         requestAnimationFrame(animate);
+        if (document.hidden || !isStudioVisible || document.body.classList.contains("qv-open")) {
+            return;
+        }
         if (!reducedMotion && !isDraggingMug && !isMouseDragging && now - lastInteraction > 2600) {
             controls.autoRotate = true;
         }

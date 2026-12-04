@@ -7074,3 +7074,9 @@ body {
   backface-visibility: hidden;
   transform: translateZ(0);
 }
+
+body.qv-open main *,
+body.qv-open header *,
+body.qv-open footer * {
+  animation-play-state: paused !important;
+}
