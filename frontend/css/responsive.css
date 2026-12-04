@@ -275,15 +275,15 @@
     padding-bottom: 0 !important;
     gap: 0;
     background-color: #0b0b0c;
-    overflow: hidden !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
   }
   .hero::after {
     top: 0;
     bottom: 0;
     height: 100%;
-    background-color: #0b0b0c;
-    background-position: 35% 62%;
-    background-size: 155% auto;
+    background-position: 75% bottom;
+    background-size: cover;
     background-repeat: no-repeat;
   }
   .hero::before {
@@ -293,11 +293,10 @@
     background:
       linear-gradient(
         180deg,
-        #0b0b0c 0%,
-        rgba(11, 11, 12, 0.86) 36%,
-        rgba(11, 11, 12, 0.28) 66%,
-        rgba(11, 11, 12, 0.86) 92%,
-        #0b0b0c 100%
+        rgba(9, 8, 7, 0.84) 0%,
+        rgba(9, 8, 7, 0.56) 44%,
+        rgba(9, 8, 7, 0.22) 78%,
+        rgba(9, 8, 7, 0.34) 100%
       );
   }
   .hero-gold-ornaments {
@@ -391,7 +390,7 @@
     min-height: 0;
     margin: 8px -12px 0 auto;
     padding-bottom: 0 !important;
-    overflow: hidden;
+    overflow: visible;
   }
   .hero-vitrina-stage {
     position: relative;
@@ -399,7 +398,7 @@
     height: auto;
     margin-bottom: 0;
     padding-bottom: 0 !important;
-    overflow: hidden;
+    overflow: visible;
   }
   .hero-vitrina {
     position: relative;
@@ -413,32 +412,23 @@
     object-position: bottom center;
     transform: none;
     animation: none;
-    -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+    -webkit-mask-image: none;
+    mask-image: none;
     filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
   }
 
   /* --------------------------------------------------------------------------
-     3. CATEGORÍAS (CUADRÍCULA 4x2 UNIFORME SIN MARGEN NEGATIVO)
+     3. CATEGORÍAS FLOTANTES (SOLAPANDO LA MITAD INFERIOR DE LA ROCA)
      -------------------------------------------------------------------------- */
   .category-dock-shell {
     position: relative;
     z-index: 10;
     width: calc(100% - 18px);
     max-width: 100%;
-    margin: 0 auto 20px !important;
-    margin-top: 0 !important;
+    margin: -36px auto 20px !important;
   }
   .category-dock-shell::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -12px;
-    right: -12px;
-    height: 36px;
-    z-index: -1;
-    background: linear-gradient(180deg, #0b0b0c 0%, #0b0b0c 60%, transparent 100%);
-    pointer-events: none;
+    display: none;
   }
   .category-dock-nav {
     display: none !important;
