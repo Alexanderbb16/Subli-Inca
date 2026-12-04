@@ -6113,10 +6113,10 @@ body {
     flex-shrink: 0;
   }
 
-  /* Hero proporcionado, con contraste reforzado y sin imagen cortada en móvil */
+  /* Hero más compacto y proporcionado en 360px-412px */
   .hero {
     min-height: 0;
-    padding: 18px 14px 44px;
+    padding: 14px 12px 36px;
     gap: 0;
   }
   .hero::before {
@@ -6131,18 +6131,18 @@ body {
     opacity: 0.22;
   }
   .hero-copy {
-    padding: 12px 14px;
-    border-radius: 16px;
+    padding: 11px 13px;
+    border-radius: 14px;
     background: linear-gradient(
       180deg,
-      rgba(10, 9, 8, 0.62) 0%,
-      rgba(10, 9, 8, 0.46) 100%
+      rgba(10, 9, 8, 0.64) 0%,
+      rgba(10, 9, 8, 0.48) 100%
     );
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
   }
   .hero h1 {
-    margin: 0 0 10px;
-    font-size: clamp(23px, 6.4vw, 34px);
+    margin: 0 0 8px;
+    font-size: clamp(21px, 5.8vw, 30px);
     line-height: 1.12;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
   }
@@ -6150,77 +6150,90 @@ body {
     filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.78));
   }
   .hero-description {
-    font-size: clamp(12.5px, 3.4vw, 13.5px);
-    line-height: 1.45;
+    font-size: clamp(12px, 3.2vw, 13px);
+    line-height: 1.42;
     color: #f3ece2;
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
   }
   .hero-cta-group {
-    margin-top: 14px;
-    gap: 8px;
+    margin-top: 12px;
+    gap: 7px;
   }
   .hero-cta-primary,
   .hero-cta-secondary {
-    min-height: 38px;
-    padding: 8px 14px;
-    font-size: clamp(11.5px, 3.2vw, 12.5px);
-    gap: 7px;
+    min-height: 35px;
+    padding: 7px 13px;
+    font-size: clamp(11px, 3vw, 12px);
+    gap: 6px;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .hero-cta-primary:active,
+  .hero-cta-secondary:active {
+    transform: scale(0.97);
   }
   .hero-showcase {
     display: none;
   }
 
-  /* Barra de categorías: cuadrícula compacta de 3 columnas completas (sin tarjetas cortadas) */
+  /* Barra de categorías: cuadrícula compacta 4x2 con micro-interacciones táctiles */
   .category-dock-shell {
-    width: calc(100% - 20px);
+    width: calc(100% - 18px);
     max-width: 100%;
-    margin: -22px auto 24px;
+    margin: -18px auto 20px;
   }
   .category-dock-nav {
     display: none !important;
   }
   .category-dock {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
     width: 100%;
     margin: 0;
-    padding: 10px;
+    padding: 8px;
     overflow: visible;
-    border-radius: 18px;
+    border-radius: 16px;
   }
   .category-card {
     flex: none;
     min-width: 0;
     width: 100%;
-    min-height: 86px;
-    padding: 10px 6px;
-    gap: 6px;
-    border-radius: 13px;
+    min-height: 68px;
+    padding: 8px 4px;
+    gap: 5px;
+    border-radius: 12px;
+    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .category-card:active {
+    transform: scale(0.97);
+  }
+  .category-card.is-active,
+  .category-card.active {
+    box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.55), 0 6px 16px rgba(217, 155, 22, 0.28) !important;
   }
   .category-icon {
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
   }
   .category-icon svg {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
   }
   .category-label {
-    font-size: clamp(10.5px, 2.9vw, 12px);
-    line-height: 1.2;
+    font-size: clamp(9.5px, 2.6vw, 11px);
+    line-height: 1.15;
   }
   .category-label small {
-    font-size: 9.5px;
+    display: none;
   }
 
-  /* Bloque EXPLORA EN 3D y ANTES / DESPUÉS: lienzo arriba + controles/texto centrados abajo */
+  /* Bloque EXPLORA EN 3D y ANTES / DESPUÉS: más compacto y fluido al tacto */
   .showcase-pair {
-    width: calc(100% - 20px);
+    width: calc(100% - 18px);
     max-width: 100%;
     grid-template-columns: 1fr;
-    gap: 14px;
-    margin: 0 auto 28px;
+    gap: 12px;
+    margin: 0 auto 24px;
   }
   .feature-card {
     display: flex;
@@ -6234,34 +6247,43 @@ body {
     left: auto;
     order: 1;
     width: 100%;
-    height: 225px;
+    height: 190px;
+    touch-action: pan-y;
   }
   .explore-3d .spin-controls {
-    left: 0;
-    right: 0;
+    left: 12px;
+    right: 12px;
     bottom: 8px;
-    align-items: center;
+    align-items: flex-end;
+  }
+  .explore-3d .spin-hint {
+    margin-right: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15, 13, 11, 0.72);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    font-size: 9px;
   }
   .explore-3d .spin-status {
-    right: 0;
-    left: 0;
+    right: 12px;
+    left: 12px;
     text-align: center;
-    max-width: 100%;
+    max-width: none;
   }
   .explore-3d .feature-copy,
   .comparison-card .feature-copy {
     order: 2;
     width: 100%;
     max-width: 100%;
-    padding: 14px 16px 18px;
+    padding: 12px 14px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
   }
   .feature-copy h2 {
-    margin: 10px 0 6px;
-    font-size: clamp(20px, 5.5vw, 24px);
+    margin: 8px 0 5px;
+    font-size: clamp(19px, 5.2vw, 23px);
     line-height: 1.15;
   }
   .feature-copy h2 br,
@@ -6270,24 +6292,28 @@ body {
   }
   .feature-copy p {
     max-width: 300px;
-    margin: 0 0 12px;
-    font-size: 12.5px;
+    margin: 0 0 10px;
+    font-size: 12px;
   }
   .comparison-card .mug-comparison {
     position: relative;
     inset: auto;
     order: 1;
     width: 100%;
-    height: 215px;
+    height: 185px;
+    touch-action: pan-y;
+  }
+  .comparison-card .mug-comparison .mug-range {
+    touch-action: pan-y;
   }
   .comparison-card .mug-comparison:after {
     display: none;
   }
   .comparison-cta,
   .explore-3d .button-outline-gold {
-    min-height: 36px;
-    padding: 8px 16px;
-    font-size: 12px;
+    min-height: 34px;
+    padding: 7px 14px;
+    font-size: 11.5px;
   }
 
   /* Catálogo, filtros y tarjetas de productos (2 columnas cuadradas y cómodas) */
@@ -6417,10 +6443,10 @@ body {
   }
   .quickview-header {
     flex-shrink: 0;
-    padding: 12px 14px;
+    padding: 11px 14px;
   }
   .quickview-header h2 {
-    font-size: 16px;
+    font-size: 15.5px;
   }
   .quickview-body {
     flex: 1 1 auto;
@@ -6428,19 +6454,52 @@ body {
     height: auto;
     max-height: none;
     grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 14px 14px 0;
+    gap: 12px;
+    padding: 12px 14px 16px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+  .quickview-visual {
+    gap: 8px;
+  }
+  .gallery-main {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+  }
+  .modal-image {
+    width: 100%;
+    height: 210px;
+    min-height: 170px;
+    max-height: 220px;
+    aspect-ratio: auto;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  .modal-image img {
+    width: 100%;
+    height: 100%;
+    max-height: 220px;
+    object-fit: cover;
   }
   .modal-info {
     height: auto;
     max-height: none;
     overflow: visible;
     padding-right: 0;
+    gap: 8px;
+  }
+  .modal-product-summary,
+  .modal-pricing {
+    flex-shrink: 0;
+    overflow: visible;
   }
   .modal-info h2 {
-    font-size: clamp(18px, 4.8vw, 21px);
+    font-size: clamp(17px, 4.6vw, 20px);
+    line-height: 1.22;
+  }
+  .modal-price {
+    font-size: 20px;
     line-height: 1.2;
   }
   .modal-actions {
@@ -6492,7 +6551,7 @@ body {
     display: none;
   }
   .hero {
-    padding: 14px 12px 40px;
+    padding: 12px 12px 32px;
     gap: 0;
   }
   .hero-copy {
@@ -6501,38 +6560,39 @@ body {
   .hero-cta-group {
     flex-direction: column;
     align-items: stretch;
-    margin-top: 12px;
-    gap: 7px;
+    margin-top: 10px;
+    gap: 6px;
   }
   .hero-cta-primary,
   .hero-cta-secondary {
     width: 100%;
-    min-height: 36px;
+    min-height: 34px;
     justify-content: center;
     padding: 7px 12px;
   }
   .category-dock {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    padding: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    padding: 7px;
   }
   .category-card {
-    min-height: 80px;
-    padding: 8px 4px;
+    min-height: 64px;
+    padding: 7px 3px;
+    gap: 4px;
   }
   .category-icon {
-    width: 36px;
-    height: 36px;
+    width: 30px;
+    height: 30px;
   }
   .category-icon svg {
-    width: 18px;
-    height: 18px;
+    width: 15px;
+    height: 15px;
   }
   .explore-3d .spin-studio {
-    height: 205px;
+    height: 175px;
   }
   .comparison-card .mug-comparison {
-    height: 195px;
+    height: 170px;
   }
   .products {
     padding: 12px 10px 26px;
@@ -6557,6 +6617,10 @@ body {
     font-size: 11.5px;
   }
   .quickview-body {
-    padding: 12px 12px 0;
+    padding: 10px 12px 14px;
+  }
+  .modal-image {
+    height: 195px;
+    max-height: 210px;
   }
 }
