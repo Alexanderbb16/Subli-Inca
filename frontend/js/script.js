@@ -552,6 +552,7 @@ if (spinStudio) {
 
 const mugComparison = document.querySelector("[data-mug-comparison]");
 const mugRange = mugComparison?.querySelector(".mug-range");
+const mugHandle = mugComparison?.querySelector("[data-mug-handle]");
 const syncMugComparison = () => {
     if (mugComparison && mugRange) {
         mugComparison.style.setProperty("--compare-position", `${mugRange.value}%`);
@@ -577,6 +578,55 @@ mugRange?.addEventListener("input", event => {
     if (event.isTrusted) stopMugComparisonDemo();
     syncMugComparison();
 });
+
+if (mugComparison && mugRange && mugHandle) {
+    let touchDragState = null;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartPercent = 50;
+
+    mugHandle.addEventListener("touchstart", event => {
+        if (!event.touches || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        touchStartPercent = Number(mugRange.value) || 50;
+        touchDragState = "pending";
+    }, { passive: true });
+
+    mugHandle.addEventListener("touchmove", event => {
+        if (!touchDragState || touchDragState === "cancelled" || !event.touches || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const deltaX = Math.abs(touch.clientX - touchStartX);
+        const deltaY = Math.abs(touch.clientY - touchStartY);
+
+        if (touchDragState === "pending") {
+            if (deltaX < 4 && deltaY < 4) return;
+            if (deltaY > deltaX) {
+                touchDragState = "cancelled";
+                return;
+            }
+            touchDragState = "horizontal";
+            stopMugComparisonDemo();
+        }
+
+        if (touchDragState === "horizontal") {
+            event.preventDefault();
+            const rect = mugComparison.getBoundingClientRect();
+            if (!rect.width) return;
+            const offsetPercent = ((touch.clientX - touchStartX) / rect.width) * 100;
+            const nextPercent = Math.min(100, Math.max(0, touchStartPercent + offsetPercent));
+            mugRange.value = nextPercent.toFixed(1);
+            syncMugComparison();
+        }
+    }, { passive: false });
+
+    const resetMugHandleTouch = () => {
+        touchDragState = null;
+    };
+    mugHandle.addEventListener("touchend", resetMugHandleTouch, { passive: true });
+    mugHandle.addEventListener("touchcancel", resetMugHandleTouch, { passive: true });
+}
 syncMugComparison();
 
 if (mugComparison && mugRange && !prefersReducedMotion && "IntersectionObserver" in window) {

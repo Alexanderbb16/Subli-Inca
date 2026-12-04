@@ -1527,7 +1527,7 @@ body.mug-is-dragging * {
   top:0;
   bottom:0;
   left:var(--compare-position);
-  z-index:4;
+  z-index:3;
   width:2px;
   background:#fff;
   box-shadow:0 0 10px #0006;
@@ -1535,10 +1535,20 @@ body.mug-is-dragging * {
   transition:none;
   pointer-events:none
 }
-.mug-divider i {
+.mug-handle {
   position:absolute;
   top:50%;
-  left:50%;
+  left:var(--compare-position);
+  z-index:5;
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  transform:translate(-50%,-50%);
+  transition:none;
+  pointer-events:none
+}
+.mug-divider i,.mug-handle i {
   width:35px;
   height:35px;
   display:grid;
@@ -1551,12 +1561,21 @@ body.mug-is-dragging * {
   font-size:20px;
   font-weight:900;
   white-space:nowrap;
-  transform:translate(-50%,-50%);
   transition:box-shadow .25s ease,transform .25s ease
+}
+.mug-divider i {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%)
 }
 .mug-comparison.is-demoing .mug-divider i {
   box-shadow:0 0 0 6px rgba(251,191,36,.28),0 0 18px rgba(245,158,11,.55);
   transform:translate(-50%,-50%) scale(1.06)
+}
+.mug-comparison.is-demoing .mug-handle i {
+  box-shadow:0 0 0 6px rgba(251,191,36,.28),0 0 18px rgba(245,158,11,.55);
+  transform:scale(1.06)
 }
 .mug-range {
   position:absolute;
@@ -4847,7 +4866,7 @@ body.mug-is-dragging * {
 .before-tag{left:16px}
 .after-tag{right:14px}
 .mug-divider{width:2px;background:#fff;box-shadow:0 0 12px rgba(0,0,0,.5)}
-.mug-divider i{width:40px;height:40px;border:0;color:#111;background:#fff;font-size:19px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.mug-divider i,.mug-handle i{width:40px;height:40px;border:0;color:#111;background:#fff;font-size:19px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.55)}
 @media(max-width:520px){
   .feature-card{flex-direction:column;min-height:0}
   .feature-card .feature-copy{width:100%;max-width:100%;padding:20px 18px 10px}
@@ -4859,7 +4878,7 @@ body.mug-is-dragging * {
   .compare-tag{bottom:10px;padding:5px 10px;font-size:9px}
   .before-tag{left:10px}
   .after-tag{right:10px}
-  .mug-divider i{width:34px;height:34px;font-size:16px}
+  .mug-divider i,.mug-handle i{width:34px;height:34px;font-size:16px}
 }
 
 /* ===== Sistema de Ofertas: badges, precios tachados y barra activa ===== */
@@ -6356,7 +6375,7 @@ body {
   }
   .comparison-card .compare-tag {
     bottom: 12px;
-    z-index: 3;
+    z-index: 4;
     background: rgba(15, 15, 17, 0.72);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
@@ -6368,9 +6387,18 @@ body {
     right: 12px;
   }
   .comparison-card .mug-divider {
+    z-index: 3;
+  }
+  .comparison-card .mug-handle {
     z-index: 5;
+    width: 48px;
+    height: 48px;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: ew-resize;
   }
   .comparison-card .mug-comparison .mug-range {
+    pointer-events: none;
     touch-action: pan-y;
   }
   .comparison-card .mug-comparison:after {

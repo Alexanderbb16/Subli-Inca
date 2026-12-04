@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/studio.css?v=125">
+  <link rel="stylesheet" href="css/studio.css?v=126">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/responsive.css?v=19">
+  <link rel="stylesheet" href="css/responsive.css?v=20">
 </head>
 <body>
   <header class="site-header" id="top">
@@ -269,7 +269,8 @@
         <div class="mug-comparison" data-mug-comparison style="--compare-position:50%" role="group" aria-label="Comparación de taza blanca y taza sublimada">
           <div class="mug-before"><img src="assets/taza-antes.webp" alt="Taza blanca sin personalizar" loading="lazy" decoding="async"></div>
           <div class="mug-after"><img src="assets/taza-despues.webp" alt="Taza SUBLI-INCA personalizada a todo color" loading="lazy" decoding="async"></div>
-          <span class="mug-divider"><i>‹ ›</i></span>
+          <span class="mug-divider" aria-hidden="true"></span>
+          <span class="mug-handle" data-mug-handle aria-hidden="true"><i>‹ ›</i></span>
           <span class="compare-tag before-tag">Sin personalizar</span>
           <span class="compare-tag after-tag">Personalizado</span>
           <input class="mug-range" type="range" min="0" max="100" value="50" aria-label="Arrastra para comparar el antes y el después">
@@ -681,6 +682,6 @@
   </div>
 
   <script src="js/config.js?v=15" defer></script>
-  <script src="js/script.js?v=100" defer></script>
+  <script src="js/script.js?v=101" defer></script>
 </body>
 </html>

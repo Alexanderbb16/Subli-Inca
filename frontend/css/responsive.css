@@ -581,7 +581,7 @@
   }
   .comparison-card .compare-tag {
     bottom: 12px;
-    z-index: 3;
+    z-index: 4;
     background: rgba(15, 15, 17, 0.72);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
@@ -593,9 +593,18 @@
     right: 12px;
   }
   .comparison-card .mug-divider {
+    z-index: 3;
+  }
+  .comparison-card .mug-handle {
     z-index: 5;
+    width: 48px;
+    height: 48px;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: ew-resize;
   }
   .comparison-card .mug-comparison .mug-range {
+    pointer-events: none;
     touch-action: pan-y;
   }
   .comparison-card .mug-comparison:after {
