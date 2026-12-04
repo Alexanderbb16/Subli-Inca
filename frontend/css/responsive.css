@@ -282,9 +282,10 @@
     top: 0;
     bottom: 0;
     height: 100%;
-    background-position: 75% bottom;
+    background-position: 56% bottom;
     background-size: cover;
     background-repeat: no-repeat;
+    filter: brightness(0.72) saturate(0.8);
   }
   .hero::before {
     top: 0;
