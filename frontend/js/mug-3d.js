@@ -300,12 +300,28 @@ export function mountMugViewer(studio) {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isMobileViewport = () => window.matchMedia("(max-width: 768px)").matches;
-    const lockedMobilePolarAngle = controls.polarAngle;
+    const mobileMinPolarAngle = Math.PI * 0.25;
+    const mobileMaxPolarAngle = Math.PI * 0.72;
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    const getPolarBounds = () => (
+        isMobileViewport()
+            ? [mobileMinPolarAngle, mobileMaxPolarAngle]
+            : [controls.minPolarAngle, controls.maxPolarAngle]
+    );
+    const isTouchOnMug = touch => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return false;
+        pointerNdc.x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        return raycaster.intersectObject(mug, true).length > 0;
+    };
+
     let activePointer = null;
-    let touchDragState = null;
-    let touchStartX = 0;
-    let touchStartY = 0;
+    let touchOnMug = false;
     let touchPrevX = 0;
+    let touchPrevY = 0;
     let previousX = 0;
     let previousY = 0;
     let velocityY = 0;
@@ -351,53 +367,46 @@ export function mountMugViewer(studio) {
     canvas.addEventListener("touchstart", event => {
         if (!event.touches || event.touches.length !== 1) return;
         const touch = event.touches[0];
-        touchStartX = touch.clientX;
-        touchStartY = touch.clientY;
+        if (!isTouchOnMug(touch)) {
+            touchOnMug = false;
+            return;
+        }
+        event.preventDefault();
+        touchOnMug = true;
         touchPrevX = touch.clientX;
-        touchDragState = "pending";
+        touchPrevY = touch.clientY;
         velocityY = 0;
         velocityPolar = 0;
-        if (isMobileViewport()) {
-            controls.polarAngle = lockedMobilePolarAngle;
-            updateCameraPosition();
-        }
-    }, { passive: true });
+        lastInteraction = performance.now();
+        studio.classList.add("is-dragging");
+        document.body.classList.add("mug-is-dragging");
+    }, { passive: false });
 
     canvas.addEventListener("touchmove", event => {
-        if (!touchDragState || touchDragState === "cancelled" || !event.touches || event.touches.length !== 1) return;
+        if (!touchOnMug || !event.touches || event.touches.length !== 1) return;
+        event.preventDefault();
         const touch = event.touches[0];
-        const totalDeltaX = Math.abs(touch.clientX - touchStartX);
-        const totalDeltaY = Math.abs(touch.clientY - touchStartY);
-
-        if (touchDragState === "pending") {
-            if (totalDeltaX < 4 && totalDeltaY < 4) return;
-            if (totalDeltaY > totalDeltaX) {
-                touchDragState = "cancelled";
-                return;
-            }
-            touchDragState = "horizontal";
-            touchPrevX = touch.clientX;
-            studio.classList.add("is-dragging");
-            document.body.classList.add("mug-is-dragging");
-        }
-
-        if (touchDragState === "horizontal") {
-            event.preventDefault();
-            const stepX = touch.clientX - touchPrevX;
-            mug.rotation.y += stepX * .012;
-            if (isMobileViewport()) {
-                controls.polarAngle = lockedMobilePolarAngle;
-                updateCameraPosition();
-            }
-            touchPrevX = touch.clientX;
-            velocityY = 0;
-            velocityPolar = 0;
-            lastInteraction = performance.now();
-        }
+        const stepX = touch.clientX - touchPrevX;
+        const stepY = touch.clientY - touchPrevY;
+        const [minPolar, maxPolar] = getPolarBounds();
+        mug.rotation.y += stepX * .012;
+        controls.polarAngle = THREE.MathUtils.clamp(controls.polarAngle - stepY * .007, minPolar, maxPolar);
+        camera.position.set(
+            0,
+            target.y + Math.cos(controls.polarAngle) * cameraDistance,
+            Math.sin(controls.polarAngle) * cameraDistance
+        );
+        camera.lookAt(target);
+        touchPrevX = touch.clientX;
+        touchPrevY = touch.clientY;
+        velocityY = 0;
+        velocityPolar = 0;
+        lastInteraction = performance.now();
     }, { passive: false });
 
     const finishTouch = () => {
-        touchDragState = null;
+        if (!touchOnMug) return;
+        touchOnMug = false;
         velocityY = 0;
         velocityPolar = 0;
         lastInteraction = performance.now();
@@ -447,7 +456,7 @@ export function mountMugViewer(studio) {
         const elapsed = Math.min((now - previousFrame) / 16.67, 2);
         previousFrame = now;
 
-        if (activePointer === null && touchDragState !== "horizontal") {
+        if (activePointer === null && !touchOnMug) {
             mug.rotation.y += velocityY * elapsed;
             if (Math.abs(velocityPolar) > 1e-5) {
                 controls.polarAngle = THREE.MathUtils.clamp(controls.polarAngle + velocityPolar * elapsed, controls.minPolarAngle, controls.maxPolarAngle);
