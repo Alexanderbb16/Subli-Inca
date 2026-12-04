@@ -1704,6 +1704,22 @@ function seleccionarColorModal(nombreColor) {
 function renderizarColoresModal(producto) {
     if (!modalColorField || !modalColores || !modalColorInput) return;
     const cat = normalizarCategoriaCatalogo(producto?.categoria);
+    const esPrenda = ["polos", "poleras", "bodies", "gorros"].includes(cat);
+    const modalColorLabelEl = document.getElementById("modal-color-label");
+    const modalColorHintEl = modalColorField.querySelector(".modal-color-hint");
+    if (modalColorLabelEl) {
+        const prefixText = esPrenda ? "Color de prenda: " : "Color / Acabado: ";
+        if (modalColorLabelEl.firstChild && modalColorLabelEl.firstChild.nodeType === Node.TEXT_NODE) {
+            modalColorLabelEl.firstChild.textContent = prefixText;
+        } else {
+            modalColorLabelEl.prepend(document.createTextNode(prefixText));
+        }
+    }
+    if (modalColorHintEl) {
+        modalColorHintEl.textContent = esPrenda
+            ? "Estampamos este diseño en el tono de prenda que elijas"
+            : "Personalizamos este diseño en el tono que elijas";
+    }
     const esGorro = cat === "gorros" || normalizarCategoriaCatalogo(producto?.nombre).includes("gorro");
     const fuenteColores = producto?.coloresJson ?? producto?.colores;
     const tieneColoresDefinidos = (typeof fuenteColores === "string" && fuenteColores.trim().length > 0) || Array.isArray(fuenteColores);
