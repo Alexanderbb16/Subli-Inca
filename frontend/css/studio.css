@@ -6748,18 +6748,18 @@ body {
     gap: 8px;
   }
   .gallery-main {
-    width: 232px;
-    height: 274px;
+    width: 235px;
+    height: 278px;
     max-width: 100%;
     margin: 0 auto 12px;
     background: transparent;
   }
   .modal-image {
     position: relative;
-    width: 232px;
-    height: 274px;
-    min-height: 274px;
-    max-height: 274px;
+    width: 235px;
+    height: 278px;
+    min-height: 278px;
+    max-height: 278px;
     aspect-ratio: 4 / 5;
     margin: 0 auto;
     padding: 0;
@@ -6767,14 +6767,12 @@ body {
     border-radius: 16px;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
     overflow: hidden;
-    contain: layout paint;
-    transform: translateZ(0);
     display: block;
   }
   .modal-image > img {
-    width: 232px;
-    height: 274px;
-    max-height: 274px;
+    width: 235px;
+    height: 278px;
+    max-height: 278px;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center center;
@@ -7026,9 +7024,9 @@ body {
     padding: 10px 12px 14px;
   }
   .modal-image {
-    width: 232px;
-    height: 274px;
-    max-height: 274px;
+    width: 235px;
+    height: 278px;
+    max-height: 278px;
     aspect-ratio: 4 / 5;
   }
 }
@@ -7057,9 +7055,17 @@ body {
   display: flex;
   width: 100%;
   height: 100%;
-  transition: transform 0.20s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: transform;
-  backface-visibility: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+.qv-slider-track::-webkit-scrollbar {
+  display: none;
 }
 .qv-slider-slide {
   min-width: 100%;
@@ -7069,6 +7075,6 @@ body {
   object-position: center center;
   flex-shrink: 0;
   display: block;
-  backface-visibility: hidden;
-  transform: translateZ(0);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
 }

@@ -2235,6 +2235,14 @@ if (specialCustomizationQuote && window.SUBLI_WHATSAPP_NUMBER) {
     specialCustomizationQuote.href = urlWhatsApp.toString();
 }
 
+function marcarMiniaturaGaleriaActiva(indice, marcar = true) {
+    modalGalleryThumbnails?.querySelectorAll(".gallery-thumbnail").forEach((boton, indiceBoton) => {
+        const seleccionada = marcar && indiceBoton === indice;
+        boton.classList.toggle("is-active", seleccionada);
+        boton.setAttribute("aria-pressed", String(seleccionada));
+    });
+}
+
 function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false } = {}) {
     if (!modalGaleria.length || !modalImage || !productoActual) return;
     modalGaleriaIndice = (indice + modalGaleria.length) % modalGaleria.length;
@@ -2243,14 +2251,11 @@ function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false }
     const track = marco?.querySelector(".qv-slider-track");
 
     if (track) {
-        if (!animar) {
-            track.style.transition = "none";
-            track.style.transform = `translate3d(-${modalGaleriaIndice * 100}%, 0, 0)`;
-            void track.offsetWidth;
-            track.style.transition = "";
-        } else {
-            track.style.transform = `translate3d(-${modalGaleriaIndice * 100}%, 0, 0)`;
-        }
+        const targetLeft = modalGaleriaIndice * track.clientWidth;
+        track.scrollTo({
+            left: targetLeft,
+            behavior: animar ? "smooth" : "instant"
+        });
     } else {
         modalImage.hidden = false;
         configurarImagenProducto(modalImage, { ...productoActual, imagen: imagen.src });
@@ -2259,11 +2264,7 @@ function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false }
 
     marco?.style.setProperty("--gallery-scale", String(imagen.zoom));
     marco?.style.setProperty("--gallery-position", imagen.position);
-    modalGalleryThumbnails?.querySelectorAll(".gallery-thumbnail").forEach((boton, indiceBoton) => {
-        const seleccionada = marcarMiniatura && indiceBoton === modalGaleriaIndice;
-        boton.classList.toggle("is-active", seleccionada);
-        boton.setAttribute("aria-pressed", String(seleccionada));
-    });
+    marcarMiniaturaGaleriaActiva(modalGaleriaIndice, marcarMiniatura);
 }
 
 function renderizarGaleria(producto) {
@@ -2296,6 +2297,15 @@ function renderizarGaleria(producto) {
             }
             track.appendChild(slideImg);
         });
+        track.addEventListener("scroll", () => {
+            const width = track.clientWidth;
+            if (!width) return;
+            const nextIndex = Math.max(0, Math.min(modalGaleria.length - 1, Math.round(track.scrollLeft / width)));
+            if (nextIndex !== modalGaleriaIndice) {
+                modalGaleriaIndice = nextIndex;
+                marcarMiniaturaGaleriaActiva(nextIndex, true);
+            }
+        }, { passive: true });
         marco.appendChild(track);
     } else if (modalImage) {
         modalImage.hidden = false;

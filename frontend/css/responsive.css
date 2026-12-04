@@ -932,18 +932,18 @@
     gap: 8px;
   }
   .gallery-main {
-    width: 232px;
-    height: 274px;
+    width: 235px;
+    height: 278px;
     max-width: 100%;
     margin: 0 auto 12px;
     background: transparent;
   }
   .modal-image {
     position: relative;
-    width: 232px;
-    height: 274px;
-    min-height: 274px;
-    max-height: 274px;
+    width: 235px;
+    height: 278px;
+    min-height: 278px;
+    max-height: 278px;
     aspect-ratio: 4 / 5;
     margin: 0 auto;
     padding: 0;
@@ -951,14 +951,12 @@
     border-radius: 16px;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
     overflow: hidden;
-    contain: layout paint;
-    transform: translateZ(0);
     display: block;
   }
   .modal-image > img {
-    width: 232px;
-    height: 274px;
-    max-height: 274px;
+    width: 235px;
+    height: 278px;
+    max-height: 278px;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center center;
@@ -1326,9 +1324,9 @@
     padding: 10px 12px 14px;
   }
   .modal-image {
-    width: 232px;
-    height: 274px;
-    max-height: 274px;
+    width: 235px;
+    height: 278px;
+    max-height: 278px;
     aspect-ratio: 4 / 5;
   }
   .login-page {
