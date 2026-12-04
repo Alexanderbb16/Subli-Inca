@@ -2288,10 +2288,12 @@ function renderizarGaleria(producto) {
             const slideImg = document.createElement("img");
             slideImg.className = "qv-slider-slide";
             slideImg.alt = `${producto.nombre || "Producto SUBLI-INCA"}, imagen ${indice + 1}`;
-            slideImg.loading = "eager";
-            slideImg.decoding = "async";
             configurarImagenProducto(slideImg, { ...producto, imagen: imagen.src });
             slideImg.loading = "eager";
+            slideImg.decoding = "sync";
+            if (typeof slideImg.decode === "function") {
+                slideImg.decode().catch(() => {});
+            }
             track.appendChild(slideImg);
         });
         marco.appendChild(track);
@@ -2312,6 +2314,8 @@ function renderizarGaleria(producto) {
             miniatura.style.objectPosition = imagen.position;
             miniatura.style.transform = `scale(${imagen.zoom})`;
             configurarImagenProducto(miniatura, { ...producto, imagen: imagen.src });
+            miniatura.loading = "eager";
+            miniatura.decoding = "sync";
             boton.appendChild(miniatura);
             modalGalleryThumbnails?.appendChild(boton);
         });
@@ -2377,9 +2381,20 @@ modalCustomizationToggle?.addEventListener("click", () => {
     setModalCustomizationOpen(!modalCustomization.classList.contains("is-open"));
 });
 
+modalGalleryThumbnails?.addEventListener("pointerdown", event => {
+    const boton = event.target.closest?.(".gallery-thumbnail");
+    if (!boton) return;
+    mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true, animar: true });
+});
+
 modalGalleryThumbnails?.addEventListener("click", event => {
     const boton = event.target.closest?.(".gallery-thumbnail");
-    if (boton) mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true, animar: true });
+    if (!boton) return;
+    if (event.detail > 0) {
+        event.preventDefault();
+        return;
+    }
+    mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true, animar: true });
 });
 
 modalBotonesFavoritos.forEach(boton => {
