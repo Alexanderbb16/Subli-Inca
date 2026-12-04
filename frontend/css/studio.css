@@ -6752,7 +6752,7 @@ body {
     gap: 0;
   }
   .gallery-main {
-    width: 262px;
+    width: 246px;
     height: 308px;
     max-width: 100%;
     margin: 0 auto 10px;
@@ -6760,30 +6760,31 @@ body {
   }
   .modal-image {
     position: relative;
-    width: 262px;
+    width: 246px;
     height: 308px;
     min-height: 308px;
     max-height: 308px;
     max-width: 100%;
-    aspect-ratio: 4 / 4.7;
+    aspect-ratio: 4 / 5;
     margin: 0 auto;
     padding: 0;
-    background: transparent;
+    background: #F5F2EB;
     border-radius: 16px;
     box-shadow: none;
     overflow: hidden;
     display: block;
   }
-  .modal-image > img {
+  .modal-image > img,
+  .modal-image .qv-slider-slide {
     width: 100%;
     height: 100%;
     max-height: 308px;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center center;
     border-radius: 16px;
     display: block;
     padding: 0;
-    background: transparent;
+    background: #F5F2EB;
   }
   .modal-image > img[hidden] {
     display: none !important;
@@ -6793,7 +6794,7 @@ body {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
     gap: 8px;
-    width: 262px;
+    width: 246px;
     max-width: 100%;
     margin: 0 auto 12px;
     height: auto;
@@ -6804,7 +6805,7 @@ body {
   }
   #modal-gallery-thumbnails .gallery-thumbnail {
     width: 100%;
-    height: 58px;
+    height: 56px;
     flex: none;
     padding: 0;
     border: 2px solid #e5e7eb;
@@ -7039,11 +7040,11 @@ body {
     padding: 10px 12px 14px;
   }
   .modal-image {
-    width: 262px;
+    width: 246px;
     height: 308px;
     max-height: 308px;
     max-width: 100%;
-    aspect-ratio: 4 / 4.7;
+    aspect-ratio: 4 / 5;
   }
 }
 
