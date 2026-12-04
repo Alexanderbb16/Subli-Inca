@@ -6391,8 +6391,11 @@ body {
     transform: none;
   }
   .comparison-card .mug-before img {
-    transform: scale(1.042) translate(-1px, -4.5px);
+    transform: scale(1.032) translate(0px, -2.5px);
     transform-origin: center center;
+  }
+  .comparison-card .mug-after img {
+    transform: none;
   }
   .comparison-card .compare-tag {
     bottom: 12px;
