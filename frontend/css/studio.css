@@ -6232,8 +6232,8 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 8px 4px;
+    justify-content: flex-start;
+    padding: 14px 4px 8px;
     gap: 6px;
     border: 1px solid transparent;
     border-radius: 12px;
@@ -6619,7 +6619,7 @@ body {
   .category-card {
     height: 82px;
     min-height: 82px;
-    padding: 8px 4px;
+    padding: 14px 4px 8px;
     gap: 6px;
   }
   .category-icon {
