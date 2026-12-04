@@ -2251,11 +2251,18 @@ function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false }
     const track = marco?.querySelector(".qv-slider-track");
 
     if (track) {
+        window.clearTimeout(track._snapTimer);
         const targetLeft = modalGaleriaIndice * track.clientWidth;
-        track.scrollTo({
-            left: targetLeft,
-            behavior: animar ? "smooth" : "instant"
-        });
+        if (animar) {
+            track.classList.add("qv-is-scrolling");
+            track.scrollTo({ left: targetLeft, behavior: "smooth" });
+            track._snapTimer = window.setTimeout(() => {
+                track.classList.remove("qv-is-scrolling");
+            }, 320);
+        } else {
+            track.classList.remove("qv-is-scrolling");
+            track.scrollTo({ left: targetLeft, behavior: "instant" });
+        }
     } else {
         modalImage.hidden = false;
         configurarImagenProducto(modalImage, { ...productoActual, imagen: imagen.src });
@@ -2297,7 +2304,12 @@ function renderizarGaleria(producto) {
             }
             track.appendChild(slideImg);
         });
+        track.addEventListener("touchstart", () => {
+            window.clearTimeout(track._snapTimer);
+            track.classList.remove("qv-is-scrolling");
+        }, { passive: true });
         track.addEventListener("scroll", () => {
+            if (track.classList.contains("qv-is-scrolling")) return;
             const width = track.clientWidth;
             if (!width) return;
             const nextIndex = Math.max(0, Math.min(modalGaleria.length - 1, Math.round(track.scrollLeft / width)));
