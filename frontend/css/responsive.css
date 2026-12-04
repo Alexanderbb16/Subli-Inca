@@ -877,8 +877,9 @@
     width: 100%;
     max-width: 380px;
     height: auto;
-    max-height: 76dvh;
+    max-height: 82dvh;
     margin-top: 0;
+    background: #ffffff;
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.15);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -923,7 +924,7 @@
     padding: 14px 14px 16px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
+    overscroll-behavior: contain;
     touch-action: pan-y;
     contain: content;
   }
@@ -935,18 +936,18 @@
     gap: 8px;
   }
   .gallery-main {
-    width: 235px;
-    height: 278px;
+    width: 230px;
+    height: 272px;
     max-width: 100%;
     margin: 0 auto 12px;
     background: transparent;
   }
   .modal-image {
     position: relative;
-    width: 235px;
-    height: 278px;
-    min-height: 278px;
-    max-height: 278px;
+    width: 230px;
+    height: 272px;
+    min-height: 272px;
+    max-height: 272px;
     aspect-ratio: 4 / 5;
     margin: 0 auto;
     padding: 0;
@@ -957,9 +958,9 @@
     display: block;
   }
   .modal-image > img {
-    width: 235px;
-    height: 278px;
-    max-height: 278px;
+    width: 230px;
+    height: 272px;
+    max-height: 272px;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center center;
@@ -1327,9 +1328,9 @@
     padding: 10px 12px 14px;
   }
   .modal-image {
-    width: 235px;
-    height: 278px;
-    max-height: 278px;
+    width: 230px;
+    height: 272px;
+    max-height: 272px;
     aspect-ratio: 4 / 5;
   }
   .login-page {

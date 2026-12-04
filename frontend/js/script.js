@@ -2248,20 +2248,16 @@ function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false }
     modalGaleriaIndice = (indice + modalGaleria.length) % modalGaleria.length;
     const imagen = modalGaleria[modalGaleriaIndice];
     const marco = modalImage.closest(".modal-image");
-    const track = marco?.querySelector(".qv-slider-track");
+    const track = marco?.querySelector(".qv-track");
 
     if (track) {
-        window.clearTimeout(track._snapTimer);
-        const targetLeft = modalGaleriaIndice * track.clientWidth;
-        if (animar) {
-            track.classList.add("qv-is-scrolling");
-            track.scrollTo({ left: targetLeft, behavior: "smooth" });
-            track._snapTimer = window.setTimeout(() => {
-                track.classList.remove("qv-is-scrolling");
-            }, 250);
+        if (!animar) {
+            track.style.transition = "none";
+            track.style.transform = `translate3d(-${modalGaleriaIndice * 100}%, 0, 0)`;
+            void track.offsetWidth;
+            track.style.transition = "";
         } else {
-            track.classList.remove("qv-is-scrolling");
-            track.scrollTo({ left: targetLeft, behavior: "instant" });
+            track.style.transform = `translate3d(-${modalGaleriaIndice * 100}%, 0, 0)`;
         }
     } else {
         modalImage.hidden = false;
@@ -2281,7 +2277,7 @@ function renderizarGaleria(producto) {
     modalGalleryThumbnails?.replaceChildren();
     const mostrarControles = modalGaleria.length > 1;
     const marco = modalImage?.closest(".modal-image");
-    marco?.querySelector(".qv-slider-track")?.remove();
+    marco?.querySelector(".qv-track")?.remove();
 
     if (modalGalleryThumbnails) {
         modalGalleryThumbnails.hidden = false;
@@ -2291,7 +2287,7 @@ function renderizarGaleria(producto) {
     if (mostrarControles && marco && modalImage) {
         modalImage.hidden = true;
         const track = document.createElement("div");
-        track.className = "qv-slider-track";
+        track.className = "qv-track";
         modalGaleria.forEach((imagen, indice) => {
             const slideImg = document.createElement("img");
             slideImg.className = "qv-slider-slide";
@@ -2304,20 +2300,6 @@ function renderizarGaleria(producto) {
             }
             track.appendChild(slideImg);
         });
-        track.addEventListener("touchstart", () => {
-            window.clearTimeout(track._snapTimer);
-            track.classList.remove("qv-is-scrolling");
-        }, { passive: true });
-        track.addEventListener("scroll", () => {
-            if (track.classList.contains("qv-is-scrolling")) return;
-            const width = track.clientWidth;
-            if (!width) return;
-            const nextIndex = Math.max(0, Math.min(modalGaleria.length - 1, Math.round(track.scrollLeft / width)));
-            if (nextIndex !== modalGaleriaIndice) {
-                modalGaleriaIndice = nextIndex;
-                marcarMiniaturaGaleriaActiva(nextIndex, true);
-            }
-        }, { passive: true });
         marco.appendChild(track);
     } else if (modalImage) {
         modalImage.hidden = false;
@@ -2418,6 +2400,29 @@ modalGalleryThumbnails?.addEventListener("click", event => {
     }
     mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true, animar: true });
 });
+
+const modalImageFrame = modalImage?.closest(".modal-image");
+if (modalImageFrame) {
+    let qvSwipeStartX = 0;
+    let qvSwipeStartY = 0;
+    modalImageFrame.addEventListener("touchstart", event => {
+        if (!event.touches || event.touches.length !== 1 || modalGaleria.length < 2) return;
+        qvSwipeStartX = event.touches[0].clientX;
+        qvSwipeStartY = event.touches[0].clientY;
+    }, { passive: true });
+    modalImageFrame.addEventListener("touchend", event => {
+        if (!event.changedTouches || event.changedTouches.length !== 1 || modalGaleria.length < 2) return;
+        const dx = event.changedTouches[0].clientX - qvSwipeStartX;
+        const dy = event.changedTouches[0].clientY - qvSwipeStartY;
+        if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0 && modalGaleriaIndice < modalGaleria.length - 1) {
+                mostrarImagenGaleria(modalGaleriaIndice + 1, { marcarMiniatura: true, animar: true });
+            } else if (dx > 0 && modalGaleriaIndice > 0) {
+                mostrarImagenGaleria(modalGaleriaIndice - 1, { marcarMiniatura: true, animar: true });
+            }
+        }
+    }, { passive: true });
+}
 
 modalBotonesFavoritos.forEach(boton => {
     boton.addEventListener("click", () => {
