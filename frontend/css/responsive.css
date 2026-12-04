@@ -270,25 +270,35 @@
      -------------------------------------------------------------------------- */
   .hero {
     min-height: 0;
+    margin-bottom: 0;
     padding: 16px 14px 0 !important;
     padding-bottom: 0 !important;
     gap: 0;
+    background-color: #090807;
     overflow-x: clip;
     overflow-y: visible;
   }
   .hero::after {
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    background-color: #090807;
     background-position: 35% 62%;
     background-size: 155% auto;
     background-repeat: no-repeat;
   }
   .hero::before {
+    top: 0;
+    bottom: 0;
+    height: 100%;
     background:
       linear-gradient(
         180deg,
         #090807 0%,
         rgba(9, 8, 7, 0.86) 36%,
-        rgba(9, 8, 7, 0.3) 68%,
-        rgba(9, 8, 7, 0.56) 100%
+        rgba(9, 8, 7, 0.28) 66%,
+        rgba(9, 8, 7, 0.86) 92%,
+        #090807 100%
       );
   }
   .hero-gold-ornaments {
@@ -417,6 +427,17 @@
     width: calc(100% - 18px);
     max-width: 100%;
     margin: 0 auto 20px;
+  }
+  .category-dock-shell::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -12px;
+    right: -12px;
+    height: 28px;
+    z-index: -1;
+    background: #090807;
+    pointer-events: none;
   }
   .category-dock-nav {
     display: none !important;
