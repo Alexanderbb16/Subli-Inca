@@ -6391,7 +6391,7 @@ body {
     transform: none;
   }
   .comparison-card .mug-before img {
-    transform: scale(1.052) translate(0px, -2px);
+    transform: scale(1.052) translate(0px, 0.5px);
     transform-origin: center center;
   }
   .comparison-card .mug-after img {
