@@ -16,9 +16,10 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
-import jakarta.validation.Valid;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -48,6 +49,7 @@ public class ProductoController {
             "image/webp", "webp");
 
     private final ProductoRepository productoRepository;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Value("${subli.product-image-dir:../frontend/assets}")
     private String imageDirectory;
@@ -67,23 +69,143 @@ public class ProductoController {
     }
 
     @PostMapping
-    public Producto guardarProducto(@Valid @RequestBody Producto producto) {
-        producto.setActivo(true);
-        return productoRepository.save(producto);
+    public ResponseEntity<?> guardarProducto(@RequestBody Map<String, Object> payload) {
+        try {
+            Producto producto = new Producto();
+            aplicarPayloadAProducto(producto, payload, true);
+            Producto guardado = productoRepository.saveAndFlush(producto);
+            return ResponseEntity.ok(guardado);
+        } catch (ResponseStatusException rse) {
+            throw rse;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage())));
+        }
     }
 
     @PutMapping("/{id}")
-    public Producto actualizarProducto(
+    public ResponseEntity<?> actualizarProducto(
             @PathVariable Long id,
-            @Valid @RequestBody Producto producto) {
-        Producto productoExistente = buscarProducto(id);
-        productoExistente.setNombre(producto.getNombre());
-        productoExistente.setDescripcion(producto.getDescripcion());
-        productoExistente.setPrecio(producto.getPrecio());
-        productoExistente.setImagen(producto.getImagen());
-        productoExistente.setCategoria(producto.getCategoria());
-        productoExistente.setActivo(producto.getActivo());
-        return productoRepository.save(productoExistente);
+            @RequestBody Map<String, Object> payload) {
+        try {
+            Producto productoExistente = buscarProducto(id);
+            aplicarPayloadAProducto(productoExistente, payload, false);
+            Producto guardado = productoRepository.saveAndFlush(productoExistente);
+            return ResponseEntity.ok(guardado);
+        } catch (ResponseStatusException rse) {
+            throw rse;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage())));
+        }
+    }
+
+    private void aplicarPayloadAProducto(Producto destino, Map<String, Object> payload, boolean esNuevo) {
+        if (payload == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El cuerpo del producto es obligatorio.");
+        }
+        String nombre = leerTexto(payload.get("nombre"));
+        if (nombre == null || nombre.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre del producto es obligatorio.");
+        }
+        String categoria = leerTexto(payload.get("categoria"));
+        if (categoria == null || categoria.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La categoría del producto es obligatoria.");
+        }
+        if (categoria.length() > 60) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La categoría no puede superar los 60 caracteres.");
+        }
+        Double precio = leerNumero(payload.get("precio"));
+        if (precio == null || precio < 0.0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El precio debe ser mayor o igual a 0.");
+        }
+
+        destino.setNombre(nombre.trim());
+        destino.setCategoria(categoria.trim());
+        destino.setPrecio(precio);
+        Object rawPrecioAnterior = payload.containsKey("precioAnterior")
+                ? payload.get("precioAnterior")
+                : payload.get("precioOriginal");
+        Double precioAnterior = leerNumero(rawPrecioAnterior);
+        if (precioAnterior != null && precioAnterior > precio) {
+            destino.setPrecioAnterior(precioAnterior);
+        } else {
+            destino.setPrecioAnterior(null);
+        }
+        destino.setSubcategoria(leerTexto(payload.get("subcategoria")));
+        destino.setDescripcion(leerTexto(payload.get("descripcion")));
+
+        Object rawImagen = payload.containsKey("imagen") ? payload.get("imagen") : payload.get("imagenUrl");
+        if (rawImagen != null || esNuevo) {
+            destino.setImagen(leerTexto(rawImagen));
+        }
+
+        Object rawGaleria = payload.containsKey("imagenesAdicionales")
+                ? payload.get("imagenesAdicionales")
+                : payload.get("galeriaJson");
+        String galeria = serializarListaFlexible(rawGaleria);
+        destino.setGaleriaJson(galeria);
+        destino.setImagenesAdicionales(galeria);
+
+        Object rawVariantes = payload.containsKey("variantesJson")
+                ? payload.get("variantesJson")
+                : payload.get("tallas");
+        destino.setVariantesJson(serializarListaFlexible(rawVariantes));
+
+        Object rawColores = payload.containsKey("coloresJson")
+                ? payload.get("coloresJson")
+                : payload.get("colores");
+        destino.setColoresJson(serializarListaFlexible(rawColores));
+
+        Boolean personalizable = leerBooleano(payload.get("personalizable"), Boolean.TRUE);
+        destino.setPersonalizable(personalizable);
+
+        if (payload.containsKey("destacado")) {
+            destino.setDestacado(leerBooleano(payload.get("destacado"), Boolean.FALSE));
+        } else if (esNuevo) {
+            destino.setDestacado(Boolean.FALSE);
+        }
+
+        if (esNuevo) {
+            destino.setActivo(Boolean.TRUE);
+        } else if (payload.containsKey("activo")) {
+            destino.setActivo(leerBooleano(payload.get("activo"), Boolean.TRUE));
+        }
+    }
+
+    private String leerTexto(Object valor) {
+        if (valor == null) return null;
+        return String.valueOf(valor);
+    }
+
+    private Double leerNumero(Object valor) {
+        if (valor == null) return null;
+        if (valor instanceof Number num) return num.doubleValue();
+        try {
+            return Double.parseDouble(String.valueOf(valor).trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private Boolean leerBooleano(Object valor, Boolean predeterminado) {
+        if (valor == null) return predeterminado;
+        if (valor instanceof Boolean b) return b;
+        String texto = String.valueOf(valor).trim().toLowerCase(Locale.ROOT);
+        if ("true".equals(texto) || "1".equals(texto)) return Boolean.TRUE;
+        if ("false".equals(texto) || "0".equals(texto)) return Boolean.FALSE;
+        return predeterminado;
+    }
+
+    private String serializarListaFlexible(Object valor) {
+        if (valor == null) return "[]";
+        if (valor instanceof String texto) {
+            String trimmed = texto.trim();
+            return trimmed.isEmpty() ? "[]" : trimmed;
+        }
+        return objectMapper.writeValueAsString(valor);
     }
 
     @PutMapping("/{id}/estado")
@@ -117,7 +239,10 @@ public class ProductoController {
         String nombreImagen = producto.getImagen();
         productoRepository.deleteById(id);
 
-        if (nombreImagen != null && !nombreImagen.isBlank()) {
+        if (nombreImagen != null && !nombreImagen.isBlank()
+                && !nombreImagen.startsWith("data:")
+                && !nombreImagen.startsWith("http://")
+                && !nombreImagen.startsWith("https://")) {
             Path carpetaImagenes = obtenerCarpetaImagenes();
             Path rutaImagen = carpetaImagenes.resolve(nombreImagen).normalize();
             if (carpetaImagenes.equals(rutaImagen.getParent())) {

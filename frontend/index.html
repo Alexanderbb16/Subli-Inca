@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/studio.css?v=49">
+  <link rel="stylesheet" href="css/studio.css?v=110">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
@@ -20,7 +20,19 @@
     <button type="button" class="mobile-menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
     <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
       <a class="is-current" href="#inicio">Inicio</a>
-      <a href="#productos">Productos</a>
+      <div class="nav-dropdown">
+        <a class="nav-dropdown-trigger" href="#productos" aria-haspopup="true">Productos <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></a>
+        <div class="nav-dropdown-menu" role="menu" aria-label="Categorías de productos">
+          <button type="button" role="menuitem" class="is-festive" data-nav-category="Especial Navidad"><i class="fa-solid fa-snowflake" aria-hidden="true"></i> Especial Navidad</button>
+          <button type="button" role="menuitem" data-nav-category="Polos">Polos</button>
+          <button type="button" role="menuitem" data-nav-category="Poleras">Poleras</button>
+          <button type="button" role="menuitem" data-nav-category="Bodies">Bodies</button>
+          <button type="button" role="menuitem" data-nav-category="Gorros">Gorros</button>
+          <button type="button" role="menuitem" data-nav-category="Tomatodos">Tomatodos</button>
+          <button type="button" role="menuitem" data-nav-category="Tazas">Tazas</button>
+          <button type="button" role="menuitem" data-nav-category="Cojines">Cojines</button>
+        </div>
+      </div>
       <a href="#personalizar">Personalizar</a>
       <a href="#productos" data-featured-filter="ofertas">Ofertas</a>
       <a href="#contacto">Contacto</a>
@@ -111,20 +123,72 @@
           <img class="hero-vitrina" data-showcase-item src="assets/hero-vitrina.webp" alt="Polo, taza, tomatodo y cojín personalizados sobre una base de piedra" fetchpriority="high">
         </div>
       </div>
+      <canvas class="hero-gold-particles" id="hero-gold-particles" aria-hidden="true"></canvas>
     </section>
 
-    <nav class="category-dock" aria-label="Explorar categorías">
-      <button type="button" class="category-card is-active" data-categoria="Polos" aria-pressed="true">
+    <div class="category-dock-shell" id="category-dock-shell">
+      <button type="button" class="category-dock-nav category-dock-prev" id="category-dock-prev" aria-label="Desplazar categorías a la izquierda" aria-hidden="true">&#8249;</button>
+      <nav class="category-dock" aria-label="Explorar categorías">
+      <button type="button" class="category-card is-festive" data-categoria="Especial Navidad" aria-pressed="false">
         <span class="category-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20"></path>
+            <path d="m4.93 7 14.14 10"></path>
+            <path d="m19.07 7-14.14 10"></path>
+            <path d="m9.5 4.5 2.5 2 2.5-2"></path>
+            <path d="m9.5 19.5 2.5-2 2.5 2"></path>
+          </svg>
+        </span>
+        <span class="category-label">Especial Navidad<small>Edición festiva</small></span>
+      </button>
+      <button type="button" class="category-card" data-categoria="Polos" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"></path>
           </svg>
         </span>
-        <span class="category-label">Polos<small>Personalizados</small></span>
+        <span class="category-label">Polos<small>4 cortes</small></span>
+      </button>
+      <button type="button" class="category-card" data-categoria="Poleras" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 4a4 4 0 0 1 8 0l4 2.5-1.5 4.5H17v9a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 20v-9H5.5L4 6.5 8 4Z"></path>
+            <path d="M9.5 15h5"></path>
+          </svg>
+        </span>
+        <span class="category-label">Poleras<small>Capucha y casaca</small></span>
+      </button>
+      <button type="button" class="category-card" data-categoria="Bodies" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 3h10l3 4-2.5 2.5L16 8.5V15l-2.5 6h-3L8 15V8.5L6.5 9.5 4 7l3-4Z"></path>
+          </svg>
+        </span>
+        <span class="category-label">Bodies<small>Manga larga/corta</small></span>
+      </button>
+      <button type="button" class="category-card" data-categoria="Gorros" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15a8 8 0 0 1 16 0Z"></path>
+            <path d="M2.5 15h19a1.5 1.5 0 0 1 0 3h-19a1.5 1.5 0 0 1 0-3Z"></path>
+            <circle cx="12" cy="6" r="1.4"></circle>
+          </svg>
+        </span>
+        <span class="category-label">Gorros<small>Niños y adultos</small></span>
+      </button>
+      <button type="button" class="category-card" data-categoria="Tomatodos" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v2.5L7.8 8.2A3 3 0 0 0 7 10.2V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8.8a3 3 0 0 0-.8-2L14 5.5V3"></path>
+            <path d="M7 13h10"></path>
+          </svg>
+        </span>
+        <span class="category-label">Tomatodos<small>500/600 ml</small></span>
       </button>
       <button type="button" class="category-card" data-categoria="Tazas" aria-pressed="false">
         <span class="category-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
             <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
             <path d="M6 2v3"></path>
@@ -134,52 +198,19 @@
         </span>
         <span class="category-label">Tazas<small>Personalizadas</small></span>
       </button>
-      <button type="button" class="category-card" data-categoria="Tomatodos" aria-pressed="false">
-        <span class="category-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 3h6"></path>
-            <path d="M10 3v2.5L7.8 8.2A3 3 0 0 0 7 10.2V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8.8a3 3 0 0 0-.8-2L14 5.5V3"></path>
-            <path d="M7 13h10"></path>
-          </svg>
-        </span>
-        <span class="category-label">Tomatodos<small>Estampados</small></span>
-      </button>
       <button type="button" class="category-card" data-categoria="Cojines" aria-pressed="false">
         <span class="category-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="5" width="16" height="14" rx="4"></rect>
             <path d="M8 9.5c1.5 1 6.5 1 8 0"></path>
             <path d="M8 14.5c1.5-1 6.5-1 8 0"></path>
-            <path d="M4 9c-.8-.5-1.2-1.2-1-2"></path>
-            <path d="M20 9c.8-.5 1.2-1.2 1-2"></path>
-            <path d="M4 15c-.8.5-1.2 1.2-1 2"></path>
-            <path d="M20 15c.8.5 1.2 1.2 1 2"></path>
           </svg>
         </span>
         <span class="category-label">Cojines<small>Personalizados</small></span>
       </button>
-      <button type="button" class="category-card" data-categoria="Regalos" aria-pressed="false">
-        <span class="category-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="8" width="18" height="4" rx="1"></rect>
-            <path d="M12 8v13"></path>
-            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
-            <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"></path>
-          </svg>
-        </span>
-        <span class="category-label">Regalos<small>Únicos</small></span>
-      </button>
-      <button type="button" class="category-card" data-action="open-special-customization" aria-haspopup="dialog" aria-controls="special-customization-modal" aria-expanded="false">
-        <span class="category-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <path d="M12 8v8"></path>
-            <path d="M8 12h8"></path>
-          </svg>
-        </span>
-        <span class="category-label">Y mucho<small>más...</small></span>
-      </button>
-    </nav>
+      </nav>
+      <button type="button" class="category-dock-nav category-dock-next" id="category-dock-next" aria-label="Desplazar categorías a la derecha" aria-hidden="true">&#8250;</button>
+    </div>
 
     <div class="special-customization-modal" id="special-customization-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="special-customization-title">
       <section class="special-customization-dialog">
@@ -195,7 +226,7 @@
           <li><i class="fa-solid fa-gift" aria-hidden="true"></i><span>Packs corporativos / eventos</span></li>
         </ul>
         <div class="special-customization-actions">
-          <a class="button button-gold" id="special-customization-whatsapp" href="#" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Cotizar por WhatsApp</a>
+          <a class="button button-gold" id="special-customization-whatsapp" href="#" data-whatsapp-trigger data-whatsapp-message="Hola SUBLI-INCA, quisiera cotizar una personalización especial." target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Cotizar por WhatsApp</a>
           <a class="special-customization-secondary" id="special-customization-personalize" href="#personalizar">Ver sección de personalización</a>
         </div>
       </section>
@@ -207,60 +238,281 @@
         <div class="spin-studio" data-spin-studio aria-label="Producto 3D interactivo, arrastra para rotar" tabindex="0">
           <div class="spin-halo"></div>
           <canvas data-mug-canvas role="img" aria-label="Taza SUBLI-INCA en 3D. Usa las flechas o arrastra para rotar."></canvas>
+          <svg class="spin-arrows" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M60 70 C28 100 28 150 60 180" stroke="#FBBF24" stroke-width="3"/>
+              <polyline points="47.9,178.3 60,180 57.5,168.1" stroke="#FBBF24" stroke-width="3"/>
+              <path d="M340 180 C372 150 372 100 340 70" stroke="#ffffff" stroke-width="3"/>
+              <polyline points="352.1,71.7 340,70 342.5,81.9" stroke="#ffffff" stroke-width="3"/>
+              <path d="M74 84 C50 106 50 146 74 168" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.5"/>
+              <path d="M326 168 C350 146 350 106 326 84" stroke="#FBBF24" stroke-opacity=".5" stroke-width="1.5"/>
+            </g>
+          </svg>
           <span class="spin-status" data-spin-status role="status" hidden></span>
-          <span class="spin-hint"><i class="fa-solid fa-arrows-left-right"></i> Arrastra para rotar</span>
+          <div class="spin-controls">
+            <span class="spin-hint"><i class="fa-regular fa-hand-pointer" aria-hidden="true"></i><span>Arrastra para rotar</span></span>
+          </div>
         </div>
       </article>
       <article class="feature-card comparison-card">
-        <div class="feature-copy"><span class="pill-label"><i class="fa-solid fa-wand-magic-sparkles"></i> ANTES / DESPUÉS</span><h2>La magia de<br>la sublimación</h2><p>Descubre la diferencia<br>en un solo deslizador.</p></div>
+        <div class="feature-copy">
+          <span class="pill-label"><i class="fa-solid fa-wand-magic-sparkles"></i> ANTES / DESPUÉS</span>
+          <h2>La magia de<br>la sublimación</h2>
+          <p>Descubre la diferencia<br>en un solo deslizador.</p>
+          <a class="button button-gold comparison-cta" href="#personalizar" data-personalize-taza>
+            <span>Personalizar ahora</span>
+            <span aria-hidden="true">✨</span>
+          </a>
+        </div>
         <div class="mug-comparison" data-mug-comparison style="--compare-position:50%" role="group" aria-label="Comparación de taza blanca y taza sublimada">
-          <div class="mug-before"><img src="assets/taza-antes.webp" alt="Taza blanca sin personalizar" loading="lazy" decoding="async"><span class="compare-tag before-tag">Antes · Sin personalizar</span></div>
-          <div class="mug-after"><img src="assets/taza-despues.webp" alt="Taza SUBLI-INCA personalizada a todo color" loading="lazy" decoding="async"><span class="compare-tag after-tag">Después · Personalizado</span></div>
+          <div class="mug-before"><img src="assets/taza-antes.webp" alt="Taza blanca sin personalizar" loading="lazy" decoding="async"></div>
+          <div class="mug-after"><img src="assets/taza-despues.webp" alt="Taza SUBLI-INCA personalizada a todo color" loading="lazy" decoding="async"></div>
           <span class="mug-divider"><i>‹ ›</i></span>
+          <span class="compare-tag before-tag">Sin personalizar</span>
+          <span class="compare-tag after-tag">Personalizado</span>
           <input class="mug-range" type="range" min="0" max="100" value="50" aria-label="Arrastra para comparar el antes y el después">
         </div>
       </article>
     </section>
 
     <section class="products featured-products" id="productos" aria-labelledby="products-title">
-      <div class="section-title-row">
-        <span class="title-rule"><i></i></span>
-        <div><p class="eyebrow">CREACIONES PARA CADA OCASIÓN</p><h2 id="products-title">Productos destacados</h2><p>Calidad, color y creatividad en cada detalle</p></div>
-        <span class="title-rule"><i></i></span>
-        <button type="button" class="button button-gold button-small products-more"><span>Ver todos los productos</span><b aria-hidden="true">→</b></button>
-      </div>
+      <span class="featured-side-trim is-left" aria-hidden="true"></span>
+      <span class="featured-side-trim is-right" aria-hidden="true"></span>
+      <header class="featured-hero-heading">
+        <span class="featured-inca-seal">✦ SELECCIÓN EXCLUSIVA SUBLI-INCA ✦</span>
+        <div class="featured-title-ornament-row">
+          <span class="featured-andina-wing is-left" aria-hidden="true">
+            <i class="featured-wing-line"></i>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 2h6v4h3v3h4v6h-4v3h-3v4H9v-4H6v-3H2V9h4V6h3z"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/></svg>
+          </span>
+          <h2 id="products-title">Productos <em>destacados</em></h2>
+          <span class="featured-andina-wing is-right" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 2h6v4h3v3h4v6h-4v3h-3v4H9v-4H6v-3H2V9h4V6h3z"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/></svg>
+            <i class="featured-wing-line"></i>
+          </span>
+        </div>
+        <p class="featured-hero-subtitle">Calidad, color y creatividad en cada detalle</p>
+        <button type="button" class="featured-dark-cta products-more"><span>Ver todos los productos</span><b aria-hidden="true">→</b></button>
+      </header>
       <div class="products-grid" id="productos-container" aria-live="polite" aria-busy="true"></div>
     </section>
 
     <section class="products catalog-full" id="catalogo-completo" aria-labelledby="catalog-title">
-      <div class="section-title-row catalog-heading"><span class="title-rule"><i></i></span><div><p class="eyebrow">ENCUENTRA TU FAVORITO</p><h2 id="catalog-title">Todo el catálogo</h2><p>Explora todas las opciones de personalización.</p></div><span class="title-rule"><i></i></span></div>
+      <div class="navidad-garland" id="navidad-garland" aria-hidden="true"></div>
+      <div class="navidad-snow-particles" id="navidad-snow-particles" aria-hidden="true"></div>
+      <div class="ofertas-floating-particles" id="ofertas-floating-particles" aria-hidden="true"></div>
+      <div class="ofertas-corner-ornament is-left" aria-hidden="true">
+        <svg viewBox="0 0 84 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ofGoldL" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#FACC15"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+            <linearGradient id="ofCoralL" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FB7185"/><stop offset="55%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#9F1239"/></linearGradient>
+          </defs>
+          <line x1="28" y1="0" x2="28" y2="42" stroke="#D99B16" stroke-width="1.3"/>
+          <path d="M14 48 L28 38 L42 48 L42 84 Q42 88 38 88 L18 88 Q14 88 14 84 Z" fill="url(#ofGoldL)" stroke="#78350F" stroke-width="1.1"/>
+          <circle cx="28" cy="46" r="2.4" fill="#18181B"/>
+          <text x="28" y="74" text-anchor="middle" fill="#18181B" font-size="18" font-weight="800" font-family="sans-serif">%</text>
+          <line x1="60" y1="0" x2="60" y2="26" stroke="#D99B16" stroke-width="1.2"/>
+          <path d="M49 31 L60 23 L71 31 L71 58 Q71 61 68 61 L52 61 Q49 61 49 58 Z" fill="url(#ofCoralL)" stroke="#FDE047" stroke-width="1"/>
+          <circle cx="60" cy="30" r="2" fill="#FFFBEB"/>
+          <text x="60" y="51" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="sans-serif">%</text>
+          <path d="M45 14l1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z" fill="#FACC15"/>
+        </svg>
+      </div>
+      <div class="ofertas-corner-ornament is-right" aria-hidden="true">
+        <svg viewBox="0 0 84 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ofGoldR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#FACC15"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+            <linearGradient id="ofCoralR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FB7185"/><stop offset="55%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#9F1239"/></linearGradient>
+          </defs>
+          <line x1="56" y1="0" x2="56" y2="42" stroke="#D99B16" stroke-width="1.3"/>
+          <path d="M42 48 L56 38 L70 48 L70 84 Q70 88 66 88 L46 88 Q42 88 42 84 Z" fill="url(#ofGoldR)" stroke="#78350F" stroke-width="1.1"/>
+          <circle cx="56" cy="46" r="2.4" fill="#18181B"/>
+          <text x="56" y="74" text-anchor="middle" fill="#18181B" font-size="18" font-weight="800" font-family="sans-serif">%</text>
+          <line x1="24" y1="0" x2="24" y2="26" stroke="#D99B16" stroke-width="1.2"/>
+          <path d="M13 31 L24 23 L35 31 L35 58 Q35 61 32 61 L16 61 Q13 61 13 58 Z" fill="url(#ofCoralR)" stroke="#FDE047" stroke-width="1"/>
+          <circle cx="24" cy="30" r="2" fill="#FFFBEB"/>
+          <text x="24" y="51" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="sans-serif">%</text>
+          <path d="M39 14l1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z" fill="#FACC15"/>
+        </svg>
+      </div>
+      <div class="navidad-corner-ornament is-left" aria-hidden="true">
+        <svg viewBox="0 0 84 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="catRubyL" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FCA5A5"/><stop offset="45%" stop-color="#DC2626"/><stop offset="100%" stop-color="#7F1D1D"/></radialGradient>
+            <radialGradient id="catGoldL" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="48%" stop-color="#FACC15"/><stop offset="100%" stop-color="#B47810"/></radialGradient>
+          </defs>
+          <line x1="26" y1="0" x2="26" y2="54" stroke="#D99B16" stroke-width="1.3"/>
+          <rect x="22" y="53" width="8" height="4.5" rx="1.2" fill="#D99B16"/>
+          <circle cx="26" cy="74" r="17" fill="url(#catRubyL)" stroke="#F5C451" stroke-width="1.1"/>
+          <path d="M19 68c2-2.6 5-4 8-4" stroke="#FFF8E7" stroke-opacity=".65" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="60" y1="0" x2="60" y2="30" stroke="#D99B16" stroke-width="1.3"/>
+          <rect x="57" y="29" width="6" height="4" rx="1" fill="#B47810"/>
+          <circle cx="60" cy="45" r="12.5" fill="url(#catGoldL)" stroke="#9A670E" stroke-width="1"/>
+          <path d="M55 41c1.6-1.9 3.6-2.8 5.8-2.8" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M44 22l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#FACC15"/>
+        </svg>
+      </div>
+      <div class="navidad-corner-ornament is-right" aria-hidden="true">
+        <svg viewBox="0 0 84 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="catRubyR" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FCA5A5"/><stop offset="45%" stop-color="#DC2626"/><stop offset="100%" stop-color="#7F1D1D"/></radialGradient>
+            <radialGradient id="catGoldR" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="48%" stop-color="#FACC15"/><stop offset="100%" stop-color="#B47810"/></radialGradient>
+          </defs>
+          <line x1="58" y1="0" x2="58" y2="54" stroke="#D99B16" stroke-width="1.3"/>
+          <rect x="54" y="53" width="8" height="4.5" rx="1.2" fill="#D99B16"/>
+          <circle cx="58" cy="74" r="17" fill="url(#catRubyR)" stroke="#F5C451" stroke-width="1.1"/>
+          <path d="M51 68c2-2.6 5-4 8-4" stroke="#FFF8E7" stroke-opacity=".65" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="24" y1="0" x2="24" y2="30" stroke="#D99B16" stroke-width="1.3"/>
+          <rect x="21" y="29" width="6" height="4" rx="1" fill="#B47810"/>
+          <circle cx="24" cy="45" r="12.5" fill="url(#catGoldR)" stroke="#9A670E" stroke-width="1"/>
+          <path d="M19 41c1.6-1.9 3.6-2.8 5.8-2.8" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M40 22l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#FACC15"/>
+        </svg>
+      </div>
+      <div class="section-title-row catalog-heading"><span class="title-rule"><i></i></span><div><p class="eyebrow">ENCUENTRA TU FAVORITO</p><h2 id="catalog-title">Todo el <em>catálogo</em></h2><p>Explora todas las opciones de personalización.</p></div><span class="title-rule"><i></i></span></div>
       <div class="catalog-filters" aria-label="Filtrar catálogo">
-        <button type="button" class="catalog-filter active" data-categoria="Todos">Todos</button><button type="button" class="catalog-filter" data-categoria="Ofertas">Destacados</button><button type="button" class="catalog-filter" data-categoria="Polos">Polos</button><button type="button" class="catalog-filter" data-categoria="Tazas">Tazas</button><button type="button" class="catalog-filter" data-categoria="Tomatodos">Tomatodos</button><button type="button" class="catalog-filter" data-categoria="Cojines">Cojines</button><button type="button" class="catalog-filter" data-categoria="Regalos">Regalos</button>
+        <button type="button" class="catalog-filter is-festive" data-categoria="Especial Navidad"><span class="festive-spark" aria-hidden="true">✦</span><span class="filter-label">Especial Navidad</span><span class="filter-count" aria-hidden="true"></span></button>
+        <button type="button" class="catalog-filter active" data-categoria="Polos"><i class="fa-solid fa-shirt" aria-hidden="true"></i><span class="filter-label">Polos</span><span class="filter-count" aria-hidden="true"></span></button>
+        <button type="button" class="catalog-filter" data-categoria="Poleras"><i class="fa-solid fa-vest" aria-hidden="true"></i><span class="filter-label">Poleras</span><span class="filter-count" aria-hidden="true"></span></button>
+        <button type="button" class="catalog-filter" data-categoria="Bodies"><i class="fa-solid fa-baby" aria-hidden="true"></i><span class="filter-label">Bodies</span><span class="filter-count" aria-hidden="true"></span></button>
+        <button type="button" class="catalog-filter" data-categoria="Gorros"><i class="fa-solid fa-hat-cowboy" aria-hidden="true"></i><span class="filter-label">Gorros</span><span class="filter-count" aria-hidden="true"></span></button>
+        <button type="button" class="catalog-filter" data-categoria="Tomatodos"><i class="fa-solid fa-bottle-water" aria-hidden="true"></i><span class="filter-label">Tomatodos</span><span class="filter-count" aria-hidden="true"></span></button>
+        <button type="button" class="catalog-filter" data-categoria="Tazas"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i><span class="filter-label">Tazas</span><span class="filter-count" aria-hidden="true"></span></button>
+        <button type="button" class="catalog-filter" data-categoria="Cojines"><i class="fa-solid fa-couch" aria-hidden="true"></i><span class="filter-label">Cojines</span><span class="filter-count" aria-hidden="true"></span></button>
+      </div>
+      <div class="subcategory-filters" id="subcategory-filters" role="group" aria-label="Filtrar por subcategoría" hidden></div>
+      <div class="navidad-banner" id="navidad-banner" aria-live="polite">
+        <div class="navidad-banner-lead">
+          <span class="navidad-banner-emblem" aria-hidden="true">🎄</span>
+          <div class="navidad-banner-copy">
+            <h3>Colección Especial Navidad</h3>
+            <p>Regalos personalizados con alma andina para sorprender en estas fiestas — Pedidos con entrega rápida</p>
+          </div>
+        </div>
+        <button type="button" class="navidad-banner-reset" id="btn-navidad-ver-todo">Explorar catálogo</button>
+      </div>
+      <div class="ofertas-banner" id="ofertas-banner" aria-live="polite">
+        <div class="ofertas-banner-lead">
+          <span class="ofertas-banner-emblem" aria-hidden="true"><i class="fa-solid fa-percent"></i></span>
+          <div class="ofertas-banner-copy">
+            <h3>⚡ Ofertas y Promociones Especiales</h3>
+            <p>Descuentos exclusivos en prendas y regalos personalizados — ¡Stock limitado!</p>
+          </div>
+        </div>
+        <button type="button" class="ofertas-banner-reset" id="btn-ofertas-ver-todo">Ver todo el catálogo</button>
+      </div>
+      <div class="offers-active-bar" id="offers-active-bar" hidden>
+        <span class="offers-active-chip">🔥 Mostrando Ofertas (<strong id="offers-active-count">0</strong>)</span>
+        <button type="button" class="offers-clear-button" id="btn-clear-offers">✕ Ver todo</button>
       </div>
       <div class="products-grid" id="catalogo-container" aria-live="polite" aria-busy="true"></div>
+      <div class="catalog-load-more-wrap" id="catalog-load-more-wrap" hidden>
+        <p class="catalog-load-more-count" id="catalog-load-more-count">Mostrando 0 de 0 productos</p>
+        <button type="button" class="catalog-load-more-button" id="btn-catalog-load-more">Ver más productos ↓</button>
+      </div>
     </section>
 
     <section class="benefit-strip" aria-label="Beneficios SUBLI-INCA">
-      <div><i class="fa-solid fa-truck-fast"></i><span><b>Envíos a todo el Perú</b><small>Rápidos y seguros</small></span></div>
-      <div><i class="fa-solid fa-shield-halved"></i><span><b>Compra segura</b><small>Atención en cada paso</small></span></div>
-      <div><i class="fa-solid fa-headset"></i><span><b>Atención personalizada</b><small>Resolvemos tus dudas</small></span></div>
-      <div><i class="fa-solid fa-star"></i><span><b>Calidad garantizada</b><small>Productos premium</small></span></div>
+      <div class="benefit-item"><span class="benefit-icon" aria-hidden="true"><i class="fa-solid fa-truck-fast"></i></span><span class="benefit-copy"><b>Envíos a todo el Perú</b><small>Lima y provincias seguros</small></span></div>
+      <div class="benefit-item"><span class="benefit-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span><span class="benefit-copy"><b>Compra 100% segura</b><small>Yape, Plin y transferencias</small></span></div>
+      <div class="benefit-item"><span class="benefit-icon" aria-hidden="true"><i class="fa-solid fa-headset"></i></span><span class="benefit-copy"><b>Atención personalizada</b><small>Asesoría directa en tu diseño</small></span></div>
+      <div class="benefit-item"><span class="benefit-icon" aria-hidden="true"><i class="fa-solid fa-star"></i></span><span class="benefit-copy"><b>Calidad garantizada</b><small>Estampado HD de alta duración</small></span></div>
     </section>
 
     <section class="textile-banner" id="contacto" aria-labelledby="banner-title">
       <div class="textile-pattern" aria-hidden="true"></div>
-      <div class="banner-copy"><p class="eyebrow">TU IDEA, EN NUESTRAS MANOS</p><h2 id="banner-title">Convierte tus ideas en <em>productos únicos</em></h2><a href="#" data-whatsapp-link class="button button-gold" target="_blank" rel="noopener noreferrer">Personaliza ahora <span>→</span></a></div>
+      <div class="banner-copy">
+        <p class="eyebrow">TU IDEA, EN NUESTRAS MANOS</p>
+        <h2 id="banner-title">Convierte tus ideas en <em>productos únicos</em></h2>
+        <p class="banner-subtitle">Sube tu foto, logo o frase favorita y aprueba tu diseño antes de estampar. Desde 1 unidad.</p>
+        <div class="banner-cta-group">
+          <a href="#" data-whatsapp-link data-whatsapp-trigger data-whatsapp-message="Hola SUBLI-INCA, quiero personalizar un producto." class="button button-gold" target="_blank" rel="noopener noreferrer">Personaliza ahora <span>→</span></a>
+          <a href="#" data-whatsapp-trigger data-whatsapp-message="Hola SUBLI-INCA, quisiera cotizar un producto personalizado." class="button button-banner-whatsapp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Cotizar por WhatsApp</span></a>
+        </div>
+      </div>
       <div class="banner-products"><img src="assets/studio/taza-cumpleanos.webp" alt="Taza de cumpleaños personalizada" loading="lazy" decoding="async"><img src="assets/studio/polo-cusco.webp" alt="Polo personalizado Cusco - Perú" loading="lazy" decoding="async"><img src="assets/studio/tomatodo-aventura.webp" alt="Tomatodo metálico personalizado" loading="lazy" decoding="async"></div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-main">
-      <a class="footer-brand" href="#inicio"><img src="assets/logo-subli-inca.webp" alt="SUBLI-INCA" loading="lazy" decoding="async"><span>Diseña <b>•</b> Personaliza <b>•</b> Regala</span></a>
-      <div class="footer-social"><small>SÍGUENOS EN</small><div class="social-links"><a href="https://www.tiktok.com/" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-tiktok"></i></a><a href="https://www.facebook.com/" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f"></i></a><a href="https://www.instagram.com/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i></a><a href="https://www.youtube.com/" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i></a></div></div>
-      <div class="footer-contact"><small>CONTÁCTANOS</small><a href="#" data-whatsapp-link target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i><span id="whatsapp-number">WhatsApp SUBLI-INCA</span></a></div>
+    <div class="footer-upper">
+      <div class="footer-main">
+        <div class="footer-col-brand">
+          <a class="footer-brand" href="#inicio">
+            <img src="assets/logo-subli-inca.webp" alt="SUBLI-INCA" loading="lazy" decoding="async">
+            <span>Diseña <b>•</b> Personaliza <b>•</b> Regala</span>
+          </a>
+          <p class="footer-desc">Especialistas en sublimación personalizada de alta definición. Calidad y creatividad en cada detalle.</p>
+          <p class="footer-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Lima, Perú • Envíos a todo el país</span></p>
+        </div>
+        <div class="footer-col-links">
+          <h3 class="footer-heading">EXPLORA</h3>
+          <nav class="footer-nav" aria-label="Enlaces del pie de página">
+            <a href="#inicio">Inicio</a>
+            <a href="#productos">Productos</a>
+            <a href="#personalizar">Personalizar</a>
+            <a href="#productos" data-featured-filter="ofertas">Ofertas</a>
+            <a href="#contacto">Contacto</a>
+          </nav>
+        </div>
+        <div class="footer-social">
+          <h3 class="footer-heading">SÍGUENOS EN</h3>
+          <div class="social-links">
+            <a href="https://www.tiktok.com/" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-tiktok" aria-hidden="true"></i></a>
+            <a href="https://www.facebook.com/" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+            <a href="https://www.instagram.com/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div class="footer-contact">
+          <h3 class="footer-heading">CONTÁCTANOS</h3>
+          <button type="button" class="footer-whatsapp-pill" data-whatsapp-trigger data-whatsapp-message="Hola SUBLI-INCA, quisiera hacer una consulta sobre productos personalizados."><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Escribir al WhatsApp</span></button>
+          <p class="footer-mode"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Taller Online • Lima, Perú (Envíos a todo el país)</span></p>
+          <p class="footer-hours"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Atención online: Lun a Sáb • 9:00 a. m. – 8:00 p. m.</span></p>
+        </div>
+      </div>
     </div>
-    <div class="footer-bottom"><span>© 2026 SUBLI-INCA. Todos los derechos reservados.</span><div><a href="#contacto">Términos y condiciones</a><a href="#contacto">Política de privacidad</a></div></div>
+
+    <div class="footer-lower">
+      <div class="footer-lower-inner">
+        <div class="footer-trust-row" aria-label="Garantías y métodos de pago">
+          <div class="footer-trust-item">
+            <span class="footer-trust-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+            <span class="footer-trust-copy"><b>Compra Segura</b><small>Tus datos protegidos</small></span>
+          </div>
+          <div class="footer-trust-item">
+            <span class="footer-trust-icon" aria-hidden="true"><i class="fa-solid fa-truck-fast"></i></span>
+            <span class="footer-trust-copy"><b>Envíos a todo el Perú</b><small>Rápido y confiable</small></span>
+          </div>
+          <div class="footer-trust-item">
+            <span class="footer-trust-icon" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
+            <span class="footer-trust-copy"><b>Calidad Garantizada</b><small>Tu satisfacción, nuestra prioridad</small></span>
+          </div>
+          <div class="footer-trust-item footer-trust-payments" aria-label="Métodos de pago aceptados: Yape, Plin y Visa">
+            <svg class="payment-svg" viewBox="0 0 82 32" width="72" height="28" role="img" aria-label="Yape">
+              <rect width="82" height="32" rx="8" fill="#742384"></rect>
+              <circle cx="17" cy="16" r="5.5" fill="#00D1C1" opacity="0.9"></circle>
+              <path d="M14.8 14.2 17 17.5l2.2-3.3" fill="none" stroke="#742384" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <text x="50" y="21" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="14.5" font-weight="800" letter-spacing="-0.2">yape</text>
+            </svg>
+            <svg class="payment-svg" viewBox="0 0 82 32" width="72" height="28" role="img" aria-label="Plin">
+              <rect width="82" height="32" rx="8" fill="#00D1C1"></rect>
+              <path d="M14 21V11h4.2a3.3 3.3 0 0 1 0 6.6H16.5" fill="none" stroke="#0B2228" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
+              <text x="51" y="21" text-anchor="middle" fill="#0B2228" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="14.5" font-weight="800" letter-spacing="-0.2">Plin</text>
+            </svg>
+            <svg class="payment-svg" viewBox="0 0 82 32" width="72" height="28" role="img" aria-label="Visa">
+              <rect width="82" height="32" rx="8" fill="#1A1F71"></rect>
+              <rect x="0" y="27" width="82" height="5" rx="0" fill="#F7B600" opacity="0.9"></rect>
+              <text x="41" y="21" text-anchor="middle" fill="#FFFFFF" font-family="'Space Grotesk',Arial,sans-serif" font-size="15.5" font-weight="800" font-style="italic" letter-spacing="1">VISA</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-copyright-line">
+          <span class="footer-inca-rule is-left" aria-hidden="true"><i></i></span>
+          <p>© 2026 <span data-store-brand-name>SUBLI-INCA</span>. Todos los derechos reservados. <a class="footer-admin-link" href="login.html" aria-label="Acceso al panel del taller"><i class="fa-solid fa-lock" aria-hidden="true"></i> Panel del taller</a></p>
+          <span class="footer-inca-rule is-right" aria-hidden="true"><i></i></span>
+        </div>
+      </div>
+    </div>
   </footer>
   <button type="button" class="wishlist-floating-button" id="btn-favoritos-flotante" aria-label="Abrir Mis Favoritos: 0 productos" aria-controls="wishlist-modal" aria-expanded="false">
     <i class="fa-solid fa-heart" aria-hidden="true"></i><span>Favoritos</span><span class="wishlist-floating-count" id="favoritos-flotante-contador">0</span>
@@ -276,11 +528,8 @@
         <section class="quickview-visual" aria-label="Galería del producto">
           <div class="gallery-main">
             <figure class="modal-image"><img id="modal-product-image" src="" alt="" loading="lazy" decoding="async"></figure>
-            <button type="button" class="gallery-arrow gallery-previous" id="modal-gallery-previous" aria-label="Ver imagen anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-            <button type="button" class="gallery-arrow gallery-next" id="modal-gallery-next" aria-label="Ver imagen siguiente"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-            <button type="button" class="gallery-favorite" data-modal-favorite aria-label="Añadir a favoritos" aria-pressed="false"><i class="fa-regular fa-heart" aria-hidden="true"></i></button>
           </div>
-          <div class="gallery-thumbnails" id="modal-gallery-thumbnails" role="group" aria-label="Elegir imagen del producto"></div>
+          <div class="gallery-thumbnails is-empty" id="modal-gallery-thumbnails" role="group" aria-label="Elegir imagen del producto"></div>
         </section>
         <section class="modal-info" aria-label="Detalles del producto">
           <div class="modal-product-summary">
@@ -291,28 +540,35 @@
             </div>
             <div class="modal-pricing">
               <span class="modal-price" id="modal-product-price">S/ 0.00</span>
+              <span class="modal-price-old" id="modal-product-old-price" hidden></span>
+              <span class="modal-discount-badge" id="modal-product-discount" hidden></span>
             </div>
             <p class="modal-description" id="modal-product-description">Detalles del producto</p>
           </div>
           <div class="modal-order modal-variant-field">
             <span class="modal-field-label" id="modal-variante-label">Talla / variante</span>
             <div class="variant-pills" id="modal-variantes" role="group" aria-labelledby="modal-variante-label"></div>
-            <input type="hidden" id="modal-variante" value="Estándar">
+            <input type="hidden" id="modal-variante" value="">
+          </div>
+          <div class="modal-order modal-color-field" id="modal-color-field" hidden>
+            <span class="modal-field-label" id="modal-color-label">Color de prenda: <span id="qv-selected-color-name" class="is-placeholder">Elige un tono</span></span>
+            <div class="color-swatches-modal" id="modal-colores" role="group" aria-labelledby="modal-color-label"></div>
+            <p class="modal-color-hint">Estampamos este diseño en el tono de prenda que elijas</p>
+            <input type="hidden" id="modal-color" value="">
           </div>
           <div class="customization-details" id="modal-customization">
             <button type="button" class="customization-toggle" id="modal-customization-toggle" aria-expanded="false" aria-controls="modal-customization-fields">
               <span class="customization-plus" aria-hidden="true">+</span> Agregar nota o diseño de personalización <span>(opcional)</span>
             </button>
-            <div class="customization-fields" id="modal-customization-fields">
+            <div class="customization-fields" id="modal-customization-fields" hidden>
               <div class="customization-fields-inner">
                 <div class="modal-order">
-                  <label for="modal-nota-pedido">Nota adicional para el pedido <span>(opcional)</span></label>
-                  <textarea id="modal-nota-pedido" maxlength="180" rows="2" placeholder="Cuéntanos un detalle que debamos considerar"></textarea>
+                  <label for="modal-nota-pedido">Personalización / Dedicatoria <span>(opcional)</span></label>
+                  <textarea id="modal-nota-pedido" maxlength="180" rows="2" placeholder="Ej: Nombre, frase o indicar si enviarás foto por WhatsApp"></textarea>
                 </div>
                 <div class="modal-order design-order">
-                  <label for="modal-diseno">Subir tu diseño o referencia <span>(opcional, JPG/PNG)</span></label>
                   <input class="design-file-input" type="file" id="modal-diseno" accept="image/png, image/jpeg">
-                  <label class="design-dropzone" for="modal-diseno"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i><span>Adjuntar imagen</span></label>
+                  <label class="design-dropzone design-dropzone-compact" for="modal-diseno"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i><span>Adjuntar diseño o referencia (JPG/PNG opcional)</span></label>
                   <div class="design-preview" id="modal-diseno-preview" hidden><img id="modal-diseno-imagen" src="" alt="Vista previa del diseño" loading="lazy" decoding="async"><span id="modal-diseno-nombre"></span><button type="button" id="modal-diseno-quitar" aria-label="Quitar imagen adjunta">&times;</button></div>
                   <p class="design-status" id="modal-diseno-estado" role="status" aria-live="polite"></p>
                 </div>
@@ -358,24 +614,39 @@
         <div class="checkout-customer-fields">
           <div class="checkout-field">
             <label for="checkout-customer-name">Nombre del cliente</label>
-            <input id="checkout-customer-name" name="customerName" type="text" maxlength="100" autocomplete="name" required>
+            <input id="checkout-customer-name" name="customerName" type="text" minlength="3" maxlength="100" autocomplete="name" placeholder="Ej: María Pérez" required>
+            <p class="checkout-field-error" id="checkout-name-error" role="alert" hidden></p>
           </div>
           <div class="checkout-field">
-            <label for="checkout-customer-phone">Teléfono / WhatsApp <span>(opcional)</span></label>
-            <input id="checkout-customer-phone" name="customerPhone" type="tel" maxlength="24" autocomplete="tel" inputmode="tel">
+            <label for="checkout-customer-phone">Teléfono / WhatsApp</label>
+            <input id="checkout-customer-phone" name="customerPhone" type="tel" maxlength="9" autocomplete="tel" inputmode="numeric" placeholder="9XXXXXXXX" required>
+            <p class="checkout-field-error" id="checkout-phone-error" role="alert" hidden></p>
           </div>
         </div>
         <label class="cart-delivery-field" for="cart-delivery-mode">
           <span><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Modalidad de entrega</span>
           <select id="cart-delivery-mode">
-            <option value="Recojo">Recojo</option>
-            <option value="Envío">Envío</option>
+            <option value="Envío a domicilio (Lima)">Envío a domicilio (Lima)</option>
+            <option value="Envío a provincia (Shalom / Olva)">Envío a provincia (Shalom / Olva)</option>
+            <option value="Punto de encuentro / Coordinar">Punto de encuentro / Coordinar</option>
           </select>
         </label>
+        <div class="cart-delivery-address-field" id="cart-delivery-address-field">
+          <input id="cart-delivery-address" name="deliveryAddress" type="text" maxlength="160" placeholder="Distrito / Dirección o agencia Shalom/Olva" aria-label="Distrito, dirección o agencia Shalom/Olva">
+        </div>
+        <div class="cart-payment-field" role="group" aria-label="Medio de pago">
+          <span class="cart-payment-label"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Medio de pago</span>
+          <div class="cart-payment-pills" id="cart-payment-pills">
+            <button type="button" class="cart-payment-pill is-active" data-payment="Yape" aria-pressed="true">Yape</button>
+            <button type="button" class="cart-payment-pill" data-payment="Plin" aria-pressed="false">Plin</button>
+            <button type="button" class="cart-payment-pill" data-payment="Transferencia" aria-pressed="false">Transferencia</button>
+          </div>
+        </div>
         <div class="cart-summary">
           <p>Unidades: <strong id="carrito-unidades">0</strong></p>
           <p class="cart-total">Total: <strong id="carrito-total">S/ 0.00</strong></p>
         </div>
+        <div class="checkout-status-banner" id="checkout-status-banner" role="status" aria-live="polite" hidden></div>
         <button type="button" class="button button-gold checkout-button" id="btn-finalizar-pedido"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Realizar pedido por WhatsApp</button>
       </div>
     </div>
@@ -387,18 +658,27 @@
       <header class="wishlist-header">
         <p class="eyebrow">TUS PRODUCTOS GUARDADOS</p>
         <h2 id="wishlist-title">Mis Favoritos</h2>
-        <p>Encuentra aquí tus diseños favoritos.</p>
+        <div class="wishlist-header-meta">
+          <span class="wishlist-units-chip"><i class="fa-solid fa-heart" aria-hidden="true"></i><strong id="wishlist-count-header">0</strong> guardados</span>
+          <button type="button" class="wishlist-clear-button" id="btn-limpiar-favoritos" hidden><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Limpiar</button>
+        </div>
       </header>
       <div class="wishlist-items" id="wishlist-items" role="list" aria-live="polite"></div>
       <div class="wishlist-empty-state" id="wishlist-empty-state" hidden>
-        <span class="cart-empty-icon"><i class="fa-regular fa-heart" aria-hidden="true"></i></span>
+        <span class="cart-empty-icon wishlist-empty-icon"><i class="fa-solid fa-heart" aria-hidden="true"></i></span>
         <p id="wishlist-empty-message">Aún no tienes productos favoritos</p>
         <button type="button" class="cart-empty-button" id="btn-wishlist-catalogo">Explorar catálogo</button>
+      </div>
+      <div class="wishlist-footer" id="wishlist-footer" hidden>
+        <div class="wishlist-summary">
+          <p>Total estimado: <strong id="wishlist-total">S/ 0.00</strong></p>
+        </div>
+        <button type="button" class="button button-gold wishlist-add-all-button" id="btn-agregar-todos-favoritos"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i> Agregar todos al carrito</button>
       </div>
     </div>
   </div>
 
-  <script src="js/config.js?v=5" defer></script>
-  <script src="js/script.js?v=38" defer></script>
+  <script src="js/config.js?v=15" defer></script>
+  <script src="js/script.js?v=98" defer></script>
 </body>
 </html>

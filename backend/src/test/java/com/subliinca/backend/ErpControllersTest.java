@@ -51,6 +51,9 @@ class ErpControllersTest {
     @MockitoBean
     private GastoRepository gastoRepository;
 
+    @MockitoBean
+    private ProductoRepository productoRepository;
+
     @Test
     void erpRoutesRequireAdminAuthentication() throws Exception {
         mockMvc.perform(get("/api/inventario")).andExpect(status().isUnauthorized());

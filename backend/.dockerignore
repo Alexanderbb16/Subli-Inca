@@ -1,0 +1,25 @@
+# Build artifacts
+target/
+bin/
+*.class
+
+# Version control
+.git/
+.gitignore
+.gitattributes
+
+# IDEs & OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs & local secrets
+*.log
+.env
+.env.*
+src/main/resources/application-local.properties
+
+# Docs
+HELP.md
+*.md

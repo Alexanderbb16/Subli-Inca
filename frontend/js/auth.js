@@ -83,21 +83,6 @@
 
     async function login(username, password) {
         csrf = null;
-        const credentials = btoa(`${username}:${password}`);
-        const validation = await fetch(`${apiBase}/api/auth/session`, {
-            method: "GET",
-            credentials: "include",
-            redirect: "error",
-            headers: {
-                "Accept": "application/json",
-                "Authorization": `Basic ${credentials}`
-            }
-        });
-
-        if (!validation.ok) {
-            return validation;
-        }
-
         const form = new URLSearchParams({ username, password });
         const response = await request(loginPath, {
             method: "POST",

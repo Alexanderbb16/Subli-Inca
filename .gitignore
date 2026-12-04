@@ -16,7 +16,6 @@ backend/bin/
 **/.env
 **/.env.*
 !**/.env.example
-**/application.properties
 **/application-local.properties
 **/application.yml
 **/application.yaml

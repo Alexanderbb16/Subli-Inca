@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -34,6 +35,9 @@ class SecurityConfigTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private ProductoRepository productoRepository;
 
     @Test
     void publicCatalogueDoesNotRequireAnAdminSession() throws Exception {
@@ -213,6 +217,69 @@ class SecurityConfigTest {
                     .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
                             .header().string("Access-Control-Allow-Credentials", "true"));
         }
+    }
+
+    @Test
+    void ownerAccountsCanMaintainSimultaneousActiveSessionsAcrossDevices() throws Exception {
+        MvcResult vanessaLogin = mockMvc.perform(post("/api/auth/login")
+                        .with(csrf())
+                        .param("username", "vanessa")
+                        .param("password", "test-only-password-12345"))
+                .andExpect(status().isNoContent())
+                .andReturn();
+        MockHttpSession vanessaSession = (MockHttpSession) vanessaLogin.getRequest().getSession(false);
+
+        MvcResult joaquinLogin = mockMvc.perform(post("/api/auth/login")
+                        .with(csrf())
+                        .param("username", "joaquin")
+                        .param("password", "test-only-password-12345"))
+                .andExpect(status().isNoContent())
+                .andReturn();
+        MockHttpSession joaquinSession = (MockHttpSession) joaquinLogin.getRequest().getSession(false);
+
+        mockMvc.perform(get("/api/auth/session").session(vanessaSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.authenticated").value(true))
+                .andExpect(jsonPath("$.username").value("vanessa"));
+
+        mockMvc.perform(get("/api/auth/session").session(joaquinSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.authenticated").value(true))
+                .andExpect(jsonPath("$.username").value("joaquin"));
+    }
+
+    @Test
+    void bruteForceLoginAttemptsAreTemporarilyBlockedWithTooManyRequests() throws Exception {
+        String targetUser = "brute-force-target";
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            mockMvc.perform(post("/api/auth/login")
+                            .with(csrf())
+                            .header("X-Forwarded-For", "203.0.113.55")
+                            .param("username", targetUser)
+                            .param("password", "wrong-password"))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mockMvc.perform(post("/api/auth/login")
+                        .with(csrf())
+                        .header("X-Forwarded-For", "203.0.113.55")
+                        .param("username", targetUser)
+                        .param("password", "wrong-password"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().exists("Retry-After"))
+                .andExpect(jsonPath("$.status").value(429))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Demasiados intentos fallidos")));
+    }
+
+    @Test
+    void securityHeadersIncludeNoSniffAndFrameDeny() throws Exception {
+        mockMvc.perform(get("/api/auth/csrf"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().string("X-Frame-Options", "DENY"));
     }
 
     @Test
