@@ -6693,7 +6693,7 @@ body {
     width: 100%;
     max-width: 380px;
     height: auto;
-    max-height: 82dvh;
+    max-height: 85dvh;
     margin-top: 0;
     background: #ffffff;
     border-radius: 20px;
@@ -6708,14 +6708,14 @@ body {
   .quickview-header {
     position: relative;
     flex-shrink: 0;
-    padding: 12px 54px 12px 16px;
+    padding: 10px 50px 10px 16px;
   }
   .quickview-header h2 {
     font-size: 15.5px;
   }
   .product-modal .modal-close {
     position: absolute;
-    top: 10px;
+    top: 7px;
     right: 12px;
     z-index: 10;
     width: 34px;
@@ -6736,8 +6736,8 @@ body {
     max-height: none;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 14px 14px 16px;
+    gap: 8px;
+    padding: 12px 16px 16px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
@@ -6748,39 +6748,38 @@ body {
     width: 100%;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    align-items: stretch;
+    gap: 0;
   }
   .gallery-main {
-    width: 230px;
-    height: 272px;
+    width: 100%;
+    height: 220px;
     max-width: 100%;
-    margin: 0 auto 12px;
+    margin: 0 0 8px 0;
     background: transparent;
   }
   .modal-image {
     position: relative;
-    width: 230px;
-    height: 272px;
-    min-height: 272px;
-    max-height: 272px;
-    aspect-ratio: 4 / 5;
-    margin: 0 auto;
+    width: 100%;
+    height: 220px;
+    min-height: 220px;
+    max-height: 220px;
+    aspect-ratio: auto;
+    margin: 0;
     padding: 0;
     background: transparent;
-    border-radius: 16px;
+    border-radius: 14px;
     box-shadow: none;
     overflow: hidden;
     display: block;
   }
   .modal-image > img {
-    width: 230px;
-    height: 272px;
-    max-height: 272px;
-    aspect-ratio: 4 / 5;
+    width: 100%;
+    height: 220px;
+    max-height: 220px;
     object-fit: cover;
     object-position: center center;
-    border-radius: 16px;
+    border-radius: 14px;
     display: block;
     padding: 0;
     background: transparent;
@@ -6789,12 +6788,11 @@ body {
     display: none !important;
   }
   #modal-gallery-thumbnails:not(.is-empty) {
-    display: flex !important;
-    justify-content: center;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
     gap: 8px;
-    margin: 12px auto 16px;
-    flex-wrap: wrap;
+    margin: 0 0 12px 0;
     height: auto;
     min-height: 0;
     width: 100%;
@@ -6803,12 +6801,12 @@ body {
     display: none !important;
   }
   #modal-gallery-thumbnails .gallery-thumbnail {
-    width: 68px;
-    height: 68px;
-    flex: 0 0 68px;
+    width: 100%;
+    height: 62px;
+    flex: none;
     padding: 0;
     border: 2px solid #e5e7eb;
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
     cursor: pointer;
     touch-action: manipulation;
@@ -6817,7 +6815,7 @@ body {
   }
   #modal-gallery-thumbnails .gallery-thumbnail.is-active {
     border: 2.5px solid #D4AF37;
-    transform: scale(1.05);
+    transform: scale(1.03);
     box-shadow: 0 4px 12px rgba(212, 175, 55, 0.28);
     transition: all 0.22s ease;
   }
@@ -6825,7 +6823,7 @@ body {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 10px;
+    border-radius: 8px;
     display: block;
   }
   .modal-info {
@@ -6836,13 +6834,19 @@ body {
     max-height: none;
     overflow: visible;
     padding-right: 0;
-    gap: 8px;
+    gap: 6px;
   }
   .modal-product-summary {
     width: 100%;
     text-align: left;
     min-width: 0;
     overflow: visible;
+  }
+  .modal-product-summary .product-highlight-badge {
+    margin-bottom: 4px;
+  }
+  .modal-product-summary .product-rating {
+    margin-bottom: 4px;
   }
   .modal-product-summary .modal-description {
     font-size: 12px;
@@ -6900,8 +6904,13 @@ body {
     overflow: visible;
   }
   .modal-info h2 {
-    font-size: clamp(17px, 4.6vw, 20px);
-    line-height: 1.22;
+    margin: 0 0 4px;
+    font-size: clamp(16.5px, 4.5vw, 19px);
+    line-height: 1.18;
+  }
+  .modal-pricing {
+    margin-top: 2px;
+    margin-bottom: 4px;
   }
   .modal-price {
     font-size: 20px;
@@ -7028,10 +7037,10 @@ body {
     padding: 10px 12px 14px;
   }
   .modal-image {
-    width: 230px;
-    height: 272px;
-    max-height: 272px;
-    aspect-ratio: 4 / 5;
+    width: 100%;
+    height: 220px;
+    max-height: 220px;
+    aspect-ratio: auto;
   }
 }
 
