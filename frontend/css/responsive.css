@@ -270,7 +270,8 @@
      -------------------------------------------------------------------------- */
   .hero {
     min-height: 0;
-    padding: 16px 14px 0;
+    padding: 16px 14px 0 !important;
+    padding-bottom: 0 !important;
     gap: 0;
     overflow-x: clip;
     overflow-y: visible;
@@ -374,33 +375,36 @@
   }
   .hero-showcase {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: block;
-    width: 88%;
-    max-width: 335px;
+    width: 92%;
+    max-width: 350px;
     min-height: 0;
-    margin: 8px -8px -22px auto;
-    padding-bottom: 0;
+    margin: 8px -12px -42px auto;
+    padding-bottom: 0 !important;
     overflow: visible;
   }
   .hero-vitrina-stage {
     position: relative;
     width: 100%;
     height: auto;
-    padding-bottom: 0;
+    padding-bottom: 0 !important;
     overflow: visible;
   }
   .hero-vitrina {
     position: relative;
+    z-index: 2;
     display: block;
     width: 100%;
-    max-width: 335px;
+    max-width: 350px;
     height: auto;
     margin: 0;
     object-fit: contain;
     object-position: bottom center;
     transform: none;
     animation: none;
+    -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
     filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
   }
 
@@ -409,7 +413,7 @@
      -------------------------------------------------------------------------- */
   .category-dock-shell {
     position: relative;
-    z-index: 15;
+    z-index: 10;
     width: calc(100% - 18px);
     max-width: 100%;
     margin: 0 auto 20px;
@@ -895,7 +899,8 @@
     padding: 8px 14px;
   }
   .hero {
-    padding: 14px 12px 0;
+    padding: 14px 12px 0 !important;
+    padding-bottom: 0 !important;
   }
   .hero-copy {
     padding: 10px 8px 4px;
