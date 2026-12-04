@@ -4170,3 +4170,72 @@ document.addEventListener("click", event => {
 
     actualizarEstadoAnimacion();
 })();
+
+/* ==========================================================================
+   Animación de entrada única GPU (Beneficios 2x2 y Banner inferior)
+   Usa IntersectionObserver con desconexión automática (0 scroll listeners)
+   ========================================================================== */
+(function initRevealOnceSections() {
+    const benefitStrip = document.querySelector(".benefit-strip");
+    const textileBanner = document.querySelector(".textile-banner");
+    const targets = [benefitStrip, textileBanner].filter(Boolean);
+    if (targets.length === 0) return;
+
+    const benefitItems = benefitStrip
+        ? Array.from(benefitStrip.querySelectorAll(".benefit-item"))
+        : [];
+
+    const allAnimated = [...targets, ...benefitItems];
+    allAnimated.forEach(el => el.classList.add("reveal-once"));
+
+    const revealTarget = target => {
+        target.classList.add("is-visible");
+        if (target === benefitStrip) {
+            benefitItems.forEach(item => item.classList.add("is-visible"));
+        }
+    };
+
+    const revealAll = () => {
+        targets.forEach(revealTarget);
+    };
+
+    const prefersReducedMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+        revealAll();
+        return;
+    }
+
+    if (!("IntersectionObserver" in window)) {
+        const triggerFallback = () => {
+            window.setTimeout(revealAll, 120);
+        };
+        if (document.readyState === "complete") {
+            triggerFallback();
+        } else {
+            window.addEventListener("load", triggerFallback, { once: true });
+        }
+        return;
+    }
+
+    let remaining = targets.length;
+    const observer = new IntersectionObserver(
+        entries => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                revealTarget(entry.target);
+                observer.unobserve(entry.target);
+                remaining -= 1;
+                if (remaining <= 0) {
+                    observer.disconnect();
+                    break;
+                }
+            }
+        },
+        { threshold: 0.18 }
+    );
+
+    targets.forEach(target => observer.observe(target));
+})();

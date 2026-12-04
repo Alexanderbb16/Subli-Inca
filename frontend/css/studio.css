@@ -7171,3 +7171,45 @@ body.qv-open header *,
 body.qv-open footer * {
   animation-play-state: paused !important;
 }
+
+/* ==========================================================================
+   Animación de entrada única GPU (IntersectionObserver reveal-once)
+   ========================================================================== */
+.reveal-once {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-once.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+.benefit-strip .benefit-item.reveal-once:nth-child(1) {
+  transition-delay: 0ms;
+}
+
+.benefit-strip .benefit-item.reveal-once:nth-child(2) {
+  transition-delay: 80ms;
+}
+
+.benefit-strip .benefit-item.reveal-once:nth-child(3) {
+  transition-delay: 160ms;
+}
+
+.benefit-strip .benefit-item.reveal-once:nth-child(4) {
+  transition-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-once {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+}
