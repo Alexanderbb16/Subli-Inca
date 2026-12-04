@@ -518,9 +518,11 @@
     width: 100%;
     height: 210px;
     touch-action: pan-y;
+    overscroll-behavior-y: contain;
   }
   .explore-3d .spin-studio canvas {
     touch-action: pan-y;
+    overscroll-behavior-y: contain;
   }
   .explore-3d .spin-controls {
     left: 12px;
