@@ -17,11 +17,18 @@
   text-rendering:optimizeLegibility;
   -webkit-font-smoothing:antialiased
 }
-* {
+*,
+*::before,
+*::after {
   box-sizing:border-box
 }
+html,
 body {
-  min-width:320px;
+  max-width:100%;
+  overflow-x:hidden
+}
+body {
+  min-width:0;
   min-height:100vh;
   margin:0;
   color:var(--admin-text);
@@ -8078,4 +8085,150 @@ body {
 .product-search input::placeholder,
 .sales-search-box input::placeholder {
   color:rgba(255,255,255,.45)
+}
+
+/* ==========================================================================
+   MOBILE-FIRST RESPONSIVE OVERRIDES (360px - 780px)
+   ========================================================================== */
+@media (max-width: 780px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .admin-app {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .admin-main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: min(290px, 86vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 16px 0 40px rgba(0, 0, 0, 0.55);
+  }
+  body.sidebar-open .admin-sidebar {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    z-index: 55;
+  }
+  .mobile-menu-button {
+    display: grid !important;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+  }
+  .admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: auto;
+    min-height: 58px;
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .global-search {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .admin-content,
+  .admin-view {
+    padding: 14px 12px 24px;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .view-header,
+  .section-head,
+  .panel-header,
+  .toolbar,
+  .filters-row,
+  .orders-toolbar,
+  .products-toolbar,
+  .inventory-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .view-header h1,
+  .view-header h2,
+  .admin-view h1 {
+    font-size: clamp(19px, 5.2vw, 24px);
+    line-height: 1.2;
+  }
+  .kpi-grid,
+  .dashboard-grid,
+  .orders-grid,
+  .orders-cards-grid,
+  .products-grid,
+  .admin-products-grid,
+  .inventory-grid,
+  .clients-grid,
+  .designs-grid,
+  .reports-grid,
+  .settings-grid,
+  .stats-grid,
+  .summary-grid,
+  .form-grid,
+  .modal-form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+  .admin-card,
+  .panel-card,
+  .order-card,
+  .product-admin-card,
+  .inventory-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .table-scroll,
+  .table-wrap,
+  .orders-table-wrap,
+  .sales-table-wrap,
+  .inventory-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-modal-dialog,
+  .modal-dialog,
+  .drawer-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 94dvh;
+    border-radius: 14px 14px 0 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-topbar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .admin-content,
+  .admin-view {
+    padding: 12px 10px 22px;
+  }
+  .product-search,
+  .sales-search-box {
+    width: 100%;
+    height: 40px;
+  }
 }
