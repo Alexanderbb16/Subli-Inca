@@ -266,69 +266,108 @@
   }
 
   /* --------------------------------------------------------------------------
-     2. PORTADA (HERO): MACHU PICCHU + VITRINA DE PRODUCTOS EN FLUJO NORMAL
+     2. PORTADA (HERO): COMPOSICIÓN CENTRADA, MACHU PICCHU Y BODEGÓN PROTAGONISTA
      -------------------------------------------------------------------------- */
   .hero {
     min-height: 0;
-    padding: 16px 12px 22px;
+    padding: 16px 14px 10px;
     gap: 0;
   }
   .hero::after {
-    background-position: 78% center;
+    background-position: 75% center;
     background-size: cover;
   }
   .hero::before {
-    background: linear-gradient(
-      180deg,
-      rgba(9, 8, 7, 0.86) 0%,
-      rgba(9, 8, 7, 0.54) 52%,
-      rgba(9, 8, 7, 0.74) 100%
-    );
+    background:
+      radial-gradient(
+        ellipse at 50% 24%,
+        rgba(9, 8, 7, 0.72) 0%,
+        rgba(9, 8, 7, 0.34) 60%,
+        rgba(9, 8, 7, 0.68) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(9, 8, 7, 0.84) 0%,
+        rgba(9, 8, 7, 0.48) 54%,
+        rgba(9, 8, 7, 0.78) 100%
+      );
   }
   .hero-gold-ornaments {
-    opacity: 0.2;
+    opacity: 0.18;
   }
   .hero-copy {
     width: 100%;
     max-width: 100%;
-    padding: 11px 13px;
-    border-radius: 14px;
-    background: linear-gradient(
-      180deg,
-      rgba(10, 9, 8, 0.6) 0%,
-      rgba(10, 9, 8, 0.42) 100%
+    padding: 14px 12px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-radius: 16px;
+    background: radial-gradient(
+      ellipse at 50% 40%,
+      rgba(10, 9, 8, 0.56) 0%,
+      rgba(10, 9, 8, 0.24) 72%,
+      transparent 100%
     );
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    box-shadow: none;
+  }
+  .hero-copy::before {
+    content: "✦ SUBLIMACIÓN PERSONALIZADA ✦";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px;
+    margin-bottom: 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.42);
+    background: rgba(18, 15, 11, 0.72);
+    color: #fcd34d;
+    font-family: var(--display);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   }
   .hero h1 {
-    margin: 0 0 8px;
-    font-size: clamp(21px, 5.8vw, 30px);
-    line-height: 1.12;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+    margin: 0 0 10px;
+    font-size: clamp(1.65rem, 6.5vw, 2rem);
+    line-height: 1.18;
+    text-align: center;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
   }
   .hero h1 em {
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.78));
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.82));
   }
   .hero-description {
-    font-size: clamp(12px, 3.2vw, 13px);
-    line-height: 1.42;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    max-width: 340px;
+    margin-inline: auto;
+    text-align: center;
     color: #f3ece2;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.78);
   }
   .hero-cta-group {
-    margin-top: 12px;
-    gap: 7px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    margin-top: 16px;
+    gap: 10px;
   }
   .hero-cta-primary,
   .hero-cta-secondary {
     width: 100%;
-    max-width: 320px;
+    max-width: 285px;
     margin-inline: auto;
-    min-height: 35px;
-    padding: 7px 13px;
-    font-size: clamp(11px, 3vw, 12px);
-    gap: 6px;
+    min-height: 42px;
+    padding: 11px 18px;
+    font-size: 0.92rem;
+    border-radius: 999px;
+    justify-content: center;
+    gap: 8px;
     transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
   .hero-cta-primary:active,
@@ -338,10 +377,10 @@
   .hero-showcase {
     position: relative;
     display: block;
-    width: 100%;
-    max-width: 270px;
+    width: 88%;
+    max-width: 300px;
     min-height: 0;
-    margin: 16px auto 0;
+    margin: 14px auto 0;
   }
   .hero-vitrina-stage {
     position: relative;
@@ -353,10 +392,11 @@
     position: relative;
     display: block;
     width: 100%;
-    max-width: 270px;
+    max-width: 300px;
     height: auto;
     margin: 0 auto;
     object-fit: contain;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
   }
 
   /* --------------------------------------------------------------------------
@@ -365,7 +405,7 @@
   .category-dock-shell {
     width: calc(100% - 18px);
     max-width: 100%;
-    margin: 12px auto 20px;
+    margin: 2px auto 20px;
   }
   .category-dock-nav {
     display: none !important;
@@ -848,25 +888,22 @@
     padding: 8px 14px;
   }
   .hero {
-    padding: 14px 12px 20px;
+    padding: 14px 12px 8px;
   }
   .hero-copy {
-    padding: 10px 12px;
+    padding: 10px 8px 4px;
   }
   .hero-cta-group {
-    flex-direction: column;
-    align-items: center;
-    margin-top: 10px;
-    gap: 6px;
+    margin-top: 14px;
+    gap: 10px;
   }
   .hero-cta-primary,
   .hero-cta-secondary {
     width: 100%;
-    max-width: 320px;
+    max-width: 285px;
     margin-inline: auto;
-    min-height: 34px;
-    justify-content: center;
-    padding: 7px 12px;
+    padding: 11px 18px;
+    font-size: 0.92rem;
   }
   .category-dock {
     grid-template-columns: repeat(4, minmax(0, 1fr));
