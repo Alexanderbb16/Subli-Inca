@@ -424,9 +424,11 @@
   .category-dock-shell {
     position: relative;
     z-index: 10;
-    width: calc(100% - 18px);
+    width: 100%;
     max-width: 100%;
-    margin: -36px auto 20px !important;
+    margin: -36px 0 0 !important;
+    padding: 0 9px;
+    background: linear-gradient(to bottom, transparent 0 36px, #0b0b0c 36px 100%);
   }
   .category-dock-shell::before {
     display: none;
@@ -492,17 +494,21 @@
      4. SECCIONES 3D Y ANTES / DESPUÉS (1 COLUMNA CENTRADA Y FLUIDA AL TACTO)
      -------------------------------------------------------------------------- */
   .showcase-pair {
-    width: calc(100% - 18px);
+    width: 100%;
     max-width: 100%;
     grid-template-columns: 1fr;
-    gap: 12px;
-    margin: 0 auto 24px;
+    gap: 16px;
+    margin: 0;
+    padding: 16px 9px 24px;
+    background-color: #0b0b0c;
   }
   .feature-card {
     display: flex;
     flex-direction: column;
     align-items: center;
     min-height: 0;
+    background: #141416;
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
   .explore-3d .spin-studio {
     position: relative;
@@ -541,7 +547,7 @@
     order: 2;
     width: 100%;
     max-width: 100%;
-    padding: 12px 14px 16px;
+    padding: 18px 16px 22px;
     display: flex;
     flex-direction: column;
     align-items: center;

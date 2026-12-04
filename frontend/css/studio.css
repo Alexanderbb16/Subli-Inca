@@ -6223,9 +6223,13 @@ body {
 
   /* Barra de categorías: cuadrícula compacta 4x2 debajo del hero sin superposición */
   .category-dock-shell {
-    width: calc(100% - 18px);
+    position: relative;
+    z-index: 10;
+    width: 100%;
     max-width: 100%;
-    margin: 12px auto 20px;
+    margin: -36px 0 0;
+    padding: 0 9px;
+    background: linear-gradient(to bottom, transparent 0 36px, #0b0b0c 36px 100%);
   }
   .category-dock-nav {
     display: none !important;
@@ -6286,17 +6290,21 @@ body {
 
   /* Bloque EXPLORA EN 3D y ANTES / DESPUÉS: más compacto y fluido al tacto */
   .showcase-pair {
-    width: calc(100% - 18px);
+    width: 100%;
     max-width: 100%;
     grid-template-columns: 1fr;
-    gap: 12px;
-    margin: 0 auto 24px;
+    gap: 16px;
+    margin: 0;
+    padding: 16px 9px 24px;
+    background-color: #0b0b0c;
   }
   .feature-card {
     display: flex;
     flex-direction: column;
     align-items: center;
     min-height: 0;
+    background: #141416;
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
   .explore-3d .spin-studio {
     position: relative;
@@ -6335,7 +6343,7 @@ body {
     order: 2;
     width: 100%;
     max-width: 100%;
-    padding: 12px 14px 16px;
+    padding: 18px 16px 22px;
     display: flex;
     flex-direction: column;
     align-items: center;
