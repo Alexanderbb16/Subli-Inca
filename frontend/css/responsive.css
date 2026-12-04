@@ -713,8 +713,9 @@
     flex-direction: column;
   }
   .product-image {
-    aspect-ratio: 1 / 1;
-    padding: 8px;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    padding: 0;
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -722,7 +723,8 @@
   .product-image img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center center;
   }
   .product-info {
     flex: 1 1 auto;
@@ -779,16 +781,17 @@
     margin: 0 auto;
   }
   .featured-products .product-image {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 4 / 5;
     width: 100%;
     padding: 0;
     overflow: hidden;
   }
   .featured-products .product-image img {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 4 / 5;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center center;
   }
   .featured-products .product-info {
     flex: 1 1 auto;
@@ -1143,7 +1146,7 @@
     gap: 8px;
   }
   .product-image {
-    padding: 6px;
+    padding: 0;
   }
   .product-info {
     padding: 8px;
