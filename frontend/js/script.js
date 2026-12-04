@@ -1840,25 +1840,45 @@ function formatearPrecioModal(precio) {
 }
 
 function obtenerFuentesGaleria(producto) {
-    const fuentes = [
-        producto?.imagen,
-        ...parsearListaJsonProducto(producto?.imagenesAdicionales),
-        ...parsearListaJsonProducto(producto?.imagenes_adicionales),
-        ...parsearListaJsonProducto(producto?.galeriaJson),
-        ...parsearListaJsonProducto(producto?.galeria_json),
-        ...parsearListaJsonProducto(producto?.imagenes),
-        ...parsearListaJsonProducto(producto?.galeria),
-        ...parsearListaJsonProducto(producto?.images),
-        ...parsearListaJsonProducto(producto?.fotos)
-    ];
-    const rutas = fuentes
+    const limpiar = lista => lista
         .map(fuente => typeof fuente === "string"
             ? fuente
             : fuente?.url ?? fuente?.src ?? fuente?.imagen ?? fuente?.ruta)
         .filter(fuente => typeof fuente === "string" && fuente.trim())
         .map(fuente => resolverUrlImagen({ ...producto, imagen: fuente.trim() }));
-    const unicas = [...new Set(rutas)].slice(0, 8);
-    return unicas.length ? unicas : [resolverUrlImagen(producto)];
+
+    // 1. Si el backend ya devuelve el arreglo estructurado `imagenes` con 2+ fotos, usarlo directamente
+    const arregloBackend = limpiar(parsearListaJsonProducto(producto?.imagenes));
+    if (arregloBackend.length > 1) {
+        return arregloBackend.slice(0, 8);
+    }
+
+    // 2. Combinar imagen principal + la fuente canónica de imágenes adicionales (sin duplicar columnas espejo)
+    const principal = typeof producto?.imagen === "string" && producto.imagen.trim()
+        ? resolverUrlImagen({ ...producto, imagen: producto.imagen.trim() })
+        : "";
+
+    const fuentesExtrasCandidatas = [
+        parsearListaJsonProducto(producto?.imagenesAdicionales),
+        parsearListaJsonProducto(producto?.imagenes_adicionales),
+        parsearListaJsonProducto(producto?.galeriaJson),
+        parsearListaJsonProducto(producto?.galeria_json),
+        parsearListaJsonProducto(producto?.galeria),
+        parsearListaJsonProducto(producto?.images),
+        parsearListaJsonProducto(producto?.fotos),
+        [producto?.imagen_2, producto?.imagen_3, producto?.imagen_4].filter(Boolean)
+    ];
+    const extrasCanonica = fuentesExtrasCandidatas.find(lista => lista.length > 0) || [];
+    const extrasResueltas = limpiar(extrasCanonica);
+
+    const resultado = [];
+    if (principal) resultado.push(principal);
+    extrasResueltas.forEach(url => {
+        resultado.push(url);
+    });
+
+    const finalLista = resultado.slice(0, 8);
+    return finalLista.length ? finalLista : [resolverUrlImagen(producto)];
 }
 
 function actualizarBotonesFavoritos(idAnimar = null) {
@@ -2452,6 +2472,22 @@ function agregarProductoAlCarrito(producto, cantidad = 1, variante = "Estándar"
 async function obtenerProductoVistaRapida(idProducto) {
     const buscarEnMemoria = () => productosDisponibles.find(item => String(item?.id) === String(idProducto));
     const productoLocal = buscarEnMemoria();
+    if (productoLocal && obtenerFuentesGaleria(productoLocal).length > 1) {
+        return productoLocal;
+    }
+
+    try {
+        const respuestaIndividual = await fetch(`${window.SUBLI_API_URL}/productos/${encodeURIComponent(idProducto)}`);
+        if (respuestaIndividual.ok) {
+            const productoDetalle = await respuestaIndividual.json();
+            if (productoDetalle && productoDetalle.id !== undefined) {
+                return productoDetalle;
+            }
+        }
+    } catch {
+        // Continuar al respaldo en memoria o lista completa
+    }
+
     if (productoLocal) return productoLocal;
 
     try {

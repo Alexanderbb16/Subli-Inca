@@ -63,6 +63,11 @@ public class ProductoController {
         return productoRepository.findByActivoTrue();
     }
 
+    @GetMapping("/{id}")
+    public Producto obtenerProductoPorId(@PathVariable Long id) {
+        return buscarProducto(id);
+    }
+
     @GetMapping("/admin")
     public List<Producto> obtenerProductosParaAdministracion() {
         return productoRepository.findAll();

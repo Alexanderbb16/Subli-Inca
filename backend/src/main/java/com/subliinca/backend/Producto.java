@@ -1,6 +1,9 @@
 package com.subliinca.backend;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -12,6 +15,8 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "productos")
@@ -183,6 +188,37 @@ public class Producto {
 
     public void setDestacado(Boolean destacado) {
         this.destacado = destacado != null ? destacado : Boolean.FALSE;
+    }
+
+    private static final ObjectMapper GALLERY_MAPPER = new ObjectMapper();
+
+    @JsonProperty("imagenes")
+    public List<String> getImagenes() {
+        List<String> resultado = new ArrayList<>();
+        if (imagen != null && !imagen.isBlank()) {
+            resultado.add(imagen.trim());
+        }
+        String rawExtra = (imagenesAdicionales != null && !imagenesAdicionales.isBlank())
+                ? imagenesAdicionales
+                : galeriaJson;
+        if (rawExtra != null && !rawExtra.isBlank()) {
+            String trimmed = rawExtra.trim();
+            try {
+                List<String> extras = GALLERY_MAPPER.readValue(trimmed, new TypeReference<List<String>>() {});
+                if (extras != null) {
+                    for (String item : extras) {
+                        if (item != null && !item.isBlank()) {
+                            resultado.add(item.trim());
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                if (trimmed.startsWith("data:image/") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+                    resultado.add(trimmed);
+                }
+            }
+        }
+        return resultado;
     }
 
     public Boolean getActivo() {
