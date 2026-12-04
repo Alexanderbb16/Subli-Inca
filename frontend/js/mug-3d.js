@@ -309,8 +309,8 @@ export function mountMugViewer(studio) {
     controls.autoRotateSpeed = 0.8;
     controls.update();
 
-    // En móvil permite scroll vertical fuera de la taza hasta que el toque caiga sobre la malla
-    canvas.style.touchAction = "pan-y";
+    // Mantener touch-action: none permanente para que Chrome móvil nunca secuestre el primer gesto vertical
+    canvas.style.touchAction = "none";
 
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
@@ -325,6 +325,7 @@ export function mountMugViewer(studio) {
 
     let isDraggingMug = false;
     let isMouseDragging = false;
+    let lastTouchScrollY = 0;
     let lastInteraction = performance.now();
 
     controls.addEventListener("start", () => {
@@ -347,7 +348,6 @@ export function mountMugViewer(studio) {
             const hitMug = isClientPointOnMug(event.clientX, event.clientY);
             isDraggingMug = hitMug;
             controls.enabled = hitMug;
-            canvas.style.touchAction = hitMug ? "none" : "pan-y";
             if (hitMug) {
                 controls.autoRotate = false;
                 lastInteraction = performance.now();
@@ -363,27 +363,36 @@ export function mountMugViewer(studio) {
     canvas.addEventListener("touchstart", event => {
         if (!event.touches || event.touches.length !== 1) return;
         const touch = event.touches[0];
+        lastTouchScrollY = touch.clientY;
         const hitMug = isClientPointOnMug(touch.clientX, touch.clientY);
         isDraggingMug = hitMug;
         controls.enabled = hitMug;
-        canvas.style.touchAction = hitMug ? "none" : "pan-y";
         if (hitMug) {
+            event.preventDefault();
             controls.autoRotate = false;
             lastInteraction = performance.now();
             studio.classList.add("is-dragging");
             document.body.classList.add("mug-is-dragging");
         }
-    }, { passive: true, capture: true });
+    }, { passive: false, capture: true });
 
     canvas.addEventListener("touchmove", event => {
-        if (!isDraggingMug) return;
-        event.preventDefault();
-        lastInteraction = performance.now();
+        if (!event.touches || event.touches.length !== 1) return;
+        if (isDraggingMug) {
+            event.preventDefault();
+            lastInteraction = performance.now();
+            return;
+        }
+        const currentY = event.touches[0].clientY;
+        const deltaY = lastTouchScrollY - currentY;
+        lastTouchScrollY = currentY;
+        if (deltaY !== 0) {
+            window.scrollBy(0, deltaY);
+        }
     }, { passive: false, capture: true });
 
     const finishTouch = () => {
         isDraggingMug = false;
-        canvas.style.touchAction = "pan-y";
         controls.enabled = true;
         lastInteraction = performance.now();
         studio.classList.remove("is-dragging");

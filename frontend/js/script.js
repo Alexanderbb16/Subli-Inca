@@ -528,7 +528,7 @@ if (spinStudio) {
     const cargarVisorTaza3D = () => {
         if (mugViewerLoaded) return;
         mugViewerLoaded = true;
-        import("./mug-3d.js?v=22").then(({ mountMugViewer }) => mountMugViewer(spinStudio)).catch(error => {
+        import("./mug-3d.js?v=23").then(({ mountMugViewer }) => mountMugViewer(spinStudio)).catch(error => {
             console.error("No se pudo iniciar el visor 3D de la taza.", error);
             const status = spinStudio.querySelector("[data-spin-status]");
             if (status) {
