@@ -7173,40 +7173,64 @@ body.qv-open footer * {
 }
 
 /* ==========================================================================
-   Animación de entrada única GPU (IntersectionObserver reveal-once)
+   Animaciones repetibles GPU (Beneficios 2x2 y Banner inferior)
    ========================================================================== */
-.reveal-once {
+.reveal-benefits .benefit-item {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 16px, 0) scale(0.93);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-benefits.is-visible .benefit-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.reveal-benefits.is-visible .benefit-item:nth-child(1) {
+  transition-delay: 0ms;
+}
+
+.reveal-benefits.is-visible .benefit-item:nth-child(2) {
+  transition-delay: 70ms;
+}
+
+.reveal-benefits.is-visible .benefit-item:nth-child(3) {
+  transition-delay: 140ms;
+}
+
+.reveal-benefits.is-visible .benefit-item:nth-child(4) {
+  transition-delay: 210ms;
+}
+
+.reveal-banner {
+  opacity: 0;
+  transform: translate3d(-26px, 0, 0);
   transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
-.reveal-once.is-visible {
+.reveal-banner.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  will-change: auto;
 }
 
-.benefit-strip .benefit-item.reveal-once:nth-child(1) {
-  transition-delay: 0ms;
+.reveal-banner .banner-products {
+  transform: scale(1.06);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-.benefit-strip .benefit-item.reveal-once:nth-child(2) {
-  transition-delay: 80ms;
-}
-
-.benefit-strip .benefit-item.reveal-once:nth-child(3) {
-  transition-delay: 160ms;
-}
-
-.benefit-strip .benefit-item.reveal-once:nth-child(4) {
-  transition-delay: 240ms;
+.reveal-banner.is-visible .banner-products {
+  transform: scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-once {
+  .reveal-benefits .benefit-item,
+  .reveal-banner,
+  .reveal-banner .banner-products {
     opacity: 1;
     transform: none;
     transition: none;

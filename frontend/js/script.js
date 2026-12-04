@@ -4172,31 +4172,26 @@ document.addEventListener("click", event => {
 })();
 
 /* ==========================================================================
-   Animación de entrada única GPU (Beneficios 2x2 y Banner inferior)
-   Usa IntersectionObserver con desconexión automática (0 scroll listeners)
+   Animaciones repetibles GPU (Beneficios 2x2 y Banner inferior)
+   Usa IntersectionObserver (0 scroll listeners, 0 setInterval, 0 MutationObserver)
    ========================================================================== */
-(function initRevealOnceSections() {
+(function initRevealSections() {
     const benefitStrip = document.querySelector(".benefit-strip");
     const textileBanner = document.querySelector(".textile-banner");
-    const targets = [benefitStrip, textileBanner].filter(Boolean);
+    const targets = [];
+
+    if (benefitStrip) {
+        benefitStrip.classList.add("reveal-benefits");
+        targets.push(benefitStrip);
+    }
+    if (textileBanner) {
+        textileBanner.classList.add("reveal-banner");
+        targets.push(textileBanner);
+    }
     if (targets.length === 0) return;
 
-    const benefitItems = benefitStrip
-        ? Array.from(benefitStrip.querySelectorAll(".benefit-item"))
-        : [];
-
-    const allAnimated = [...targets, ...benefitItems];
-    allAnimated.forEach(el => el.classList.add("reveal-once"));
-
-    const revealTarget = target => {
-        target.classList.add("is-visible");
-        if (target === benefitStrip) {
-            benefitItems.forEach(item => item.classList.add("is-visible"));
-        }
-    };
-
     const revealAll = () => {
-        targets.forEach(revealTarget);
+        targets.forEach(el => el.classList.add("is-visible"));
     };
 
     const prefersReducedMotion =
@@ -4220,21 +4215,18 @@ document.addEventListener("click", event => {
         return;
     }
 
-    let remaining = targets.length;
     const observer = new IntersectionObserver(
         entries => {
+            if (document.body.classList.contains("qv-open")) return;
             for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                revealTarget(entry.target);
-                observer.unobserve(entry.target);
-                remaining -= 1;
-                if (remaining <= 0) {
-                    observer.disconnect();
-                    break;
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                } else {
+                    entry.target.classList.remove("is-visible");
                 }
             }
         },
-        { threshold: 0.18 }
+        { threshold: 0.14 }
     );
 
     targets.forEach(target => observer.observe(target));
