@@ -609,6 +609,16 @@
   }
   .comparison-card .mug-divider {
     z-index: 3;
+    top: 10px;
+    bottom: 10px;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(255, 255, 255, 0.95) 18%,
+      rgba(255, 255, 255, 0.95) 82%,
+      transparent 100%
+    );
+    box-shadow: none;
   }
   .comparison-card .mug-handle {
     z-index: 5;
