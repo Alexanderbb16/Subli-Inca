@@ -2239,12 +2239,24 @@ function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false }
     if (!modalGaleria.length || !modalImage || !productoActual) return;
     modalGaleriaIndice = (indice + modalGaleria.length) % modalGaleria.length;
     const imagen = modalGaleria[modalGaleriaIndice];
-    modalImage.classList.remove("qv-img-slide");
-    if (animar) void modalImage.offsetWidth;
-    configurarImagenProducto(modalImage, { ...productoActual, imagen: imagen.src });
-    if (animar) modalImage.classList.add("qv-img-slide");
-    modalImage.alt = `${productoActual.nombre || "Producto SUBLI-INCA"}, imagen ${modalGaleriaIndice + 1}`;
     const marco = modalImage.closest(".modal-image");
+    const track = marco?.querySelector(".qv-slider-track");
+
+    if (track) {
+        if (!animar) {
+            track.style.transition = "none";
+            track.style.transform = `translate3d(-${modalGaleriaIndice * 100}%, 0, 0)`;
+            void track.offsetWidth;
+            track.style.transition = "";
+        } else {
+            track.style.transform = `translate3d(-${modalGaleriaIndice * 100}%, 0, 0)`;
+        }
+    } else {
+        modalImage.hidden = false;
+        configurarImagenProducto(modalImage, { ...productoActual, imagen: imagen.src });
+        modalImage.alt = `${productoActual.nombre || "Producto SUBLI-INCA"}, imagen ${modalGaleriaIndice + 1}`;
+    }
+
     marco?.style.setProperty("--gallery-scale", String(imagen.zoom));
     marco?.style.setProperty("--gallery-position", imagen.position);
     modalGalleryThumbnails?.querySelectorAll(".gallery-thumbnail").forEach((boton, indiceBoton) => {
@@ -2260,9 +2272,31 @@ function renderizarGaleria(producto) {
     modalGaleriaIndice = 0;
     modalGalleryThumbnails?.replaceChildren();
     const mostrarControles = modalGaleria.length > 1;
+    const marco = modalImage?.closest(".modal-image");
+    marco?.querySelector(".qv-slider-track")?.remove();
+
     if (modalGalleryThumbnails) {
         modalGalleryThumbnails.hidden = false;
         modalGalleryThumbnails.classList.toggle("is-empty", !mostrarControles);
+    }
+
+    if (mostrarControles && marco && modalImage) {
+        modalImage.hidden = true;
+        const track = document.createElement("div");
+        track.className = "qv-slider-track";
+        modalGaleria.forEach((imagen, indice) => {
+            const slideImg = document.createElement("img");
+            slideImg.className = "qv-slider-slide";
+            slideImg.alt = `${producto.nombre || "Producto SUBLI-INCA"}, imagen ${indice + 1}`;
+            slideImg.loading = "eager";
+            slideImg.decoding = "async";
+            configurarImagenProducto(slideImg, { ...producto, imagen: imagen.src });
+            slideImg.loading = "eager";
+            track.appendChild(slideImg);
+        });
+        marco.appendChild(track);
+    } else if (modalImage) {
+        modalImage.hidden = false;
     }
 
     if (mostrarControles) {
@@ -2282,7 +2316,7 @@ function renderizarGaleria(producto) {
             modalGalleryThumbnails?.appendChild(boton);
         });
     }
-    mostrarImagenGaleria(0, { marcarMiniatura: mostrarControles });
+    mostrarImagenGaleria(0, { marcarMiniatura: mostrarControles, animar: false });
 }
 
 function seleccionarVarianteModal(valor) {

@@ -6748,17 +6748,18 @@ body {
     gap: 8px;
   }
   .gallery-main {
-    width: 226px;
-    height: 268px;
+    width: 232px;
+    height: 274px;
     max-width: 100%;
     margin: 0 auto 12px;
     background: transparent;
   }
   .modal-image {
-    width: 226px;
-    height: 268px;
-    min-height: 268px;
-    max-height: 268px;
+    position: relative;
+    width: 232px;
+    height: 274px;
+    min-height: 274px;
+    max-height: 274px;
     aspect-ratio: 4 / 5;
     margin: 0 auto;
     padding: 0;
@@ -6768,10 +6769,10 @@ body {
     overflow: hidden;
     display: block;
   }
-  .modal-image img {
-    width: 226px;
-    height: 268px;
-    max-height: 268px;
+  .modal-image > img {
+    width: 232px;
+    height: 274px;
+    max-height: 274px;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center center;
@@ -6780,11 +6781,14 @@ body {
     padding: 0;
     background: transparent;
   }
+  .modal-image > img[hidden] {
+    display: none !important;
+  }
   #modal-gallery-thumbnails:not(.is-empty) {
     display: flex !important;
     justify-content: center;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin: 12px auto 16px;
     flex-wrap: wrap;
     height: auto;
@@ -6795,9 +6799,9 @@ body {
     display: none !important;
   }
   #modal-gallery-thumbnails .gallery-thumbnail {
-    width: 60px;
-    height: 60px;
-    flex: 0 0 60px;
+    width: 68px;
+    height: 68px;
+    flex: 0 0 68px;
     padding: 0;
     border: 2px solid #e5e7eb;
     border-radius: 12px;
@@ -7019,9 +7023,9 @@ body {
     padding: 10px 12px 14px;
   }
   .modal-image {
-    width: 226px;
-    height: 268px;
-    max-height: 268px;
+    width: 232px;
+    height: 274px;
+    max-height: 274px;
     aspect-ratio: 4 / 5;
   }
 }
@@ -7044,4 +7048,21 @@ body {
 }
 .qv-img-slide {
   animation: qvSlideRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.qv-slider-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.qv-slider-slide {
+  min-width: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  flex-shrink: 0;
+  display: block;
 }
