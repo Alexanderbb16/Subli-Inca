@@ -2235,11 +2235,14 @@ if (specialCustomizationQuote && window.SUBLI_WHATSAPP_NUMBER) {
     specialCustomizationQuote.href = urlWhatsApp.toString();
 }
 
-function mostrarImagenGaleria(indice, { marcarMiniatura = true } = {}) {
+function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false } = {}) {
     if (!modalGaleria.length || !modalImage || !productoActual) return;
     modalGaleriaIndice = (indice + modalGaleria.length) % modalGaleria.length;
     const imagen = modalGaleria[modalGaleriaIndice];
+    modalImage.classList.remove("qv-img-slide");
+    if (animar) void modalImage.offsetWidth;
     configurarImagenProducto(modalImage, { ...productoActual, imagen: imagen.src });
+    if (animar) modalImage.classList.add("qv-img-slide");
     modalImage.alt = `${productoActual.nombre || "Producto SUBLI-INCA"}, imagen ${modalGaleriaIndice + 1}`;
     const marco = modalImage.closest(".modal-image");
     marco?.style.setProperty("--gallery-scale", String(imagen.zoom));
@@ -2342,7 +2345,7 @@ modalCustomizationToggle?.addEventListener("click", () => {
 
 modalGalleryThumbnails?.addEventListener("click", event => {
     const boton = event.target.closest?.(".gallery-thumbnail");
-    if (boton) mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true });
+    if (boton) mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true, animar: true });
 });
 
 modalBotonesFavoritos.forEach(boton => {

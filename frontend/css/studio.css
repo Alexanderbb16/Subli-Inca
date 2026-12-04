@@ -6748,17 +6748,17 @@ body {
     gap: 8px;
   }
   .gallery-main {
-    width: 204px;
-    height: 255px;
+    width: 226px;
+    height: 268px;
     max-width: 100%;
-    margin: 0 auto 10px;
+    margin: 0 auto 12px;
     background: transparent;
   }
   .modal-image {
-    width: 204px;
-    height: 255px;
-    min-height: 255px;
-    max-height: 255px;
+    width: 226px;
+    height: 268px;
+    min-height: 268px;
+    max-height: 268px;
     aspect-ratio: 4 / 5;
     margin: 0 auto;
     padding: 0;
@@ -6769,9 +6769,9 @@ body {
     display: block;
   }
   .modal-image img {
-    width: 204px;
-    height: 255px;
-    max-height: 255px;
+    width: 226px;
+    height: 268px;
+    max-height: 268px;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center center;
@@ -6784,8 +6784,8 @@ body {
     display: flex !important;
     justify-content: center;
     align-items: center;
-    gap: 8px;
-    margin: 10px auto 14px;
+    gap: 10px;
+    margin: 12px auto 16px;
     flex-wrap: wrap;
     height: auto;
     min-height: 0;
@@ -6795,25 +6795,28 @@ body {
     display: none !important;
   }
   #modal-gallery-thumbnails .gallery-thumbnail {
-    width: 50px;
-    height: 50px;
-    flex: 0 0 50px;
+    width: 60px;
+    height: 60px;
+    flex: 0 0 60px;
     padding: 0;
     border: 2px solid #e5e7eb;
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
     background: transparent;
+    transition: all 0.22s ease;
   }
   #modal-gallery-thumbnails .gallery-thumbnail.is-active {
-    border-color: #D4AF37;
-    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
+    border: 2.5px solid #D4AF37;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.28);
+    transition: all 0.22s ease;
   }
   #modal-gallery-thumbnails .gallery-thumbnail img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 10px;
     display: block;
   }
   .modal-info {
@@ -7016,9 +7019,9 @@ body {
     padding: 10px 12px 14px;
   }
   .modal-image {
-    width: 204px;
-    height: 255px;
-    max-height: 255px;
+    width: 226px;
+    height: 268px;
+    max-height: 268px;
     aspect-ratio: 4 / 5;
   }
 }
@@ -7027,4 +7030,18 @@ body {
   .product-category-badge .product-subcategory-part {
     display: none;
   }
+}
+
+@keyframes qvSlideRight {
+  0% {
+    opacity: 0.25;
+    transform: translateX(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.qv-img-slide {
+  animation: qvSlideRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
