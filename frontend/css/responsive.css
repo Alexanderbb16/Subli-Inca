@@ -272,7 +272,8 @@
     min-height: 0;
     padding: 16px 14px 0;
     gap: 0;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
   }
   .hero::after {
     background-position: 35% 62%;
@@ -373,11 +374,12 @@
   }
   .hero-showcase {
     position: relative;
+    z-index: 1;
     display: block;
-    width: 82%;
-    max-width: 310px;
+    width: 88%;
+    max-width: 335px;
     min-height: 0;
-    margin: 10px 0 -4px auto;
+    margin: 8px -8px -22px auto;
     padding-bottom: 0;
     overflow: visible;
   }
@@ -392,7 +394,7 @@
     position: relative;
     display: block;
     width: 100%;
-    max-width: 310px;
+    max-width: 335px;
     height: auto;
     margin: 0;
     object-fit: contain;
@@ -406,6 +408,8 @@
      3. CATEGORÍAS (CUADRÍCULA 4x2 UNIFORME CON MICRO-INTERACCIONES)
      -------------------------------------------------------------------------- */
   .category-dock-shell {
+    position: relative;
+    z-index: 15;
     width: calc(100% - 18px);
     max-width: 100%;
     margin: 0 auto 20px;
