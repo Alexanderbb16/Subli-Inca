@@ -244,9 +244,14 @@ function prepararTarjetaProducto(tarjeta, producto) {
 
     const badge = document.createElement("span");
     badge.className = "product-category-badge";
-    badge.textContent = producto.subcategoria
-        ? `${producto.categoria || "Personalizado"} · ${producto.subcategoria}`
-        : (producto.categoria || "Personalizado");
+    const categoriaPrincipal = producto.categoria || "Personalizado";
+    badge.append(document.createTextNode(categoriaPrincipal));
+    if (producto.subcategoria) {
+        const subPart = document.createElement("span");
+        subPart.className = "product-subcategory-part";
+        subPart.textContent = ` · ${producto.subcategoria}`;
+        badge.append(subPart);
+    }
     tarjeta.querySelector(".product-info")?.prepend(badge);
 
     const destacado = producto.destacado === true || producto.destacado === 1 || producto.destacado === "true";

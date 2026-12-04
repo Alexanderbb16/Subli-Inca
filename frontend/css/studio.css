@@ -6551,7 +6551,11 @@ body {
     font-size: 11px;
   }
   .featured-products {
+    padding-top: 24px;
     padding-inline: 0;
+  }
+  .featured-products .featured-inca-seal {
+    margin-top: 16px;
   }
   .featured-products .products-grid {
     display: grid;
@@ -6591,6 +6595,16 @@ body {
     padding: 10px;
     gap: 0;
   }
+  .product-category-badge,
+  .featured-products .product-category-badge {
+    font-size: 9px;
+    padding: 3px 7px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100% - 34px);
+  }
   .featured-products .product-info h3 {
     min-height: 0;
     margin: 0;
@@ -6598,7 +6612,8 @@ body {
     line-height: 1.25;
   }
   .featured-products .product-price {
-    margin: 8px 0 10px;
+    margin: auto 0 10px;
+    padding-top: 8px;
     font-size: 15px;
     font-weight: 700;
   }
@@ -6607,7 +6622,7 @@ body {
     flex-direction: column;
     gap: 6px;
     width: 100%;
-    margin-top: auto;
+    margin-top: 0;
   }
   .featured-products .product-add,
   .featured-products .product-customize {
@@ -6845,5 +6860,11 @@ body {
   .modal-image {
     height: 195px;
     max-height: 210px;
+  }
+}
+
+@media (max-width: 420px) {
+  .product-category-badge .product-subcategory-part {
+    display: none;
   }
 }
