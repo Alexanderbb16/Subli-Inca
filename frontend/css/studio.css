@@ -1840,6 +1840,9 @@ body.mug-is-dragging * {
   font-size:7px;
   font-weight:800
 }
+.featured-products .featured-badge {
+  display:none
+}
 .product-info h3 {
   min-height:32px;
   margin:0 0 5px;
