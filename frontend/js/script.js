@@ -3413,7 +3413,22 @@ function guardarPedidoDeCarritoEnLocalStorage(cliente, telefono, total, codigo) 
     return pedido;
 }
 
+function mostrarToastPedido(mensaje, tipo = "success") {
+    document.querySelector(".cart-toast")?.remove();
+    const toast = document.createElement("div");
+    toast.className = `cart-toast ${tipo === "error" ? "is-error" : "is-success"}`;
+    toast.setAttribute("role", tipo === "error" ? "alert" : "status");
+    toast.textContent = mensaje;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add("is-visible"));
+    window.setTimeout(() => {
+        toast.classList.remove("is-visible");
+        window.setTimeout(() => toast.remove(), 220);
+    }, 4500);
+}
+
 btnFinalizarPedido?.addEventListener("click", async function () {
+    if (btnFinalizarPedido.disabled) return;
 
     if (carrito.length === 0) {
 
@@ -3505,8 +3520,7 @@ btnFinalizarPedido?.addEventListener("click", async function () {
         checkoutStatusBanner.replaceChildren();
     }
 
-    let codigoPedido;
-    let guardadoEnServidor = false;
+    let codigoPedido = "";
     btnFinalizarPedido.disabled = true;
     btnFinalizarPedido.setAttribute("aria-busy", "true");
     btnFinalizarPedido.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Registrando pedido...`;
@@ -3533,26 +3547,34 @@ btnFinalizarPedido?.addEventListener("click", async function () {
         });
         if (!response.ok) throw new Error(`El backend respondió (${response.status}).`);
         const savedOrder = await response.json();
-        codigoPedido = String(savedOrder.codigo || "");
+        codigoPedido = String(savedOrder.codigo || "").trim();
         if (!codigoPedido) throw new Error("El backend no devolvió el código del pedido.");
-        guardadoEnServidor = true;
     } catch (error) {
-        console.warn("No se pudo guardar el pedido en el servidor; se usará el respaldo local.", error);
-        codigoPedido = crearCodigoPedidoLocal();
-        if (!guardarPedidoDeCarritoEnLocalStorage(cliente, telefono, totalCompra, codigoPedido)) {
-            if (checkoutStatusBanner) {
-                checkoutStatusBanner.className = "checkout-status-banner is-warning";
-                checkoutStatusBanner.textContent = "No se pudo registrar el pedido en este momento. Inténtalo nuevamente.";
-                checkoutStatusBanner.hidden = false;
-            }
-            return;
+        console.error("No se pudo registrar el pedido en el servidor.", error);
+        const mensajeError = "No se pudo registrar tu pedido en este momento. Tus productos siguen en el carrito; inténtalo nuevamente.";
+        if (checkoutStatusBanner) {
+            checkoutStatusBanner.className = "checkout-status-banner is-warning";
+            checkoutStatusBanner.textContent = mensajeError;
+            checkoutStatusBanner.hidden = false;
         }
+        mostrarToastPedido(mensajeError, "error");
+        return;
     } finally {
         if (timeoutId !== null) window.clearTimeout(timeoutId);
         btnFinalizarPedido.disabled = false;
         btnFinalizarPedido.removeAttribute("aria-busy");
         btnFinalizarPedido.innerHTML = etiquetaOriginalBoton;
     }
+
+    // Limpieza automática del carrito tras registro exitoso (HTTP 200/201)
+    carrito.splice(0, carrito.length);
+    actualizarContadorCarrito();
+    try {
+        localStorage.removeItem(CLAVE_CARRITO);
+    } catch (storageError) {
+        console.warn("No se pudo limpiar el carrito en localStorage.", storageError);
+    }
+    mostrarCarrito();
 
     let mensajeWhatsapp = "Hola, quiero realizar un pedido en *SUBLI-INCA*:\n\n";
     mensajeWhatsapp += `🧾 *Código de pedido:* #${codigoPedido}\n`;
@@ -3570,27 +3592,9 @@ btnFinalizarPedido?.addEventListener("click", async function () {
     }
     mensajeWhatsapp += "Quedo atento(a) para coordinar mi pedido.";
 
-    const resultadoWhatsapp = abrirWhatsAppDirecto(mensajeWhatsapp);
-    const nombreAsesor = resultadoWhatsapp?.asesor?.name || "nuestro equipo";
-
-    if (checkoutStatusBanner) {
-        checkoutStatusBanner.className = `checkout-status-banner ${guardadoEnServidor ? "is-success" : "is-warning"}`;
-        const texto = document.createElement("span");
-        texto.textContent = guardadoEnServidor
-            ? `¡Pedido #${codigoPedido} registrado! Te atenderá ${nombreAsesor} por WhatsApp.`
-            : `Pedido #${codigoPedido} guardado en respaldo local (sin respuesta del servidor). Te atenderá ${nombreAsesor} por WhatsApp.`;
-        checkoutStatusBanner.appendChild(texto);
-        if (resultadoWhatsapp?.url) {
-            const enlace = document.createElement("a");
-            enlace.href = resultadoWhatsapp.url;
-            enlace.target = "_blank";
-            enlace.rel = "noopener noreferrer";
-            enlace.className = "checkout-status-link";
-            enlace.textContent = `Abrir chat con ${nombreAsesor} ↗`;
-            checkoutStatusBanner.appendChild(enlace);
-        }
-        checkoutStatusBanner.hidden = false;
-    }
+    cerrarPanelCarrito();
+    mostrarToastPedido(`¡Pedido #${codigoPedido} registrado! Redirigiendo a WhatsApp...`, "success");
+    abrirWhatsAppDirecto(mensajeWhatsapp);
 
 });
 
