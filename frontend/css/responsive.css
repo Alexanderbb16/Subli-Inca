@@ -1,0 +1,767 @@
+/* ============================================================================
+   SUBLI-INCA — Hoja de estilos responsive dedicada (móvil: 360px - 768px)
+   Cargada al final del <head> para sobrescribir únicamente vistas móviles
+   sin alterar el diseño de escritorio en studio.css / admin.css / login.css.
+   ============================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    font-size: clamp(13px, 3.5vw, 14px);
+  }
+
+  /* --------------------------------------------------------------------------
+     1. HEADER, NAVEGACIÓN Y BUSCADOR (TIENDA PÚBLICA)
+     -------------------------------------------------------------------------- */
+  .site-header {
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 14px 10px;
+    gap: 8px 10px;
+  }
+  .brand-lockup:before {
+    inset: -8px -14px;
+  }
+  .brand-lockup img {
+    width: clamp(132px, 38vw, 158px);
+    height: auto;
+    max-height: 44px;
+  }
+  .mobile-menu-toggle {
+    width: 36px;
+    height: 36px;
+  }
+  .main-nav {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding-top: 4px;
+  }
+  .main-nav a {
+    font-size: 13px;
+    padding: 6px 2px;
+  }
+  .nav-dropdown-menu {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    left: 0;
+    right: 0;
+  }
+  .header-actions {
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+  .search-box {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 auto;
+    height: 38px;
+    padding: 0 10px;
+  }
+  .search-box input {
+    min-width: 0;
+    font-size: 13px;
+  }
+  .live-search-dropdown {
+    width: 100%;
+    max-width: 100%;
+    left: 0;
+    right: 0;
+  }
+  .btn-carrito {
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    flex-shrink: 0;
+  }
+
+  /* --------------------------------------------------------------------------
+     2. PORTADA (HERO): MACHU PICCHU + VITRINA DE PRODUCTOS EN FLUJO NORMAL
+     -------------------------------------------------------------------------- */
+  .hero {
+    min-height: 0;
+    padding: 16px 12px 22px;
+    gap: 0;
+  }
+  .hero::after {
+    background-position: 78% center;
+    background-size: cover;
+  }
+  .hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(9, 8, 7, 0.86) 0%,
+      rgba(9, 8, 7, 0.54) 52%,
+      rgba(9, 8, 7, 0.74) 100%
+    );
+  }
+  .hero-gold-ornaments {
+    opacity: 0.2;
+  }
+  .hero-copy {
+    width: 100%;
+    max-width: 100%;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: linear-gradient(
+      180deg,
+      rgba(10, 9, 8, 0.6) 0%,
+      rgba(10, 9, 8, 0.42) 100%
+    );
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(21px, 5.8vw, 30px);
+    line-height: 1.12;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+  }
+  .hero h1 em {
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.78));
+  }
+  .hero-description {
+    font-size: clamp(12px, 3.2vw, 13px);
+    line-height: 1.42;
+    color: #f3ece2;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+  }
+  .hero-cta-group {
+    margin-top: 12px;
+    gap: 7px;
+    align-items: center;
+  }
+  .hero-cta-primary,
+  .hero-cta-secondary {
+    width: 100%;
+    max-width: 320px;
+    margin-inline: auto;
+    min-height: 35px;
+    padding: 7px 13px;
+    font-size: clamp(11px, 3vw, 12px);
+    gap: 6px;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .hero-cta-primary:active,
+  .hero-cta-secondary:active {
+    transform: scale(0.97);
+  }
+  .hero-showcase {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 270px;
+    min-height: 0;
+    margin: 16px auto 0;
+  }
+  .hero-vitrina-stage {
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding-bottom: 0;
+  }
+  .hero-vitrina {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 270px;
+    height: auto;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  /* --------------------------------------------------------------------------
+     3. CATEGORÍAS (CUADRÍCULA 4x2 UNIFORME CON MICRO-INTERACCIONES)
+     -------------------------------------------------------------------------- */
+  .category-dock-shell {
+    width: calc(100% - 18px);
+    max-width: 100%;
+    margin: 12px auto 20px;
+  }
+  .category-dock-nav {
+    display: none !important;
+  }
+  .category-dock {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+    padding: 8px;
+    overflow: visible;
+    border-radius: 16px;
+  }
+  .category-card {
+    flex: none;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 68px;
+    padding: 8px 4px;
+    gap: 5px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .category-card:active {
+    transform: scale(0.97);
+  }
+  .category-card.is-active,
+  .category-card.active {
+    border-width: 1px !important;
+    box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.55), 0 6px 16px rgba(217, 155, 22, 0.28) !important;
+  }
+  .category-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .category-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .category-label {
+    font-size: clamp(9.5px, 2.6vw, 11px);
+    line-height: 1.15;
+  }
+  .category-label small {
+    display: none;
+  }
+
+  /* --------------------------------------------------------------------------
+     4. SECCIONES 3D Y ANTES / DESPUÉS (1 COLUMNA CENTRADA Y FLUIDA AL TACTO)
+     -------------------------------------------------------------------------- */
+  .showcase-pair {
+    width: calc(100% - 18px);
+    max-width: 100%;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 0 auto 24px;
+  }
+  .feature-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 0;
+  }
+  .explore-3d .spin-studio {
+    position: relative;
+    inset: auto;
+    left: auto;
+    order: 1;
+    width: 100%;
+    height: 190px;
+    touch-action: pan-y;
+  }
+  .explore-3d .spin-controls {
+    left: 12px;
+    right: 12px;
+    bottom: 8px;
+    align-items: flex-end;
+  }
+  .explore-3d .spin-hint {
+    margin-right: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15, 13, 11, 0.72);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    font-size: 9px;
+  }
+  .explore-3d .spin-status {
+    right: 12px;
+    left: 12px;
+    text-align: center;
+    max-width: none;
+  }
+  .explore-3d .feature-copy,
+  .comparison-card .feature-copy {
+    order: 2;
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .feature-copy h2 {
+    margin: 8px 0 5px;
+    font-size: clamp(19px, 5.2vw, 23px);
+    line-height: 1.15;
+  }
+  .feature-copy h2 br,
+  .feature-copy p br {
+    display: none;
+  }
+  .feature-copy p {
+    max-width: 300px;
+    margin: 0 0 10px;
+    font-size: 12px;
+  }
+  .comparison-card .mug-comparison {
+    position: relative;
+    inset: auto;
+    order: 1;
+    width: 100%;
+    height: 185px;
+    touch-action: pan-y;
+  }
+  .comparison-card .mug-comparison .mug-range {
+    touch-action: pan-y;
+  }
+  .comparison-card .mug-comparison:after {
+    display: none;
+  }
+  .comparison-cta,
+  .explore-3d .button-outline-gold {
+    min-height: 34px;
+    padding: 7px 14px;
+    font-size: 11.5px;
+  }
+
+  /* --------------------------------------------------------------------------
+     5. CATÁLOGO, FILTROS Y TARJETAS DE PRODUCTOS (2 COLUMNAS CUADRADAS)
+     -------------------------------------------------------------------------- */
+  .products {
+    padding: 14px 12px 30px;
+  }
+  .section-title-row h2,
+  .featured-products .section-title-row h2 {
+    font-size: clamp(20px, 5.4vw, 25px);
+    line-height: 1.18;
+  }
+  .catalog-filters,
+  .subcategory-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 8px;
+    scrollbar-width: none;
+  }
+  .catalog-filters::-webkit-scrollbar,
+  .subcategory-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .catalog-filter,
+  .subcategory-filter {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .product-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .product-image {
+    aspect-ratio: 1 / 1;
+    padding: 8px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .product-info {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 6px;
+  }
+  .product-info h3 {
+    font-size: clamp(11.5px, 3.2vw, 13px);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+  }
+  .product-price {
+    font-size: clamp(13.5px, 3.8vw, 15px);
+  }
+  .product-actions {
+    margin-top: auto;
+    gap: 6px;
+  }
+  .product-add,
+  .product-customize {
+    min-height: 36px;
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+
+  /* --------------------------------------------------------------------------
+     6. VISTA RÁPIDA (QUICK VIEW) Y CARRITO AL 100% SIN CORTES
+     -------------------------------------------------------------------------- */
+  .cart-modal,
+  .wishlist-modal,
+  .product-modal {
+    padding: 0;
+  }
+  .cart-modal-content,
+  .wishlist-modal-content,
+  .product-modal-content,
+  .modal-content {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .quickview-header {
+    flex-shrink: 0;
+    padding: 11px 14px;
+  }
+  .quickview-header h2 {
+    font-size: 15.5px;
+  }
+  .quickview-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px 14px 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .quickview-visual {
+    gap: 8px;
+  }
+  .gallery-main {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+  }
+  .modal-image {
+    width: 100%;
+    height: 210px;
+    min-height: 170px;
+    max-height: 220px;
+    aspect-ratio: auto;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  .modal-image img {
+    width: 100%;
+    height: 100%;
+    max-height: 220px;
+    object-fit: cover;
+  }
+  .modal-info {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+    gap: 8px;
+  }
+  .modal-product-summary,
+  .modal-pricing {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+  .modal-info h2 {
+    font-size: clamp(17px, 4.6vw, 20px);
+    line-height: 1.22;
+  }
+  .modal-price {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .modal-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-top: 8px;
+    padding: 10px 0 calc(12px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #e8ded0;
+  }
+  .quickview-trust-bar {
+    flex-shrink: 0;
+  }
+  .cart-header {
+    flex-shrink: 0;
+  }
+  .cart-items {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cart-footer {
+    flex-shrink: 0;
+    max-height: 58dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+  }
+  .checkout-customer-fields {
+    grid-template-columns: 1fr;
+  }
+  .cart-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 18px;
+    max-width: none;
+    font-size: 12.5px;
+  }
+
+  /* --------------------------------------------------------------------------
+     7. PANEL ADMINISTRATIVO (admin.html): MENÚ COLAPSABLE + 1 COLUMNA
+     -------------------------------------------------------------------------- */
+  .admin-app {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .admin-main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: min(290px, 86vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 16px 0 40px rgba(0, 0, 0, 0.55);
+  }
+  body.sidebar-open .admin-sidebar {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    z-index: 55;
+  }
+  .mobile-menu-button {
+    display: grid !important;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+  }
+  .admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: auto;
+    min-height: 58px;
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .global-search {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .admin-content,
+  .admin-view {
+    padding: 14px 12px 24px;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .view-header,
+  .section-head,
+  .panel-header,
+  .toolbar,
+  .filters-row,
+  .orders-toolbar,
+  .products-toolbar,
+  .inventory-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .view-header h1,
+  .view-header h2,
+  .admin-view h1 {
+    font-size: clamp(19px, 5.2vw, 24px);
+    line-height: 1.2;
+  }
+  .kpi-grid,
+  .dashboard-grid,
+  .orders-grid,
+  .orders-cards-grid,
+  .admin-products-grid,
+  .inventory-grid,
+  .clients-grid,
+  .designs-grid,
+  .reports-grid,
+  .settings-grid,
+  .stats-grid,
+  .summary-grid,
+  .form-grid,
+  .modal-form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+  .admin-card,
+  .panel-card,
+  .order-card,
+  .product-admin-card,
+  .inventory-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .table-scroll,
+  .table-wrap,
+  .orders-table-wrap,
+  .sales-table-wrap,
+  .inventory-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-modal-dialog,
+  .modal-dialog,
+  .drawer-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 94dvh;
+    border-radius: 14px 14px 0 0;
+  }
+}
+
+/* ============================================================================
+   AJUSTES FINOS PARA PANTALLAS COMPACTAS (<= 480px)
+   ============================================================================ */
+@media (max-width: 480px) {
+  .site-header {
+    padding: 8px 12px 10px;
+  }
+  .cart-word {
+    display: none;
+  }
+  .hero {
+    padding: 14px 12px 20px;
+  }
+  .hero-copy {
+    padding: 10px 12px;
+  }
+  .hero-cta-group {
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+    gap: 6px;
+  }
+  .hero-cta-primary,
+  .hero-cta-secondary {
+    width: 100%;
+    max-width: 320px;
+    margin-inline: auto;
+    min-height: 34px;
+    justify-content: center;
+    padding: 7px 12px;
+  }
+  .category-dock {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    padding: 7px;
+  }
+  .category-card {
+    min-height: 64px;
+    padding: 7px 3px;
+    gap: 4px;
+  }
+  .category-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .category-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .explore-3d .spin-studio {
+    height: 175px;
+  }
+  .comparison-card .mug-comparison {
+    height: 170px;
+  }
+  .products {
+    padding: 12px 10px 26px;
+  }
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .product-image {
+    padding: 6px;
+  }
+  .product-info {
+    padding: 8px;
+  }
+  .product-add,
+  .product-customize {
+    min-height: 34px;
+    padding: 6px 6px;
+    font-size: 10.5px;
+  }
+  .quickview-body {
+    padding: 10px 12px 14px;
+  }
+  .modal-image {
+    height: 195px;
+    max-height: 210px;
+  }
+  .login-page {
+    padding: 14px 12px;
+  }
+  .login-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 24px 18px 20px;
+    border-radius: 16px;
+  }
+  .login-logo-img {
+    width: clamp(128px, 38vw, 148px);
+  }
+  .login-card-header h1 {
+    font-size: clamp(20px, 6vw, 24px);
+  }
+  .admin-topbar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .admin-content,
+  .admin-view {
+    padding: 12px 10px 22px;
+  }
+}
