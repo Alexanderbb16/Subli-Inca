@@ -524,11 +524,15 @@
     touch-action: pan-y;
     overscroll-behavior-y: contain;
   }
+  .explore-3d .spin-arrows {
+    pointer-events: none;
+  }
   .explore-3d .spin-controls {
     left: 12px;
     right: 12px;
     bottom: 8px;
     align-items: flex-end;
+    pointer-events: none;
   }
   .explore-3d .spin-hint {
     margin-right: 0;
@@ -537,6 +541,7 @@
     background: rgba(15, 13, 11, 0.72);
     border: 1px solid rgba(251, 191, 36, 0.28);
     font-size: 9px;
+    pointer-events: none;
   }
   .explore-3d .spin-status {
     right: 12px;

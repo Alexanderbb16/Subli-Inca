@@ -272,7 +272,7 @@ export function mountMugViewer(studio) {
         dampingFactor: 0.08,
         minPolarAngle: Math.PI * 0.22,
         maxPolarAngle: Math.PI * 0.49,
-        polarAngle: Math.PI * 0.43
+        polarAngle: Math.PI * 0.44
     };
     let cameraDistance = 5.4;
 
@@ -307,23 +307,19 @@ export function mountMugViewer(studio) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
-    const interactiveTargets = [mug, pedestal];
-    const isTouchOnMugOrPedestal = touch => {
+    const isTouchOnMug = touch => {
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return false;
         pointerNdc.x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
         pointerNdc.y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointerNdc, camera);
-        return raycaster.intersectObjects(interactiveTargets, true).length > 0;
+        return raycaster.intersectObject(mug, true).length > 0;
     };
 
     let activePointer = null;
     let isDraggingMug = false;
-    let touchDampingActive = false;
-    let touchPrevX = 0;
-    let touchPrevY = 0;
-    let targetRotationY = mug.rotation.y;
-    let targetPolarAngle = controls.polarAngle;
+    let lastTouchX = 0;
+    let lastTouchY = 0;
     let previousX = 0;
     let previousY = 0;
     let velocityY = 0;
@@ -332,7 +328,6 @@ export function mountMugViewer(studio) {
 
     studio.addEventListener("pointerdown", event => {
         if (event.pointerType === "touch") return;
-        touchDampingActive = false;
         activePointer = event.pointerId;
         studio.classList.add("is-dragging");
         document.body.classList.add("mug-is-dragging");
@@ -348,8 +343,6 @@ export function mountMugViewer(studio) {
         const deltaY = event.clientY - previousY;
         mug.rotation.y += deltaX * .012;
         controls.polarAngle = THREE.MathUtils.clamp(controls.polarAngle - deltaY * .006, controls.minPolarAngle, controls.maxPolarAngle);
-        targetRotationY = mug.rotation.y;
-        targetPolarAngle = controls.polarAngle;
         updateCameraPosition();
         velocityY = deltaX * .0012;
         velocityPolar = -deltaY * .0005;
@@ -372,17 +365,14 @@ export function mountMugViewer(studio) {
     canvas.addEventListener("touchstart", event => {
         if (!event.touches || event.touches.length !== 1) return;
         const touch = event.touches[0];
-        if (!isTouchOnMugOrPedestal(touch)) {
+        if (!isTouchOnMug(touch)) {
             isDraggingMug = false;
             return;
         }
         event.preventDefault();
         isDraggingMug = true;
-        touchDampingActive = true;
-        touchPrevX = touch.clientX;
-        touchPrevY = touch.clientY;
-        targetRotationY = mug.rotation.y;
-        targetPolarAngle = controls.polarAngle;
+        lastTouchX = touch.clientX;
+        lastTouchY = touch.clientY;
         velocityY = 0;
         velocityPolar = 0;
         lastInteraction = performance.now();
@@ -394,16 +384,19 @@ export function mountMugViewer(studio) {
         if (!isDraggingMug || !event.touches || event.touches.length !== 1) return;
         event.preventDefault();
         const touch = event.touches[0];
-        const stepX = touch.clientX - touchPrevX;
-        const stepY = touch.clientY - touchPrevY;
-        targetRotationY += stepX * .014;
-        targetPolarAngle = THREE.MathUtils.clamp(
-            targetPolarAngle - stepY * .008,
+        const deltaX = touch.clientX - lastTouchX;
+        const deltaY = touch.clientY - lastTouchY;
+        mug.rotation.y += deltaX * .014;
+        controls.polarAngle = THREE.MathUtils.clamp(
+            controls.polarAngle - deltaY * .011,
             controls.minPolarAngle,
             controls.maxPolarAngle
         );
-        touchPrevX = touch.clientX;
-        touchPrevY = touch.clientY;
+        updateCameraPosition();
+        lastTouchX = touch.clientX;
+        lastTouchY = touch.clientY;
+        velocityY = 0;
+        velocityPolar = 0;
         lastInteraction = performance.now();
     }, { passive: false });
 
@@ -459,22 +452,7 @@ export function mountMugViewer(studio) {
         const elapsed = Math.min((now - previousFrame) / 16.67, 2);
         previousFrame = now;
 
-        if (touchDampingActive) {
-            const damp = controls.enableDamping ? 1 - Math.pow(1 - controls.dampingFactor, elapsed) : 1;
-            const diffY = targetRotationY - mug.rotation.y;
-            const diffPolar = targetPolarAngle - controls.polarAngle;
-            mug.rotation.y += diffY * damp;
-            if (Math.abs(diffPolar) > 1e-5) {
-                controls.polarAngle += diffPolar * damp;
-                updateCameraPosition();
-            }
-            if (!isDraggingMug && Math.abs(diffY) < 1e-4 && Math.abs(diffPolar) < 1e-4) {
-                mug.rotation.y = targetRotationY;
-                controls.polarAngle = targetPolarAngle;
-                updateCameraPosition();
-                touchDampingActive = false;
-            }
-        } else if (activePointer === null && !isDraggingMug) {
+        if (activePointer === null && !isDraggingMug) {
             mug.rotation.y += velocityY * elapsed;
             if (Math.abs(velocityPolar) > 1e-5) {
                 controls.polarAngle = THREE.MathUtils.clamp(controls.polarAngle + velocityPolar * elapsed, controls.minPolarAngle, controls.maxPolarAngle);
