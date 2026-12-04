@@ -266,7 +266,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     2. PORTADA (HERO): MACHU PICCHU ALEJADO + BODEGÓN COMPLETO A LA DERECHA
+     2. PORTADA (HERO): FONDO VERTICAL NOCTURNO + BODEGÓN COMPLETO A LA DERECHA
      -------------------------------------------------------------------------- */
   .hero {
     min-height: 0;
@@ -275,34 +275,18 @@
     padding-bottom: 0 !important;
     gap: 0;
     background-color: #0b0b0c;
+    background-image: linear-gradient(to bottom, rgba(11, 11, 12, 0.4), rgba(11, 11, 12, 0.9)), url("../assets/hero-bg-mobile.jpg");
+    background-size: cover;
+    background-position: left bottom;
+    background-repeat: no-repeat;
     overflow-x: clip !important;
     overflow-y: visible !important;
   }
-  .hero::after {
-    top: 0;
-    bottom: 0;
-    height: 100%;
-    background-position: 56% bottom;
-    background-size: cover;
-    background-repeat: no-repeat;
-    filter: brightness(0.72) saturate(0.8);
-  }
-  .hero::before {
-    top: 0;
-    bottom: 0;
-    height: 100%;
-    z-index: 1;
-    background:
-      linear-gradient(
-        180deg,
-        rgba(9, 8, 7, 0.84) 0%,
-        rgba(9, 8, 7, 0.56) 44%,
-        rgba(9, 8, 7, 0.22) 78%,
-        rgba(9, 8, 7, 0.34) 100%
-      );
-  }
+  .hero::before,
+  .hero::after,
   .hero-gold-ornaments {
-    opacity: 0.16;
+    display: none;
+    content: none;
   }
   .hero-copy {
     width: 100%;

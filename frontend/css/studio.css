@@ -6113,27 +6113,22 @@ body {
     flex-shrink: 0;
   }
 
-  /* Hero con fondo de Machu Picchu visible y escaparate de productos en flujo normal */
+  /* Hero móvil con fondo vertical nocturno de Machu Picchu */
   .hero {
     min-height: 0;
-    padding: 16px 12px 22px;
+    padding: 16px 12px 0;
     gap: 0;
-  }
-  .hero::after {
-    background-position: 56% bottom;
+    background-color: #0b0b0c;
+    background-image: linear-gradient(to bottom, rgba(11, 11, 12, 0.4), rgba(11, 11, 12, 0.9)), url("../assets/hero-bg-mobile.jpg");
     background-size: cover;
-    filter: brightness(0.72) saturate(0.8);
+    background-position: left bottom;
+    background-repeat: no-repeat;
   }
-  .hero::before {
-    background: linear-gradient(
-      180deg,
-      rgba(9, 8, 7, 0.86) 0%,
-      rgba(9, 8, 7, 0.54) 52%,
-      rgba(9, 8, 7, 0.74) 100%
-    );
-  }
+  .hero::before,
+  .hero::after,
   .hero-gold-ornaments {
-    opacity: 0.2;
+    display: none;
+    content: none;
   }
   .hero-copy {
     padding: 11px 13px;
