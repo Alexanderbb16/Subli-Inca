@@ -8147,9 +8147,26 @@ body.qv-open > .wishlist-floating-button {
   }
   .navidad-theme-active #navidad-garland {
     top: 4px;
-    height: 34px;
-    z-index: 1;
+    height: 36px;
+    z-index: 2;
+    opacity: 0.95 !important;
+    filter: saturate(1.35) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
     pointer-events: none;
+  }
+  .navidad-theme-active .navidad-bulb-led.is-gold {
+    --bulb-color: #FFD700;
+    --bulb-deep: #B45309;
+    --bulb-glow: 0 0 12px 4px rgba(255, 200, 0, 0.95);
+  }
+  .navidad-theme-active .navidad-bulb-led.is-ruby {
+    --bulb-color: #EF4444;
+    --bulb-deep: #991B1B;
+    --bulb-glow: 0 0 12px 4px rgba(239, 68, 68, 0.92);
+  }
+  .navidad-theme-active .navidad-bulb-led.is-pearl {
+    --bulb-color: #22C55E;
+    --bulb-deep: #15803D;
+    --bulb-glow: 0 0 12px 4px rgba(34, 197, 94, 0.88);
   }
   .navidad-theme-active #navidad-snow-particles {
     z-index: 1 !important;
@@ -8174,7 +8191,8 @@ body.qv-open > .wishlist-floating-button {
   }
   .navidad-theme-active .navidad-corner-ornament {
     z-index: 1 !important;
-    opacity: 0.5;
+    opacity: 0.95 !important;
+    filter: saturate(1.35) drop-shadow(0 3px 6px rgba(127, 29, 29, 0.28));
     pointer-events: none;
   }
   .navidad-theme-active > .section-title-row,
