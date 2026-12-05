@@ -8524,6 +8524,61 @@ body {
     font-size: 20px;
     line-height: 1.15;
   }
+  .reports-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 12px;
+  }
+  .reports-kpi-grid .sales-kpi-card,
+  .reports-kpi-grid .report-kpi-card {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 12px;
+    min-height: 0;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .reports-kpi-grid .report-kpi-card:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+  .reports-kpi-grid .sales-kpi-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    width: 100%;
+  }
+  .reports-kpi-grid .sales-kpi-label {
+    font-size: 10px;
+    line-height: 1.25;
+    white-space: normal;
+    word-break: break-word;
+    flex: 1;
+    min-width: 0;
+  }
+  .reports-kpi-grid .sales-kpi-icon {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+  .reports-kpi-grid .sales-kpi-value,
+  .reports-kpi-grid .report-kpi-value {
+    font-size: 18px;
+    line-height: 1.15;
+  }
+  .reports-kpi-grid .report-profit-row {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
   #admin-productos-container.product-grid,
   .product-grid {
     display: grid !important;
