@@ -4428,30 +4428,58 @@ document.addEventListener("click", event => {
 
 /* ==========================================================================
    Scroll suave desde el CTA "Elegir producto →" del banner hacia #catalogo-completo
-   Descuenta dinámicamente la altura real del header fijo superior
+   Evita conflictos con html { scroll-behavior: smooth } y compensa lazy-loading
    ========================================================================== */
 (function initBannerCatalogScroll() {
     const bannerCatalogLink = document.querySelector('.textile-banner a[href="#catalogo-completo"]');
     if (!bannerCatalogLink) return;
+
+    let verifyTimer = null;
+    let restoreTimer = null;
 
     bannerCatalogLink.addEventListener("click", event => {
         const catalogo = document.getElementById("catalogo-completo");
         if (!catalogo) return;
 
         event.preventDefault();
-        const header = document.querySelector("header.site-header");
-        const headerHeight = header ? header.getBoundingClientRect().height : 96;
-        const targetTop = Math.max(
-            0,
-            catalogo.getBoundingClientRect().top + window.scrollY - headerHeight - 12
-        );
+        event.stopPropagation();
+
+        if (verifyTimer) window.clearTimeout(verifyTimer);
+        if (restoreTimer) window.clearTimeout(restoreTimer);
+
         const prefersReducedMotion =
             typeof window.matchMedia === "function" &&
             window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const behavior = prefersReducedMotion ? "auto" : "smooth";
 
-        window.scrollTo({
-            top: targetTop,
-            behavior: prefersReducedMotion ? "auto" : "smooth"
-        });
+        const getHeaderOffset = () => {
+            const header = document.querySelector("header.site-header");
+            return (header ? header.getBoundingClientRect().height : 96) + 12;
+        };
+
+        const scrollToCatalog = () => {
+            const headerOffset = getHeaderOffset();
+            const targetTop = Math.max(
+                0,
+                catalogo.getBoundingClientRect().top + window.scrollY - headerOffset
+            );
+            window.scrollTo({ top: targetTop, behavior });
+        };
+
+        const root = document.documentElement;
+        const prevScrollBehavior = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+
+        scrollToCatalog();
+
+        verifyTimer = window.setTimeout(() => {
+            const headerOffset = getHeaderOffset();
+            if (Math.abs(catalogo.getBoundingClientRect().top - headerOffset) > 16) {
+                scrollToCatalog();
+            }
+            restoreTimer = window.setTimeout(() => {
+                root.style.scrollBehavior = prevScrollBehavior;
+            }, 400);
+        }, 450);
     });
 })();
