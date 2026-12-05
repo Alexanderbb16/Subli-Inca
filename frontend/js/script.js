@@ -4425,20 +4425,3 @@ document.addEventListener("click", event => {
 
     targets.forEach(target => observer.observe(target));
 })();
-
-/* ==========================================================================
-   Scroll suave único desde el CTA "Elegir producto →" hacia #catalogo-completo
-   ========================================================================== */
-(function initBannerCatalogScroll() {
-    const bannerCatalogLink = document.querySelector('.textile-banner a[href="#catalogo-completo"]');
-    if (!bannerCatalogLink) return;
-
-    bannerCatalogLink.addEventListener("click", event => {
-        const catalogo = document.getElementById("catalogo-completo");
-        if (!catalogo) return;
-
-        event.preventDefault();
-        event.stopPropagation();
-        catalogo.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-})();
