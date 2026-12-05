@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/studio.css?v=184">
+  <link rel="stylesheet" href="css/studio.css?v=185">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/responsive.css?v=74">
+  <link rel="stylesheet" href="css/responsive.css?v=75">
   <script type="importmap">
     {
       "imports": {
@@ -611,8 +611,11 @@
         <p class="eyebrow">TU PEDIDO</p>
         <h2>Carrito de compras</h2>
         <div class="cart-header-meta">
-          <span class="cart-units-chip"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><strong id="carrito-unidades-header">0</strong> unidades</span>
-          <button type="button" class="cart-clear-button" id="btn-vaciar-carrito" hidden><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Vaciar</button>
+          <span class="cart-units-chip"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><strong id="carrito-unidades-header">0</strong> <span id="carrito-unidades-label">unidades</span></span>
+          <div class="cart-header-actions-row">
+            <button type="button" class="cart-continue-link" id="btn-seguir-comprando">← Seguir comprando</button>
+            <button type="button" class="cart-clear-button" id="btn-vaciar-carrito" hidden><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Vaciar</button>
+          </div>
         </div>
       </div>
       <div class="cart-items" id="carrito-productos" aria-live="polite" hidden></div>
@@ -653,12 +656,14 @@
             <button type="button" class="cart-payment-pill" data-payment="Transferencia" aria-pressed="false">Transferencia</button>
           </div>
         </div>
-        <div class="cart-summary">
-          <p>Unidades: <strong id="carrito-unidades">0</strong></p>
-          <p class="cart-total">Total: <strong id="carrito-total">S/ 0.00</strong></p>
+        <div class="cart-sticky-cta">
+          <div class="cart-summary">
+            <p>Unidades: <strong id="carrito-unidades">0</strong></p>
+            <p class="cart-total">Total: <strong id="carrito-total">S/ 0.00</strong></p>
+          </div>
+          <div class="checkout-status-banner" id="checkout-status-banner" role="status" aria-live="polite" hidden></div>
+          <button type="button" class="button button-gold checkout-button" id="btn-finalizar-pedido"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Realizar pedido por WhatsApp</button>
         </div>
-        <div class="checkout-status-banner" id="checkout-status-banner" role="status" aria-live="polite" hidden></div>
-        <button type="button" class="button button-gold checkout-button" id="btn-finalizar-pedido"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Realizar pedido por WhatsApp</button>
       </div>
     </div>
   </div>
@@ -690,6 +695,6 @@
   </div>
 
   <script src="js/config.js?v=16" defer></script>
-  <script src="js/script.js?v=134" defer></script>
+  <script src="js/script.js?v=135" defer></script>
 </body>
 </html>

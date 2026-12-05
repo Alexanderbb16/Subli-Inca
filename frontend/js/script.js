@@ -3296,6 +3296,10 @@ const carritoTotal =
 
 const carritoUnidadesHeader =
     document.getElementById("carrito-unidades-header");
+const carritoUnidadesLabel =
+    document.getElementById("carrito-unidades-label");
+const cartContinueButton =
+    document.getElementById("btn-seguir-comprando");
 
 const carritoVacio =
     document.getElementById("cart-empty-state");
@@ -3410,6 +3414,13 @@ cartCatalogButton?.addEventListener("click", function () {
     catalogo?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+cartContinueButton?.addEventListener("click", function () {
+    cerrarPanelCarrito();
+    const catalogo = document.getElementById("catalogo-completo") ||
+        document.getElementById("productos");
+    catalogo?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
 
 // =====================================================
 // ACTUALIZAR CONTADOR
@@ -3425,6 +3436,9 @@ function actualizarContadorCarrito() {
 
     carritoContador.textContent = unidades;
     carritoUnidadesHeader.textContent = unidades;
+    if (carritoUnidadesLabel) {
+        carritoUnidadesLabel.textContent = unidades === 1 ? "unidad" : "unidades";
+    }
     guardarCarrito();
 
 }
