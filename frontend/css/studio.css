@@ -8423,4 +8423,13 @@ body.qv-open > .wishlist-floating-button {
     border: none !important;
     box-shadow: none !important;
   }
+  .hero-showcase {
+    width: 92%;
+    max-width: 350px;
+    margin: 8px auto 0 !important;
+  }
+  .hero-vitrina {
+    display: block;
+    margin: 0 auto !important;
+  }
 }
