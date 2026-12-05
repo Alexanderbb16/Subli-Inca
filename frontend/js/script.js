@@ -1075,6 +1075,22 @@ function actualizarAmbientacionOfertas(activar) {
     seccionCatalogo?.classList.toggle("ofertas-theme-active", activo);
     bannerOfertas?.classList.toggle("is-visible", activo);
     renderizarParticulasOfertas(activo);
+
+    const catalogHeading = seccionCatalogo?.querySelector(".catalog-heading");
+    if (catalogHeading) {
+        const eyebrowEl = catalogHeading.querySelector(".eyebrow");
+        const titleEl = catalogHeading.querySelector("#catalog-title");
+        const subtitleEl = catalogHeading.querySelector("p:not(.eyebrow)");
+        if (activo) {
+            if (eyebrowEl) eyebrowEl.textContent = "PROMOCIONES ACTIVAS";
+            if (titleEl) titleEl.innerHTML = "Ofertas <em>especiales</em>";
+            if (subtitleEl) subtitleEl.textContent = "Descuentos exclusivos por tiempo limitado.";
+        } else {
+            if (eyebrowEl) eyebrowEl.textContent = "ENCUENTRA TU FAVORITO";
+            if (titleEl) titleEl.innerHTML = "Todo el <em>catálogo</em>";
+            if (subtitleEl) subtitleEl.textContent = "Explora todas las opciones de personalización.";
+        }
+    }
 }
 
 function ocultarBarraOfertas() {

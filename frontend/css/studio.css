@@ -8242,3 +8242,12 @@ body.qv-open > .wishlist-floating-button {
     color: #3D3B37;
   }
 }
+
+/* Indicador limpio de Ofertas (evita botón duplicado "✕ Ver todo") */
+.offers-active-bar {
+  justify-content: center;
+}
+.offers-clear-button,
+#btn-clear-offers {
+  display: none !important;
+}
