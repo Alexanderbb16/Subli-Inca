@@ -922,6 +922,29 @@ function renderizarNieveNavidad(activar) {
     }
 }
 
+function actualizarEncabezadoCatalogo() {
+    const seccionCatalogo = document.getElementById("catalogo-completo");
+    const catalogHeading = seccionCatalogo?.querySelector(".catalog-heading");
+    if (!catalogHeading) return;
+    const eyebrowEl = catalogHeading.querySelector(".eyebrow");
+    const titleEl = catalogHeading.querySelector("#catalog-title");
+    const subtitleEl = catalogHeading.querySelector("p:not(.eyebrow)");
+
+    if (seccionCatalogo.classList.contains("ofertas-theme-active")) {
+        if (eyebrowEl) eyebrowEl.textContent = "PROMOCIONES ACTIVAS";
+        if (titleEl) titleEl.innerHTML = "Ofertas <em>especiales</em>";
+        if (subtitleEl) subtitleEl.textContent = "Descuentos exclusivos por tiempo limitado.";
+    } else if (seccionCatalogo.classList.contains("navidad-theme-active")) {
+        if (eyebrowEl) eyebrowEl.textContent = "EDICIÓN DE TEMPORADA";
+        if (titleEl) titleEl.innerHTML = "Especial <em>Navidad</em>";
+        if (subtitleEl) subtitleEl.textContent = "Regalos personalizados para sorprender en estas fiestas.";
+    } else {
+        if (eyebrowEl) eyebrowEl.textContent = "ENCUENTRA TU FAVORITO";
+        if (titleEl) titleEl.innerHTML = "Todo el <em>catálogo</em>";
+        if (subtitleEl) subtitleEl.textContent = "Explora todas las opciones de personalización.";
+    }
+}
+
 function actualizarAmbientacionNavidad(categoriaSeleccionada = "") {
     const seccionCatalogo = document.getElementById("catalogo-completo");
     const bannerNavidad = document.getElementById("navidad-banner");
@@ -930,6 +953,7 @@ function actualizarAmbientacionNavidad(categoriaSeleccionada = "") {
     bannerNavidad?.classList.toggle("is-visible", activar);
     renderizarGuirnaldaNavidad(activar);
     renderizarNieveNavidad(activar);
+    actualizarEncabezadoCatalogo();
 }
 
 let ultimoModoMovilGuirnalda = window.innerWidth <= 640;
@@ -1019,7 +1043,12 @@ function renderizarProductosFiltradosEnCatalogo(productos, categoriaSeleccionada
         titulo.textContent = "No hay productos disponibles";
         const descripcion = document.createElement("p");
         descripcion.textContent = "Actualmente no tenemos productos disponibles en esta categoría.";
-        estado.append(titulo, descripcion);
+        const btnVerDisponibles = document.createElement("button");
+        btnVerDisponibles.type = "button";
+        btnVerDisponibles.className = "no-products-cta";
+        btnVerDisponibles.textContent = "Ver productos disponibles";
+        btnVerDisponibles.addEventListener("click", () => mostrarCatalogoGeneralPaginado());
+        estado.append(titulo, descripcion, btnVerDisponibles);
         catalogoContainer?.appendChild(estado);
         return;
     }
@@ -1075,22 +1104,7 @@ function actualizarAmbientacionOfertas(activar) {
     seccionCatalogo?.classList.toggle("ofertas-theme-active", activo);
     bannerOfertas?.classList.toggle("is-visible", activo);
     renderizarParticulasOfertas(activo);
-
-    const catalogHeading = seccionCatalogo?.querySelector(".catalog-heading");
-    if (catalogHeading) {
-        const eyebrowEl = catalogHeading.querySelector(".eyebrow");
-        const titleEl = catalogHeading.querySelector("#catalog-title");
-        const subtitleEl = catalogHeading.querySelector("p:not(.eyebrow)");
-        if (activo) {
-            if (eyebrowEl) eyebrowEl.textContent = "PROMOCIONES ACTIVAS";
-            if (titleEl) titleEl.innerHTML = "Ofertas <em>especiales</em>";
-            if (subtitleEl) subtitleEl.textContent = "Descuentos exclusivos por tiempo limitado.";
-        } else {
-            if (eyebrowEl) eyebrowEl.textContent = "ENCUENTRA TU FAVORITO";
-            if (titleEl) titleEl.innerHTML = "Todo el <em>catálogo</em>";
-            if (subtitleEl) subtitleEl.textContent = "Explora todas las opciones de personalización.";
-        }
-    }
+    actualizarEncabezadoCatalogo();
 }
 
 function ocultarBarraOfertas() {
@@ -3242,7 +3256,12 @@ filtrosCatalogo?.addEventListener("click", event => {
                 titulo.textContent = "No hay productos disponibles";
                 const descripcion = document.createElement("p");
                 descripcion.textContent = "Actualmente no tenemos productos disponibles en esta categoría.";
-                estado.append(titulo, descripcion);
+                const btnVerDisponibles = document.createElement("button");
+                btnVerDisponibles.type = "button";
+                btnVerDisponibles.className = "no-products-cta";
+                btnVerDisponibles.textContent = "Ver productos disponibles";
+                btnVerDisponibles.addEventListener("click", () => mostrarCatalogoGeneralPaginado());
+                estado.append(titulo, descripcion, btnVerDisponibles);
                 catalogoContainer.appendChild(estado);
                 return;
             }
