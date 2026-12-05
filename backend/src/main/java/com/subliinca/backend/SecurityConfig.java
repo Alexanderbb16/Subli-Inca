@@ -20,10 +20,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
@@ -51,6 +55,14 @@ public class SecurityConfig {
     @Bean
     public LoginAttemptService loginAttemptService() {
         return new LoginAttemptService();
+    }
+
+    @Bean
+    public AdminTokenService adminTokenService(
+            @Value("${SUBLI_TOKEN_SECRET:}") String tokenSecret,
+            @Value("${SUBLI_ADMIN_PASSWORD:}") String adminPassword) {
+        String effectiveSecret = (tokenSecret != null && !tokenSecret.isBlank()) ? tokenSecret : adminPassword;
+        return new AdminTokenService(effectiveSecret);
     }
 
     @Bean
@@ -163,7 +175,38 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            LoginAttemptService loginAttemptService) throws Exception {
+            LoginAttemptService loginAttemptService,
+            AdminTokenService adminTokenService,
+            UserDetailsService userDetailsService) throws Exception {
+        OncePerRequestFilter bearerTokenAuthFilter = new OncePerRequestFilter() {
+            @Override
+            protected void doFilterInternal(
+                    HttpServletRequest request,
+                    HttpServletResponse response,
+                    FilterChain filterChain) throws ServletException, IOException {
+                if (SecurityContextHolder.getContext().getAuthentication() == null) {
+                    String authHeader = request.getHeader("Authorization");
+                    if (authHeader != null && authHeader.regionMatches(true, 0, "Bearer ", 0, 7)) {
+                        String rawToken = authHeader.substring(7).trim();
+                        adminTokenService.validateAndExtractUsername(rawToken).ifPresent(username -> {
+                            try {
+                                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                                UsernamePasswordAuthenticationToken authentication =
+                                        new UsernamePasswordAuthenticationToken(
+                                                userDetails,
+                                                null,
+                                                userDetails.getAuthorities());
+                                SecurityContextHolder.getContext().setAuthentication(authentication);
+                            } catch (UsernameNotFoundException ignored) {
+                                // Token válido criptográficamente pero usuario ya no existe
+                            }
+                        });
+                    }
+                }
+                filterChain.doFilter(request, response);
+            }
+        };
+
         OncePerRequestFilter loginRateLimitFilter = new OncePerRequestFilter() {
             @Override
             protected void doFilterInternal(
@@ -197,9 +240,17 @@ public class SecurityConfig {
                 .headers(headers -> headers
                         .contentTypeOptions(Customizer.withDefaults())
                         .frameOptions(frame -> frame.deny()))
-                .csrf(csrf -> csrf.ignoringRequestMatchers(request ->
-                        HttpMethod.POST.matches(request.getMethod())
-                                && "/api/pedidos".equals(request.getRequestURI())))
+                .csrf(csrf -> csrf.ignoringRequestMatchers(request -> {
+                    String uri = request.getRequestURI();
+                    if (HttpMethod.POST.matches(request.getMethod())
+                            && ("/api/pedidos".equals(uri) || "/api/auth/token-login".equals(uri))) {
+                        return true;
+                    }
+                    String authHeader = request.getHeader("Authorization");
+                    boolean hasBearer = authHeader != null && authHeader.regionMatches(true, 0, "Bearer ", 0, 7);
+                    return hasBearer && (uri.startsWith("/api/") || "/logout".equals(uri));
+                }))
+                .addFilterBefore(bearerTokenAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
@@ -211,7 +262,7 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/assets/**")
                         .permitAll()
-                        .requestMatchers("/api/auth/csrf", "/api/auth/login")
+                        .requestMatchers("/api/auth/csrf", "/api/auth/login", "/api/auth/token-login")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/*", "/api/configuracion")
                         .permitAll()

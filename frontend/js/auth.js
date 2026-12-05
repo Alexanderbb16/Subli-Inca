@@ -7,9 +7,35 @@
             ? `http://${hostname}:8080`
             : window.SUBLI_API_BASE;
     const loginPath = "/api/auth/login";
+    const tokenLoginPath = "/api/auth/token-login";
+    const AUTH_TOKEN_KEY = "subli_auth_token";
     const safeMethods = ["GET", "HEAD", "OPTIONS", "TRACE"];
     const DEFAULT_TIMEOUT_MS = 30000;
     let csrf = null;
+
+    function getAuthToken() {
+        try {
+            return String(localStorage.getItem(AUTH_TOKEN_KEY) || "").trim();
+        } catch {
+            return "";
+        }
+    }
+
+    function setAuthToken(token) {
+        try {
+            if (token && String(token).trim()) {
+                localStorage.setItem(AUTH_TOKEN_KEY, String(token).trim());
+            } else {
+                localStorage.removeItem(AUTH_TOKEN_KEY);
+            }
+        } catch {
+            // Ignorar si localStorage no está disponible
+        }
+    }
+
+    function clearAuthToken() {
+        setAuthToken("");
+    }
 
     class SubliAuthError extends Error {
         constructor(status, message, { isTimeout = false, isNetwork = false } = {}) {
@@ -73,8 +99,13 @@
     async function request(path, options = {}, csrfRetry = false) {
         const method = (options.method || "GET").toUpperCase();
         const headers = new Headers(options.headers || {});
+        const token = getAuthToken();
 
-        if (!safeMethods.includes(method)) {
+        if (token && path !== tokenLoginPath && path !== loginPath) {
+            headers.set("Authorization", `Bearer ${token}`);
+        }
+
+        if (!safeMethods.includes(method) && !headers.has("Authorization") && path !== tokenLoginPath) {
             if (!csrf) {
                 await refreshCsrfToken();
             }
@@ -89,13 +120,14 @@
             redirect: "error"
         });
 
-        if (response.status === 401 && path !== loginPath) {
+        if (response.status === 401 && path !== loginPath && path !== tokenLoginPath) {
             csrf = null;
+            clearAuthToken();
             redirectToLogin();
             throw new SubliAuthError(401, "La sesión administrativa expiró.");
         }
 
-        if (response.status === 403 && !safeMethods.includes(method)) {
+        if (response.status === 403 && !safeMethods.includes(method) && !headers.has("Authorization")) {
             if (!csrfRetry) {
                 csrf = null;
                 await refreshCsrfToken();
@@ -113,30 +145,49 @@
 
     async function login(username, password) {
         csrf = null;
+        clearAuthToken();
         const normalizedUsername = String(username || "").trim().toLowerCase();
-        const form = new URLSearchParams({ username: normalizedUsername, password });
-        const response = await request(loginPath, {
+        const response = await fetchWithTimeout(`${apiBase}${tokenLoginPath}`, {
             method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: form
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            credentials: "include",
+            redirect: "error",
+            body: JSON.stringify({ username: normalizedUsername, password })
         });
 
         if (response.ok) {
-            await refreshCsrfToken();
+            try {
+                const cloned = response.clone();
+                const data = await cloned.json();
+                if (data && typeof data.token === "string" && data.token.trim()) {
+                    setAuthToken(data.token.trim());
+                }
+            } catch {
+                // Respuesta sin cuerpo JSON
+            }
         }
 
         return response;
     }
 
     async function logout() {
-        const response = await request("/logout", { method: "POST" });
-        csrf = null;
-        return response;
+        try {
+            const response = await request("/logout", { method: "POST" });
+            return response;
+        } finally {
+            csrf = null;
+            clearAuthToken();
+        }
     }
 
     window.SubliAuth = {
         apiBase,
         SubliAuthError,
+        getAuthToken,
+        clearAuthToken,
         login,
         logout,
         refreshCsrfToken,
