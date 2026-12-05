@@ -6771,6 +6771,29 @@ body {
     padding: 26px 16px 20px;
     gap: 20px;
   }
+  .footer-col-brand,
+  .footer-col-links,
+  .footer-social,
+  .footer-contact {
+    border: none !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    padding-top: 0;
+  }
+  .footer-col-brand::before,
+  .footer-col-brand::after,
+  .footer-col-links::before,
+  .footer-col-links::after,
+  .footer-social::before,
+  .footer-social::after,
+  .footer-contact::before,
+  .footer-contact::after {
+    display: none !important;
+    content: none !important;
+  }
+  footer hr {
+    display: none;
+  }
   .footer-nav {
     gap: 8px;
   }
