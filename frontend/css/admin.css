@@ -8630,6 +8630,41 @@ body {
     width: 100%;
     justify-content: center;
   }
+  .sales-panel .panel-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .sales-panel .segmented-control {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sales-panel .segmented-control::-webkit-scrollbar {
+    display: none;
+  }
+  .sales-panel .segmented-control button {
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 6px 10px;
+    flex-shrink: 0;
+  }
+  .sales-panel .chart-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .sales-panel .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    line-height: 1.35;
+    margin-top: 4px;
+  }
   #admin-productos-container.product-grid,
   .product-grid {
     display: grid !important;
