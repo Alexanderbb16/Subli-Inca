@@ -4626,6 +4626,17 @@ function resolveActiveAdminProductCategory(statusFiltered = null) {
         state.productCategory = "";
         return "";
     }
+    const pool = Array.isArray(statusFiltered)
+        ? statusFiltered
+        : state.products.filter(product => matchesProductStatus(product));
+    if (!pool.length) {
+        return state.productCategory || categories[0];
+    }
+    const countsByKey = new Map();
+    pool.forEach(product => {
+        const key = normalizeText(product?.categoria || "");
+        if (key) countsByKey.set(key, (countsByKey.get(key) || 0) + 1);
+    });
     const currentKey = normalizeText(state.productCategory);
     if (currentKey && currentKey !== "todos") {
         const existing = categories.find(name => normalizeText(name) === currentKey);
@@ -4634,14 +4645,6 @@ function resolveActiveAdminProductCategory(statusFiltered = null) {
             return existing;
         }
     }
-    const pool = Array.isArray(statusFiltered)
-        ? statusFiltered
-        : state.products.filter(product => matchesProductStatus(product));
-    const countsByKey = new Map();
-    pool.forEach(product => {
-        const key = normalizeText(product?.categoria || "");
-        if (key) countsByKey.set(key, (countsByKey.get(key) || 0) + 1);
-    });
     const firstWithProducts = categories.find(name => (countsByKey.get(normalizeText(name)) || 0) > 0);
     state.productCategory = firstWithProducts || categories[0];
     state.productSubcategory = "all";
