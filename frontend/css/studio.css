@@ -8434,3 +8434,362 @@ body.qv-open > .wishlist-floating-button {
     transform: translateX(-2.2%) !important;
   }
 }
+
+/* ==========================================================================
+   Modal "Vista rápida": Estética boutique oscura y dorada (60 FPS, sin blur)
+   ========================================================================== */
+.product-modal {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.product-modal .product-modal-content {
+  background: #141418;
+  border: 1px solid rgba(245, 184, 0, 0.3);
+  color: #F8F6F0;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+
+.product-modal:not(.quick-view-navidad) .quickview-header {
+  background: #101014;
+  border-bottom: 1px solid rgba(245, 184, 0, 0.18);
+  color: #F8F6F0;
+}
+
+.product-modal .quickview-header h2 {
+  color: #F8F6F0;
+}
+
+.product-modal .quickview-header h2 i {
+  color: #F5B800;
+}
+
+.product-modal:not(.quick-view-navidad) .quickview-header .modal-close {
+  border-radius: 50%;
+  background: #1C1C22;
+  color: #F8F6F0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.15s ease;
+}
+
+.product-modal:not(.quick-view-navidad) .quickview-header .modal-close:hover,
+.product-modal:not(.quick-view-navidad) .quickview-header .modal-close:active {
+  opacity: 1;
+  background: #25252E;
+  border-color: rgba(245, 184, 0, 0.5);
+  color: #F5B800;
+}
+
+/* Galería elevada y miniaturas con acento dorado */
+.product-modal .quickview-visual {
+  background: #1C1C22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.product-modal .modal-image {
+  background: #141418;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.product-modal .gallery-arrow,
+.product-modal .gallery-favorite {
+  background: #1C1C22;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F8F6F0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.product-modal .gallery-arrow:hover,
+.product-modal .gallery-favorite:hover {
+  background: #25252E;
+  border-color: rgba(245, 184, 0, 0.45);
+  color: #F5B800;
+}
+
+.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
+  background: #141418;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+
+.product-modal #modal-gallery-thumbnails .gallery-thumbnail:hover {
+  border-color: rgba(245, 184, 0, 0.6);
+}
+
+.product-modal #modal-gallery-thumbnails .gallery-thumbnail.is-active {
+  border: 2px solid #F5B800;
+  box-shadow: 0 0 0 2px rgba(245, 184, 0, 0.24);
+}
+
+/* Tipografía, precios y etiquetas sobre fondo oscuro */
+.product-modal .product-highlight-badge {
+  background: #F5B800;
+  color: #111114;
+}
+
+.product-modal .modal-info h2 {
+  color: #F8F6F0;
+}
+
+.product-modal .product-rating {
+  color: #E5C158;
+}
+
+.product-modal .quality-mark {
+  color: #F5B800;
+}
+
+.product-modal .modal-price {
+  color: #FFFFFF;
+}
+
+.product-modal .modal-price-old {
+  color: #8E8E98;
+}
+
+.product-modal .modal-discount-badge {
+  background: #dc2626;
+  color: #FFFFFF;
+}
+
+.product-modal .modal-description {
+  color: #C8C8D0;
+}
+
+.product-modal .modal-order label,
+.product-modal .modal-field-label {
+  color: #E8E6E0;
+}
+
+.product-modal .modal-order label span,
+.product-modal #qv-selected-color-name.is-placeholder,
+.product-modal .modal-color-hint {
+  color: #9A9AA6;
+}
+
+.product-modal #qv-selected-color-name {
+  color: #F8F6F0;
+}
+
+.product-modal .modal-color-swatch {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.product-modal .modal-color-swatch.is-selected {
+  box-shadow: 0 0 0 2px #141418, 0 0 0 4px #F5B800;
+}
+
+/* Opciones / variantes / capacidad */
+.product-modal .variant-pill {
+  background: #1E1E25;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F0EEE8;
+}
+
+.product-modal .variant-pill:hover {
+  border-color: rgba(245, 184, 0, 0.55);
+  background: #262630;
+  color: #FFFFFF;
+}
+
+.product-modal .variant-pill.is-selected {
+  background: #F5B800;
+  border-color: #F5B800;
+  color: #111114;
+  font-weight: 700;
+}
+
+.product-modal .variant-pill.is-selected .variant-check {
+  color: #111114;
+}
+
+/* Personalización opcional */
+.product-modal .customization-details {
+  color: #C8C8D0;
+}
+
+.product-modal .customization-toggle {
+  color: #F5B800;
+}
+
+.product-modal .customization-toggle > span:last-child {
+  color: rgba(245, 184, 0, 0.72);
+}
+
+.product-modal .customization-plus {
+  color: #F5B800;
+}
+
+.product-modal .customization-details.is-open {
+  background: #1A1A20;
+  border-color: rgba(245, 184, 0, 0.28);
+}
+
+.product-modal .customization-details.is-open .customization-toggle {
+  border-bottom-color: rgba(245, 184, 0, 0.2);
+}
+
+.product-modal .modal-info select,
+.product-modal .modal-info input,
+.product-modal .modal-info textarea {
+  background: #1E1E25;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8F6F0;
+}
+
+.product-modal .modal-info textarea::placeholder,
+.product-modal .modal-info input::placeholder {
+  color: #8E8E98;
+}
+
+.product-modal #modal-nota-pedido:focus,
+.product-modal #modal-nota-pedido:focus-visible {
+  border-color: #F5B800;
+  box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.22);
+}
+
+.product-modal .design-dropzone {
+  background: #1E1E25;
+  border: 1px dashed rgba(245, 184, 0, 0.45);
+  color: #E8E6E0;
+}
+
+.product-modal .design-dropzone > i {
+  color: #F5B800;
+}
+
+.product-modal .design-dropzone:hover,
+.product-modal .design-file-input:focus-visible + .design-dropzone {
+  border-color: #F5B800;
+  background: #25252E;
+  outline: 2px solid rgba(245, 184, 0, 0.35);
+}
+
+.product-modal .design-preview {
+  background: #1E1E25;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.product-modal .design-preview span {
+  color: #F8F6F0;
+}
+
+.product-modal .design-preview button {
+  background: #141418;
+  border-color: rgba(245, 184, 0, 0.35);
+  color: #F5B800;
+}
+
+.product-modal .design-status {
+  color: #C8C8D0;
+}
+
+/* Caja de cantidad (- 1 +) */
+.product-modal .quantity-stepper {
+  background: #1E1E25;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.product-modal .quantity-stepper input {
+  background: transparent;
+  color: #FFFFFF;
+}
+
+.product-modal .quantity-step {
+  background: transparent;
+  color: #FFFFFF;
+}
+
+.product-modal .quantity-step:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: #F5B800;
+}
+
+.product-modal .quantity-step:disabled {
+  color: #5E5E68;
+}
+
+/* Botones de acción */
+.product-modal .modal-actions {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.product-modal .modal-add-button {
+  background: #F5B800;
+  border: 1px solid #F5B800;
+  color: #111114;
+  font-weight: 800;
+}
+
+.product-modal .modal-add-button:hover {
+  background: #FFCA28;
+  border-color: #FFCA28;
+}
+
+.product-modal .favorite-secondary {
+  background: #1C1C22;
+  border: 1px solid rgba(245, 184, 0, 0.45);
+  color: #FFFFFF;
+}
+
+.product-modal .favorite-secondary:hover {
+  background: #25252E;
+  border-color: #F5B800;
+}
+
+.product-modal .favorite-secondary[aria-pressed="true"] {
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #FCA5A5;
+}
+
+.product-modal .favorite-secondary[aria-pressed="true"] i {
+  color: #EF4444;
+}
+
+/* Barra inferior de confianza */
+.product-modal .quickview-trust-bar {
+  background: #101014;
+  border-top: 1px solid rgba(245, 184, 0, 0.18);
+}
+
+.product-modal .quickview-trust-bar > div {
+  color: #C8C8D0;
+}
+
+.product-modal .quickview-trust-bar > div + div {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.product-modal .quickview-trust-bar i {
+  color: #F5B800;
+}
+
+@media (min-width: 768px) {
+  .product-modal .gallery-main,
+  .product-modal .modal-image {
+    height: 350px;
+    min-height: 350px;
+    max-height: 350px;
+  }
+  .product-modal #modal-gallery-thumbnails {
+    height: 66px;
+    min-height: 66px;
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .product-modal .product-modal-content {
+    background: #141418;
+    border: 1px solid rgba(245, 184, 0, 0.3);
+  }
+  .product-modal .quickview-visual {
+    padding: 12px 10px 10px;
+  }
+  .product-modal .modal-actions {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}

@@ -1284,10 +1284,10 @@
     height: auto;
     max-height: 85dvh;
     margin-top: 0;
-    background: #ffffff;
+    background: #141418;
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(245, 184, 0, 0.3);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
     transform: translateZ(0);
     will-change: transform;
     display: flex;
@@ -1302,9 +1302,12 @@
     justify-content: space-between;
     padding: 10px 16px;
     min-height: 48px;
+    background: #101014;
+    border-bottom: 1px solid rgba(245, 184, 0, 0.18);
   }
   .quickview-header h2 {
     font-size: 15.5px;
+    color: #F8F6F0;
   }
   .product-modal .quickview-header .modal-close {
     position: static;
@@ -1324,15 +1327,16 @@
     line-height: 1;
     font-size: 18px;
     font-weight: 600;
-    background: rgba(24, 24, 27, 0.08);
-    color: #18181B;
-    border: 1px solid rgba(24, 24, 27, 0.12);
-    transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    background: #1C1C22;
+    color: #F8F6F0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
   .product-modal .quickview-header .modal-close:active {
     transform: scale(0.92);
-    background: #18181B;
-    color: #D4AF37;
+    background: #25252E;
+    border-color: rgba(245, 184, 0, 0.5);
+    color: #F5B800;
   }
   .quickview-body {
     flex: 1 1 auto;
@@ -1355,6 +1359,11 @@
     flex-direction: column;
     align-items: stretch;
     gap: 0;
+    background: #1C1C22;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 12px 10px 10px;
+    box-sizing: border-box;
   }
   .gallery-main {
     width: 232px;
@@ -1373,7 +1382,8 @@
     aspect-ratio: 3 / 4;
     margin: 0 auto;
     padding: 0;
-    background: transparent;
+    background: #141418;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
     box-shadow: none;
     overflow: hidden;
@@ -1413,19 +1423,19 @@
     height: 54px;
     flex: none;
     padding: 0;
-    border: 2px solid #e5e7eb;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
     border-radius: 10px;
     overflow: hidden;
     cursor: pointer;
     touch-action: manipulation;
-    background: transparent;
-    transition: all 0.22s ease;
+    background: #141418;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
   #modal-gallery-thumbnails .gallery-thumbnail.is-active {
-    border: 2.5px solid #D4AF37;
+    border: 2px solid #F5B800;
     transform: scale(1.03);
-    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.28);
-    transition: all 0.22s ease;
+    box-shadow: 0 4px 12px rgba(245, 184, 0, 0.28);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
   #modal-gallery-thumbnails .gallery-thumbnail img {
     width: 100%;
@@ -1529,7 +1539,7 @@
     margin-top: 4px;
     padding: 10px 0 4px;
     background: transparent;
-    border-top: 1px solid #e8ded0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
   .quickview-trust-bar {
     flex-shrink: 0;
