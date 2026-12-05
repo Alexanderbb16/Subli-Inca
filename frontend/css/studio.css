@@ -8415,21 +8415,12 @@ body.qv-open > .wishlist-floating-button {
     box-shadow: none !important;
   }
   .site-header + main {
-    padding-top: 106px;
-    background-color: #000000;
+    padding-top: 104px;
+    background-color: transparent;
   }
   .main-nav:not(.is-open) {
     display: none !important;
     border: none !important;
     box-shadow: none !important;
-  }
-  .hero-showcase {
-    width: 92%;
-    max-width: 350px;
-    margin: 8px auto 0 !important;
-  }
-  .hero-vitrina {
-    display: block;
-    margin: 0 auto !important;
   }
 }
