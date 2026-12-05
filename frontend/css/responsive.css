@@ -959,6 +959,43 @@
   .banner-products img + img {
     margin-left: 0;
   }
+  .footer-upper {
+    background-image: linear-gradient(90deg, rgba(10, 10, 12, 0.86) 0%, rgba(10, 10, 12, 0.58) 55%, rgba(10, 10, 12, 0.28) 100%), url("../assets/footer-machupicchu.webp");
+    background-position: right center;
+    background-size: cover;
+  }
+  .footer-nav {
+    gap: 8px;
+  }
+  .footer-whatsapp-pill {
+    background: rgba(37, 211, 102, 0.14);
+    border: 1px solid rgba(37, 211, 102, 0.45);
+    color: #F5F5F7;
+    padding: 11px 18px;
+    border-radius: 999px;
+  }
+  .footer-whatsapp-pill i {
+    color: #25D366;
+  }
+  .footer-copyright-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-top: 1px solid rgba(212, 175, 55, 0.15);
+    padding-top: 14px;
+    margin-top: 18px;
+    text-align: center;
+  }
+  .footer-copyright-line .footer-inca-rule {
+    display: none;
+  }
+  .footer-copyright-line p {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.45;
+  }
 
   /* --------------------------------------------------------------------------
      6. VISTA RÁPIDA (QUICK VIEW) Y CARRITO AL 100% SIN CORTES
