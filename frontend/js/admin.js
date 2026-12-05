@@ -7662,9 +7662,51 @@ function setSearch(value) {
     renderActiveView();
 }
 
+let adminSidebarScrollY = 0;
+let adminSidebarScrollLocked = false;
+
+function lockAdminBodyScroll() {
+    if (adminSidebarScrollLocked) return;
+    adminSidebarScrollY = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.classList.add("sidebar-open");
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    if (typeof window.matchMedia === "function" && window.matchMedia("(max-width: 768px)").matches) {
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${adminSidebarScrollY}px`;
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+    }
+    adminSidebarScrollLocked = true;
+}
+
+function unlockAdminBodyScroll() {
+    if (!adminSidebarScrollLocked) return;
+    const savedY = adminSidebarScrollY;
+    document.documentElement.classList.remove("sidebar-open");
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    adminSidebarScrollLocked = false;
+    const prevBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
+    window.scrollTo(0, savedY);
+    document.documentElement.style.scrollBehavior = prevBehavior;
+}
+
 function toggleMobileNavigation(open) {
     document.body.classList.toggle("sidebar-open", open);
     document.getElementById("mobile-menu-button").setAttribute("aria-expanded", String(open));
+    if (open) {
+        lockAdminBodyScroll();
+    } else {
+        unlockAdminBodyScroll();
+    }
 }
 
 function closeMobileNavigation() {
@@ -8166,7 +8208,11 @@ document.getElementById("settings-logout").addEventListener("click", () => docum
 document.getElementById("mobile-menu-button").addEventListener("click", () => {
     toggleMobileNavigation(!document.body.classList.contains("sidebar-open"));
 });
-document.getElementById("sidebar-backdrop").addEventListener("click", closeMobileNavigation);
+const sidebarBackdropEl = document.getElementById("sidebar-backdrop");
+sidebarBackdropEl?.addEventListener("click", closeMobileNavigation);
+sidebarBackdropEl?.addEventListener("touchmove", event => {
+    event.preventDefault();
+}, { passive: false });
 document.getElementById("dashboard-range").addEventListener("change", event => {
     state.range = Number(event.target.value);
     document.querySelectorAll("[data-sales-range]").forEach(button => {

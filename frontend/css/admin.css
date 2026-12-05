@@ -8108,6 +8108,11 @@ body {
     min-width: 0;
     overflow-x: hidden;
   }
+  html.sidebar-open,
+  body.sidebar-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
   .admin-sidebar {
     position: fixed;
     top: 0;
@@ -8116,6 +8121,10 @@ body {
     width: min(290px, 86vw);
     height: 100dvh;
     max-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     transform: translateX(-105%);
     transition: transform 0.22s ease;
     box-shadow: 16px 0 40px rgba(0, 0, 0, 0.55);
@@ -8125,6 +8134,8 @@ body {
   }
   .sidebar-backdrop {
     z-index: 55;
+    touch-action: none;
+    overscroll-behavior: contain;
   }
   .mobile-menu-button {
     display: grid !important;

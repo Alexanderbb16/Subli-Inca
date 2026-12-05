@@ -715,6 +715,41 @@ const mainNavElement = document.getElementById("main-nav");
 const navDropdownElement = mainNavElement?.querySelector(".nav-dropdown");
 const navDropdownTrigger = navDropdownElement?.querySelector(".nav-dropdown-trigger");
 
+let mobileMenuScrollY = 0;
+let mobileMenuScrollLocked = false;
+
+function bloquearScrollMenuMovil() {
+    if (mobileMenuScrollLocked) return;
+    mobileMenuScrollY = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    if (typeof window.matchMedia === "function" && window.matchMedia("(max-width: 768px)").matches) {
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${mobileMenuScrollY}px`;
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+    }
+    mobileMenuScrollLocked = true;
+}
+
+function desbloquearScrollMenuMovil() {
+    if (!mobileMenuScrollLocked) return;
+    const savedY = mobileMenuScrollY;
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    mobileMenuScrollLocked = false;
+    const prevBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
+    window.scrollTo(0, savedY);
+    document.documentElement.style.scrollBehavior = prevBehavior;
+}
+
 function sincronizarIconoMenuMovil(abierto) {
     if (!mobileMenuButton) return;
     mobileMenuButton.setAttribute("aria-expanded", String(abierto));
@@ -726,6 +761,11 @@ function sincronizarIconoMenuMovil(abierto) {
     }
     document.documentElement.classList.toggle("menu-open", abierto);
     document.body.classList.toggle("menu-open", abierto);
+    if (abierto) {
+        bloquearScrollMenuMovil();
+    } else {
+        desbloquearScrollMenuMovil();
+    }
 }
 
 function cerrarMenuMovil() {

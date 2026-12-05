@@ -1891,7 +1891,7 @@ body.cart-open footer * {
     min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
+    overscroll-behavior: contain;
     touch-action: pan-y;
     scroll-behavior: smooth;
     transform: translateZ(0);
@@ -2516,6 +2516,7 @@ body.qv-open > .wishlist-floating-button {
   html.menu-open,
   body.menu-open {
     overflow: hidden !important;
+    overscroll-behavior: none;
   }
   body.menu-open::after {
     content: "";
@@ -2524,6 +2525,8 @@ body.qv-open > .wishlist-floating-button {
     z-index: 990;
     background: rgba(0, 0, 0, 0.58);
     pointer-events: auto;
+    touch-action: none;
+    overscroll-behavior: contain;
   }
   .mobile-menu-toggle[aria-expanded="true"] {
     border-color: #F5B800 !important;
@@ -2544,7 +2547,7 @@ body.qv-open > .wishlist-floating-button {
     max-height: calc(100dvh - 114px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
+    overscroll-behavior: contain;
     touch-action: pan-y;
     will-change: transform, opacity;
   }
