@@ -8472,10 +8472,18 @@ body {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     margin-bottom: 12px;
   }
   .clients-kpi-grid .sales-kpi-card {
-    padding: 12px 14px;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 12px;
     min-height: 0;
     gap: 6px;
     border-radius: 12px;
@@ -8483,9 +8491,27 @@ body {
   .clients-kpi-grid .sales-kpi-card:nth-child(3) {
     grid-column: 1 / -1;
   }
+  .clients-kpi-grid .sales-kpi-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    width: 100%;
+  }
   .clients-kpi-grid .sales-kpi-label {
-    font-size: 10.5px;
+    font-size: 10px;
     line-height: 1.25;
+    white-space: normal;
+    word-break: break-word;
+    flex: 1;
+    min-width: 0;
+  }
+  .clients-kpi-grid .sales-kpi-icon {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    font-size: 12px;
   }
   .clients-kpi-grid .sales-kpi-value {
     font-size: 20px;
