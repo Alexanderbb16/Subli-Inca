@@ -1,5 +1,5 @@
 :root {
-  color-scheme:light;
+  color-scheme:dark;
   --black:#12100e;
   --charcoal:#181512;
   --gold:#e5a91a;
@@ -8784,7 +8784,25 @@ body.qv-open > .wishlist-floating-button {
   }
 }
 
+:root,
+html,
+body {
+  color-scheme: dark;
+  background-color: #0D0D12 !important;
+}
+body > main {
+  background-color: var(--paper);
+}
 @media (max-width: 768px) {
+  .product-modal,
+  .cart-modal,
+  .wishlist-modal,
+  .special-customization-modal {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
   .product-modal .product-modal-content {
     background: #141418;
     border: 1px solid rgba(245, 184, 0, 0.3);

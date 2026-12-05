@@ -1250,9 +1250,14 @@
      -------------------------------------------------------------------------- */
   .cart-modal,
   .wishlist-modal,
-  .product-modal {
+  .product-modal,
+  .special-customization-modal {
     z-index: 2000;
     padding: 0;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
   }
   .product-modal {
     display: flex;
