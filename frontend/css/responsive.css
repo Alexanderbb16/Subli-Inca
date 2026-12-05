@@ -2448,10 +2448,17 @@ body.qv-open > .wishlist-floating-button {
   }
 }
 
-/* Indicador limpio de Ofertas (evita botón duplicado "✕ Ver todo") */
-.offers-active-bar {
-  justify-content: center;
+/* Unificación limpia de la sección Ofertas (idéntica a Especial Navidad) */
+#ofertas-banner {
+  padding: 14px 16px;
+  border-radius: 16px;
 }
+#ofertas-banner .ofertas-banner-reset,
+#btn-ofertas-ver-todo {
+  display: none !important;
+}
+.offers-active-bar,
+#offers-active-bar,
 .offers-clear-button,
 #btn-clear-offers {
   display: none !important;

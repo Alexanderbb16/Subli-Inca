@@ -1154,7 +1154,7 @@ function renderizarOfertasEnCatalogo() {
         .filter(producto => producto?.activo === true && esProductoEnOferta(producto));
 
     if (offersActiveCount) offersActiveCount.textContent = String(ofertas.length);
-    if (offersActiveBar) offersActiveBar.hidden = false;
+    if (offersActiveBar) offersActiveBar.hidden = true;
 
     if (ofertas.length === 0) {
         limpiarContenedor(catalogoContainer);
@@ -1164,15 +1164,15 @@ function renderizarOfertasEnCatalogo() {
         const estado = document.createElement("div");
         estado.className = "no-products";
         const titulo = document.createElement("h3");
-        titulo.textContent = "No hay ofertas activas en este momento";
+        titulo.textContent = "No hay productos disponibles";
         const descripcion = document.createElement("p");
-        descripcion.textContent = "Explora nuestro catálogo completo para personalizar tu producto favorito.";
-        const btnVerTodo = document.createElement("button");
-        btnVerTodo.type = "button";
-        btnVerTodo.className = "offers-empty-btn";
-        btnVerTodo.textContent = "Ver todo el catálogo";
-        btnVerTodo.addEventListener("click", desactivarFiltroOfertas);
-        estado.append(titulo, descripcion, btnVerTodo);
+        descripcion.textContent = "Actualmente no tenemos productos disponibles en esta categoría.";
+        const btnVerDisponibles = document.createElement("button");
+        btnVerDisponibles.type = "button";
+        btnVerDisponibles.className = "no-products-cta";
+        btnVerDisponibles.textContent = "Ver productos disponibles";
+        btnVerDisponibles.addEventListener("click", desactivarFiltroOfertas);
+        estado.append(titulo, descripcion, btnVerDisponibles);
         catalogoContainer?.appendChild(estado);
         return;
     }
@@ -1194,7 +1194,7 @@ function activarVistaOfertas({ scroll = false } = {}) {
         document.querySelectorAll(".catalog-filter").forEach(boton => boton.classList.remove("active"));
         document.querySelector(".catalog-filter[data-offers-filter='true']")?.classList.add("active");
         if (subcategoryFiltersContainer) subcategoryFiltersContainer.hidden = true;
-        if (offersActiveBar) offersActiveBar.hidden = false;
+        if (offersActiveBar) offersActiveBar.hidden = true;
         mostrarSkeletons(catalogoContainer, 6);
     }
     if (scroll) {
