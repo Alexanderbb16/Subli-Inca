@@ -2883,8 +2883,12 @@ function filtrarProductosPorTexto(lista, consulta) {
 
 function cerrarLiveSearch() {
     if (!liveSearchDropdown) return;
-    liveSearchDropdown.hidden = true;
-    buscador?.setAttribute("aria-expanded", "false");
+    if (!liveSearchDropdown.hidden) {
+        liveSearchDropdown.hidden = true;
+    }
+    if (buscador && buscador.getAttribute("aria-expanded") !== "false") {
+        buscador.setAttribute("aria-expanded", "false");
+    }
 }
 
 function renderizarLiveSearch(consultaRaw) {
@@ -2897,7 +2901,9 @@ function renderizarLiveSearch(consultaRaw) {
 
     liveSearchDropdown.replaceChildren();
     liveSearchDropdown.hidden = false;
-    buscador.setAttribute("aria-expanded", "true");
+    if (buscador.getAttribute("aria-expanded") !== "true") {
+        buscador.setAttribute("aria-expanded", "true");
+    }
 
     if (!productosCatalogoCargado) {
         const cargando = document.createElement("div");
@@ -3038,8 +3044,12 @@ searchBox?.addEventListener("click", event => {
     }
 });
 
+let liveSearchTimer = null;
 buscador?.addEventListener("input", () => {
-    renderizarLiveSearch(buscador.value);
+    window.clearTimeout(liveSearchTimer);
+    liveSearchTimer = window.setTimeout(() => {
+        renderizarLiveSearch(buscador.value);
+    }, 60);
 });
 
 buscador?.addEventListener("focus", () => {

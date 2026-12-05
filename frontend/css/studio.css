@@ -7525,11 +7525,9 @@ body.qv-open footer * {
     filter: none !important;
   }
   header.site-header .header-actions {
-    display: flex !important;
-    grid-column: 1 / -1;
-    grid-row: 2;
-    align-items: center;
-    gap: 8px;
+    order: 2;
+    position: static !important;
+    display: block !important;
     width: 100% !important;
     height: auto !important;
     overflow: visible !important;
