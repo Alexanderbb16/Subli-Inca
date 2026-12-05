@@ -3446,8 +3446,10 @@ function actualizarContadorCarrito() {
 function mostrarCarrito() {
     carritoProductos.replaceChildren();
     const estaVacio = carrito.length === 0;
+    const cartFormFields = document.getElementById("cart-form-fields");
     carritoProductos.hidden = estaVacio;
     carritoVacio.hidden = !estaVacio;
+    if (cartFormFields) cartFormFields.hidden = estaVacio;
     cartFooter.hidden = estaVacio;
     cartClearButton.hidden = estaVacio;
 

@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/studio.css?v=189">
+  <link rel="stylesheet" href="css/studio.css?v=190">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/responsive.css?v=79">
+  <link rel="stylesheet" href="css/responsive.css?v=80">
   <script type="importmap">
     {
       "imports": {
@@ -606,8 +606,8 @@
 
   <div class="cart-modal" id="cart-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Carrito de compras">
     <div class="cart-modal-content">
-      <button type="button" class="modal-close" id="cart-close" aria-label="Cerrar carrito">&times;</button>
       <div class="cart-header">
+        <button type="button" class="modal-close" id="cart-close" aria-label="Cerrar carrito">&times;</button>
         <p class="eyebrow">TU PEDIDO</p>
         <h2>Carrito de compras</h2>
         <div class="cart-header-meta">
@@ -615,52 +615,54 @@
           <button type="button" class="cart-clear-button" id="btn-vaciar-carrito" hidden><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Vaciar</button>
         </div>
       </div>
-      <div class="cart-items" id="carrito-productos" aria-live="polite" hidden></div>
-      <div class="cart-empty-state" id="cart-empty-state">
-        <span class="cart-empty-icon"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></span>
-        <p>Tu carrito está vacío</p>
-        <button type="button" class="cart-empty-button" id="btn-carrito-catalogo">Volver al catálogo</button>
+      <div class="cart-body-scroll">
+        <div class="cart-items" id="carrito-productos" aria-live="polite" hidden></div>
+        <div class="cart-empty-state" id="cart-empty-state">
+          <span class="cart-empty-icon"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></span>
+          <p>Tu carrito está vacío</p>
+          <button type="button" class="cart-empty-button" id="btn-carrito-catalogo">Volver al catálogo</button>
+        </div>
+        <div class="cart-form-fields" id="cart-form-fields" hidden>
+          <div class="checkout-customer-fields">
+            <div class="checkout-field">
+              <label for="checkout-customer-name">Nombre del cliente</label>
+              <input id="checkout-customer-name" name="customerName" type="text" minlength="3" maxlength="100" autocomplete="name" placeholder="Ej: María Pérez" required>
+              <p class="checkout-field-error" id="checkout-name-error" role="alert" hidden></p>
+            </div>
+            <div class="checkout-field">
+              <label for="checkout-customer-phone">Teléfono / WhatsApp</label>
+              <input id="checkout-customer-phone" name="customerPhone" type="tel" maxlength="9" autocomplete="tel" inputmode="numeric" placeholder="9XXXXXXXX" required>
+              <p class="checkout-field-error" id="checkout-phone-error" role="alert" hidden></p>
+            </div>
+          </div>
+          <label class="cart-delivery-field" for="cart-delivery-mode">
+            <span><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Modalidad de entrega</span>
+            <select id="cart-delivery-mode">
+              <option value="Envío a domicilio (Lima)">Envío a domicilio (Lima)</option>
+              <option value="Envío a provincia (Shalom / Olva)">Envío a provincia (Shalom / Olva)</option>
+              <option value="Punto de encuentro / Coordinar">Punto de encuentro / Coordinar</option>
+            </select>
+          </label>
+          <div class="cart-delivery-address-field" id="cart-delivery-address-field">
+            <input id="cart-delivery-address" name="deliveryAddress" type="text" maxlength="160" placeholder="Distrito / Dirección o agencia Shalom/Olva" aria-label="Distrito, dirección o agencia Shalom/Olva">
+          </div>
+          <div class="cart-payment-field" role="group" aria-label="Medio de pago">
+            <span class="cart-payment-label"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Medio de pago</span>
+            <div class="cart-payment-pills" id="cart-payment-pills">
+              <button type="button" class="cart-payment-pill is-active" data-payment="Yape" aria-pressed="true">Yape</button>
+              <button type="button" class="cart-payment-pill" data-payment="Plin" aria-pressed="false">Plin</button>
+              <button type="button" class="cart-payment-pill" data-payment="Transferencia" aria-pressed="false">Transferencia</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="cart-footer" id="cart-footer" hidden>
-        <div class="checkout-customer-fields">
-          <div class="checkout-field">
-            <label for="checkout-customer-name">Nombre del cliente</label>
-            <input id="checkout-customer-name" name="customerName" type="text" minlength="3" maxlength="100" autocomplete="name" placeholder="Ej: María Pérez" required>
-            <p class="checkout-field-error" id="checkout-name-error" role="alert" hidden></p>
-          </div>
-          <div class="checkout-field">
-            <label for="checkout-customer-phone">Teléfono / WhatsApp</label>
-            <input id="checkout-customer-phone" name="customerPhone" type="tel" maxlength="9" autocomplete="tel" inputmode="numeric" placeholder="9XXXXXXXX" required>
-            <p class="checkout-field-error" id="checkout-phone-error" role="alert" hidden></p>
-          </div>
+      <div class="cart-footer cart-sticky-cta" id="cart-footer" hidden>
+        <div class="cart-summary">
+          <p>Unidades: <strong id="carrito-unidades">0</strong></p>
+          <p class="cart-total">Total: <strong id="carrito-total">S/ 0.00</strong></p>
         </div>
-        <label class="cart-delivery-field" for="cart-delivery-mode">
-          <span><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Modalidad de entrega</span>
-          <select id="cart-delivery-mode">
-            <option value="Envío a domicilio (Lima)">Envío a domicilio (Lima)</option>
-            <option value="Envío a provincia (Shalom / Olva)">Envío a provincia (Shalom / Olva)</option>
-            <option value="Punto de encuentro / Coordinar">Punto de encuentro / Coordinar</option>
-          </select>
-        </label>
-        <div class="cart-delivery-address-field" id="cart-delivery-address-field">
-          <input id="cart-delivery-address" name="deliveryAddress" type="text" maxlength="160" placeholder="Distrito / Dirección o agencia Shalom/Olva" aria-label="Distrito, dirección o agencia Shalom/Olva">
-        </div>
-        <div class="cart-payment-field" role="group" aria-label="Medio de pago">
-          <span class="cart-payment-label"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Medio de pago</span>
-          <div class="cart-payment-pills" id="cart-payment-pills">
-            <button type="button" class="cart-payment-pill is-active" data-payment="Yape" aria-pressed="true">Yape</button>
-            <button type="button" class="cart-payment-pill" data-payment="Plin" aria-pressed="false">Plin</button>
-            <button type="button" class="cart-payment-pill" data-payment="Transferencia" aria-pressed="false">Transferencia</button>
-          </div>
-        </div>
-        <div class="cart-sticky-cta">
-          <div class="cart-summary">
-            <p>Unidades: <strong id="carrito-unidades">0</strong></p>
-            <p class="cart-total">Total: <strong id="carrito-total">S/ 0.00</strong></p>
-          </div>
-          <div class="checkout-status-banner" id="checkout-status-banner" role="status" aria-live="polite" hidden></div>
-          <button type="button" class="button button-gold checkout-button" id="btn-finalizar-pedido"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Realizar pedido por WhatsApp</button>
-        </div>
+        <div class="checkout-status-banner" id="checkout-status-banner" role="status" aria-live="polite" hidden></div>
+        <button type="button" class="button button-gold checkout-button" id="btn-finalizar-pedido"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Realizar pedido por WhatsApp</button>
       </div>
     </div>
   </div>
@@ -692,6 +694,6 @@
   </div>
 
   <script src="js/config.js?v=16" defer></script>
-  <script src="js/script.js?v=140" defer></script>
+  <script src="js/script.js?v=141" defer></script>
 </body>
 </html>
