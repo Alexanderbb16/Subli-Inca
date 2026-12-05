@@ -8579,6 +8579,57 @@ body {
     flex-wrap: wrap;
     gap: 4px;
   }
+  .settings-advisors-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .settings-advisors-head .routing-status-badge {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+  .advisor-settings-row,
+  .advisor-card-row {
+    grid-template-columns: 1fr !important;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+    gap: 10px;
+  }
+  .advisor-settings-row label,
+  .advisor-card-row label {
+    min-width: 0;
+    width: 100%;
+  }
+  .advisor-settings-row input[type="text"],
+  .advisor-settings-row input[type="tel"] {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  .advisor-row-controls {
+    width: 100%;
+    padding-top: 2px;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .advisor-row-controls .advisor-test-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+  }
+  .settings-advisors-card .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .settings-advisors-card .form-actions .button-primary {
+    width: 100%;
+    justify-content: center;
+  }
   #admin-productos-container.product-grid,
   .product-grid {
     display: grid !important;

@@ -7481,6 +7481,9 @@ function saveWhatsAppAdvisors(event) {
     try {
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(nextSettings));
         state.settings = nextSettings;
+        window.SUBLI_WHATSAPP_ADVISORS = whatsappAdvisors;
+        window.SUBLI_WHATSAPP_NUMBER = phone1;
+        window.SUBLI_WHATSAPP_URL = `https://wa.me/${phone1}`;
         renderSettings();
         const routing = getWhatsAppRoutingStatus(whatsappAdvisors);
         const feedbackTone = routing.tone === "warning" ? "warning" : "success";
