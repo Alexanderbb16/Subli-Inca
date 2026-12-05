@@ -4396,7 +4396,14 @@ function createOrderRow(order) {
 
     const customer = document.createElement("strong");
     customer.className = "order-customer-name";
-    customer.textContent = order.customer;
+    const customerNameText = String(order.customer || order.cliente || order.clienteNombre || "").trim() || "Cliente sin nombre";
+    const customerIcon = document.createElement("i");
+    customerIcon.className = "fa-regular fa-user";
+    customerIcon.setAttribute("aria-hidden", "true");
+    const customerSpan = document.createElement("span");
+    customerSpan.textContent = customerNameText;
+    customer.title = customerNameText;
+    customer.append(customerIcon, customerSpan);
 
     const cleanPhone = String(order.phone || "").trim();
     const digitsPhone = cleanPhone.replace(/\D/g, "");
