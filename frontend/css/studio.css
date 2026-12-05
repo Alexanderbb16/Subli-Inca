@@ -6780,6 +6780,13 @@ body {
     border-bottom: none !important;
     padding-top: 0;
   }
+  .footer-col-links {
+    margin-top: 24px;
+  }
+  .footer-social,
+  .footer-contact {
+    margin-top: 22px;
+  }
   .footer-col-brand::before,
   .footer-col-brand::after,
   .footer-col-links::before,
