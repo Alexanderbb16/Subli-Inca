@@ -6071,14 +6071,23 @@ body {
   }
 
   /* Header, menú y buscador compactos */
-  .site-header {
+  .site-header,
+  .site-header.is-scrolled {
     width: 100%;
     max-width: 100%;
     padding: 8px 14px 10px;
     gap: 8px 10px;
+    background: #000000 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.24);
+  }
+  .brand-lockup {
+    background: #000000 !important;
   }
   .brand-lockup:before {
-    inset: -8px -14px;
+    display: none;
+    content: none;
   }
   .brand-lockup img {
     width: clamp(132px, 38vw, 158px);
@@ -6088,12 +6097,20 @@ body {
   .mobile-menu-toggle {
     width: 36px;
     height: 36px;
+    background: #141416;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    color: #F5F5F7;
+    border-radius: 12px;
+  }
+  .mobile-menu-toggle i {
+    color: #F5F5F7;
   }
   .main-nav {
     width: 100%;
     flex-wrap: wrap;
     gap: 6px 14px;
     padding-top: 4px;
+    background: #000000;
   }
   .main-nav a {
     font-size: 13px;
@@ -6110,17 +6127,36 @@ body {
     width: 100%;
     min-width: 0;
     gap: 8px;
+    background: #000000 !important;
   }
   .search-box {
     min-width: 0;
     width: 100%;
     flex: 1 1 auto;
     height: 38px;
-    padding: 0 10px;
+    padding: 0 12px;
+    background: #141416;
+    border: 1px solid rgba(212, 175, 55, 0.34);
+    color: #FFFFFF;
+    border-radius: 999px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .search-box:focus-within {
+    border-color: #F5B800;
+    box-shadow: 0 0 0 2px rgba(245, 184, 0, 0.18);
   }
   .search-box input {
     min-width: 0;
     font-size: 13px;
+    background: transparent;
+    color: #FFFFFF;
+  }
+  .search-box input::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .search-box button,
+  #btn-buscar {
+    color: #F5B800;
   }
   .live-search-dropdown {
     width: 100%;
@@ -6133,6 +6169,16 @@ body {
     padding: 0 10px;
     font-size: 12.5px;
     flex-shrink: 0;
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.50);
+    color: #F5D061;
+    border-radius: 12px;
+  }
+  .btn-carrito .cart-count {
+    background: #F5B800;
+    color: #000000;
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(245, 184, 0, 0.4);
   }
 
   /* Hero móvil con fondo vertical natural de Machu Picchu */
