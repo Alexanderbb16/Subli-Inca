@@ -8603,3 +8603,19 @@ renderAllViews();
 populateManualOrderProducts();
 loadProducts();
 loadActiveSession();
+
+(function initResponsiveGlobalSearchPlaceholder() {
+    const searchInput = document.getElementById("admin-global-search");
+    if (!searchInput || typeof window.matchMedia !== "function") return;
+    const defaultPlaceholder = searchInput.getAttribute("placeholder") || "Buscar pedidos, clientes o productos...";
+    const compactMedia = window.matchMedia("(max-width: 480px)");
+    const syncPlaceholder = () => {
+        searchInput.placeholder = compactMedia.matches ? "Buscar pedidos..." : defaultPlaceholder;
+    };
+    syncPlaceholder();
+    if (typeof compactMedia.addEventListener === "function") {
+        compactMedia.addEventListener("change", syncPlaceholder);
+    } else if (typeof compactMedia.addListener === "function") {
+        compactMedia.addListener(syncPlaceholder);
+    }
+})();

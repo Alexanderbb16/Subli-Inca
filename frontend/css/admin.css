@@ -8147,6 +8147,15 @@ body {
     min-width: 0;
     flex: 1 1 auto;
   }
+  .global-search input {
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .dashboard-banner .banner-copy p {
+    max-width: 60%;
+  }
   .admin-content,
   .admin-view {
     padding: 14px 12px 24px;
