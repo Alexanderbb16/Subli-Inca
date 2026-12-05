@@ -6188,7 +6188,7 @@ body {
     -webkit-text-fill-color: rgba(255, 255, 255, 0.65);
     opacity: 1;
   }
-  .search-box button,
+  .search-box > #btn-buscar,
   #btn-buscar {
     position: relative;
     z-index: 11;
@@ -6202,9 +6202,83 @@ body {
     max-width: 100%;
     left: 0;
     right: 0;
-    background: rgba(16, 18, 22, 0.98);
+    height: auto !important;
+    max-height: 55vh;
+    overflow-y: auto;
+    background: #111114;
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    border-radius: 16px;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+  .live-search-list {
+    max-height: none;
+    overflow: visible;
+  }
+  .live-search-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+  }
+  .live-search-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .live-search-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .live-search-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .live-search-btn {
+    width: auto !important;
+    height: auto !important;
+    line-height: 1.2;
+  }
+  .live-search-btn-add {
+    background: #F5B800;
+    color: #000000;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    border: none;
+  }
+  .live-search-btn-view {
+    background: rgba(255, 255, 255, 0.08);
+    color: #F5F5F7;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    white-space: nowrap;
+  }
+  .live-search-footer {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100% !important;
+    height: auto !important;
+    padding: 11px 14px;
+    white-space: nowrap;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #F5D061;
+    background: transparent;
+    border: none;
+    border-top: 1px solid rgba(212, 175, 55, 0.16);
   }
   .btn-carrito {
     height: 38px;
