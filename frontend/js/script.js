@@ -3298,8 +3298,6 @@ const carritoUnidadesHeader =
     document.getElementById("carrito-unidades-header");
 const carritoUnidadesLabel =
     document.getElementById("carrito-unidades-label");
-const cartContinueButton =
-    document.getElementById("btn-seguir-comprando");
 
 const carritoVacio =
     document.getElementById("cart-empty-state");
@@ -3362,6 +3360,8 @@ function cerrarPanelCarrito() {
     reiniciarConfirmacionVaciarCarrito();
     cartModal.classList.remove("is-open");
     cartModal.setAttribute("aria-hidden", "true");
+    document.documentElement.classList.remove("cart-open");
+    document.body.classList.remove("cart-open");
     document.body.style.overflow = "";
 }
 
@@ -3372,6 +3372,8 @@ function cerrarPanelCarrito() {
 btnCarrito?.addEventListener("click", function () {
     cartModal.classList.add("is-open");
     cartModal.setAttribute("aria-hidden", "false");
+    document.documentElement.classList.add("cart-open");
+    document.body.classList.add("cart-open");
     document.body.style.overflow = "hidden";
     mostrarCarrito();
 });
@@ -3397,7 +3399,7 @@ cartModal?.addEventListener("click", function (event) {
 cartClearButton?.addEventListener("click", function () {
     if (!cartClearButton.classList.contains("is-confirming")) {
         cartClearButton.classList.add("is-confirming");
-        cartClearButton.textContent = "¿Confirmar?";
+        cartClearButton.textContent = "¿Vaciar todo?";
         cartClearConfirmTimer = window.setTimeout(reiniciarConfirmacionVaciarCarrito, 3000);
         return;
     }
@@ -3408,13 +3410,6 @@ cartClearButton?.addEventListener("click", function () {
 });
 
 cartCatalogButton?.addEventListener("click", function () {
-    cerrarPanelCarrito();
-    const catalogo = document.getElementById("catalogo-completo") ||
-        document.getElementById("productos");
-    catalogo?.scrollIntoView({ behavior: "smooth", block: "start" });
-});
-
-cartContinueButton?.addEventListener("click", function () {
     cerrarPanelCarrito();
     const catalogo = document.getElementById("catalogo-completo") ||
         document.getElementById("productos");

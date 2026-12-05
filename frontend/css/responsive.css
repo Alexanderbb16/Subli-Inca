@@ -1798,8 +1798,11 @@
   }
 }
 
-.cart-continue-link {
-  display: none;
+html.cart-open,
+body.cart-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: none;
 }
 .cart-sticky-cta {
   display: contents;
@@ -1809,12 +1812,16 @@
     background: rgba(8, 8, 10, 0.78);
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    overscroll-behavior: contain;
+    touch-action: none;
   }
   .cart-modal-content {
     background: #111114;
     color: #F5F5F7;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     transform: translate3d(0, 24px, 0);
     opacity: 0;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
@@ -1857,7 +1864,9 @@
     color: #F5F5F7;
   }
   .cart-header-meta {
-    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
   .cart-units-chip {
@@ -1870,27 +1879,16 @@
     color: #F5D061 !important;
     font-weight: 800;
   }
-  .cart-header-actions-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-  }
-  .cart-continue-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: transparent;
-    border: none;
-    padding: 4px 2px;
-    color: rgba(245, 208, 97, 0.88);
-    font-size: 12px;
-    font-weight: 600;
-  }
   .cart-clear-button {
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #D1D1D6;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .cart-clear-button.is-confirming {
+    background: rgba(239, 68, 68, 0.18) !important;
+    border-color: #EF4444 !important;
+    color: #FCA5A5 !important;
   }
   .cart-items {
     flex: 0 0 auto;
@@ -1977,13 +1975,22 @@
     border-radius: 12px;
     padding: 11px 14px;
   }
+  .cart-delivery-field {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
   .cart-delivery-field select,
   #cart-delivery-mode {
+    width: 100% !important;
     height: auto !important;
     min-height: 44px;
-    padding: 10px 34px 10px 14px !important;
+    padding: 10px 30px 10px 12px !important;
     line-height: 1.35 !important;
-    font-size: 14px !important;
+    font-size: 13px !important;
+    text-overflow: ellipsis;
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
   }
