@@ -8287,13 +8287,52 @@ body {
   }
   .table-scroll,
   .table-wrap,
+  .erp-table-wrap,
   .orders-table-wrap,
   .sales-table-wrap,
   .inventory-table-wrap {
+    display: block;
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+  }
+  .erp-table-wrap::before {
+    content: "Desliza horizontalmente para ver montos y acciones →";
+    display: block;
+    position: sticky;
+    left: 0;
+    padding: 8px 12px 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #9CA3AF;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: #141418;
+  }
+  .erp-table.sales-table {
+    min-width: 820px;
+    table-layout: auto;
+  }
+  .orders-status-pills,
+  .sales-status-pills {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .orders-status-pills::-webkit-scrollbar,
+  .sales-status-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .orders-status-pills .orders-status-pill,
+  .sales-status-pills .orders-status-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .admin-modal-dialog,
   .modal-dialog,
