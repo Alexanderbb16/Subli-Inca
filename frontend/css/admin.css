@@ -8156,6 +8156,36 @@ body {
   .dashboard-banner .banner-copy p {
     max-width: 60%;
   }
+  .notification-popover {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    transform: none !important;
+    z-index: 1200;
+    background: #141418 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(245, 184, 0, 0.35);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
+  }
+  .notification-popover-footer-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #101014;
+  }
+  .notification-footer-btn {
+    flex: 1 1 auto;
+    font-size: 12px;
+    padding: 10px 8px;
+    text-align: center;
+    justify-content: center;
+    white-space: normal;
+    line-height: 1.25;
+  }
   .admin-content,
   .admin-view {
     padding: 14px 12px 24px;
