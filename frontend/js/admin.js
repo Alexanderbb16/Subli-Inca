@@ -7565,7 +7565,27 @@ async function loadActiveSession() {
     }
 }
 
+async function deleteOrderFromServer(orderId, { silent = false } = {}) {
+    if (state.apiStatus === "offline" || !isNumericServerId(orderId)) return false;
+    try {
+        const response = await fetchAdmin(`/api/pedidos/${encodeURIComponent(orderId)}`, {
+            method: "DELETE"
+        });
+        if (!response.ok && response.status !== 404) {
+            throw new Error(`Error ${response.status} al eliminar el pedido en el servidor.`);
+        }
+        return true;
+    } catch (error) {
+        console.error(`No se pudo eliminar el pedido ${orderId} del servidor.`, error);
+        if (!silent) {
+            alert(error.message || "No se pudo eliminar el pedido del servidor.");
+        }
+        return false;
+    }
+}
+
 function exportBackup() {
+    const message = document.getElementById("backup-message");
     const backup = {
         exportedAt: new Date().toISOString(),
         orders: state.orders,
@@ -7576,15 +7596,22 @@ function exportBackup() {
         movements: state.movements,
         settings: state.settings
     };
-    const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(file);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `subli-inca-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `subli-inca-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.style.display = "none";
     document.body.appendChild(link);
     link.click();
     link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+    if (message) {
+        message.textContent = `Copia descargada (${state.orders.length} pedidos/ventas, ${state.inventory.length} insumos).`;
+    }
+    if (typeof showAdminToast === "function") {
+        showAdminToast("Copia de seguridad descargada.");
+    }
 }
 
 async function restoreBackup(event) {
@@ -7627,6 +7654,9 @@ async function restoreBackup(event) {
                 syncExpensesBatchToServer(state.expenses, { silent: true })
             ]);
             message.textContent = "Respaldo restaurado correctamente.";
+            if (typeof showAdminToast === "function") {
+                showAdminToast("Respaldo restaurado correctamente.");
+            }
         } catch (error) {
             if (previousSettings === null) localStorage.removeItem(SETTINGS_STORAGE_KEY);
             else localStorage.setItem(SETTINGS_STORAGE_KEY, previousSettings);
@@ -7637,20 +7667,42 @@ async function restoreBackup(event) {
     } catch (error) {
         console.error("No se pudo restaurar el respaldo local.", error);
         message.textContent = error.message || "No se pudo leer el archivo de respaldo.";
+        if (typeof showAdminToast === "function") {
+            showAdminToast(error.message || "No se pudo restaurar el respaldo.");
+        }
     } finally {
         event.target.value = "";
     }
 }
 
 async function clearTestData() {
-    const testOrders = state.orders.filter(order => order.testData);
-    const testDesigns = state.designs.filter(design => design.testData === true);
-    const testExpenses = state.expenses.filter(expense => expense.testData === true);
-    if (!testOrders.length && !testDesigns.length && !testExpenses.length) {
-        alert("No hay pedidos, ventas o diseños marcados como datos de prueba.");
+    const message = document.getElementById("backup-message");
+    const testOrders = state.orders.filter(order => order.testData === true);
+    const testOrderIds = new Set(testOrders.map(order => String(order.id)));
+    const testOrderCodes = new Set(testOrders.map(order => String(order.code || "").trim()).filter(Boolean));
+    const testMovements = state.movements.filter(movement =>
+        movement?.testData === true
+        || (movement?.orderId && testOrderIds.has(String(movement.orderId)))
+        || (movement?.reason && [...testOrderCodes].some(code => String(movement.reason).includes(code)))
+    );
+
+    if (!testOrders.length && !testMovements.length) {
+        const infoText = "No hay pedidos, ventas ni movimientos marcados como datos de prueba.";
+        if (message) message.textContent = infoText;
+        alert(infoText);
         return;
     }
-    if (!window.confirm(`Se eliminarán ${testOrders.length} registros, ${testDesigns.length} diseños y ${testExpenses.length} gastos de prueba. ¿Continuar?`)) return;
+
+    const firstConfirm = window.confirm(
+        `Se eliminarán únicamente ${testOrders.length} pedidos/ventas de prueba y ${testMovements.length} movimientos asociados. Tus productos, diseños y configuración del taller NO se tocarán. ¿Deseas continuar?`
+    );
+    if (!firstConfirm) return;
+
+    const secondConfirm = window.confirm(
+        "Confirmación final: esta acción borrará esos registros de prueba de forma permanente (también en el servidor si están sincronizados). ¿Confirmas eliminarlos?"
+    );
+    if (!secondConfirm) return;
+
     const prevInventory = state.inventory;
     const prevMovements = state.movements;
     let inventory = state.inventory;
@@ -7660,17 +7712,37 @@ async function clearTestData() {
         inventory = result.inventory;
         movements = result.movements;
     });
+
+    const testMovementIds = new Set(testMovements.map(m => String(m.id)));
+    const cleanedMovements = movements.filter(m => !testMovementIds.has(String(m.id)));
+
     persistERPData({
-        orders: state.orders.filter(order => !order.testData),
-        designs: state.designs.filter(design => design.testData !== true),
-        expenses: state.expenses.filter(expense => expense.testData !== true),
+        orders: state.orders.filter(order => order.testData !== true),
         inventory,
-        movements
+        movements: cleanedMovements
     });
-    await Promise.all([
-        syncInventoryAndNewMovements(prevInventory, inventory, prevMovements, movements, { silent: true }),
-        ...testExpenses.map(expense => deleteExpenseFromServer(expense.id, { silent: true }))
-    ]);
+
+    const serverCandidates = testOrders.filter(order => isNumericServerId(order.id));
+    let serverDeletedCount = 0;
+    if (state.apiStatus !== "offline" && serverCandidates.length) {
+        const results = await Promise.all(
+            serverCandidates.map(order => deleteOrderFromServer(order.id, { silent: true }))
+        );
+        serverDeletedCount = results.filter(Boolean).length;
+    }
+
+    await syncInventoryAndNewMovements(prevInventory, inventory, prevMovements, cleanedMovements, { silent: true });
+
+    const summary = serverCandidates.length
+        ? (state.apiStatus === "offline"
+            ? `Se limpiaron ${testOrders.length} registros de prueba solo en caché local (sin conexión al servidor).`
+            : `Se limpiaron ${testOrders.length} registros de prueba (${serverDeletedCount}/${serverCandidates.length} eliminados también en el servidor).`)
+        : `Se limpiaron ${testOrders.length} registros y ${testMovements.length} movimientos de prueba en caché local.`;
+
+    if (message) message.textContent = summary;
+    if (typeof showAdminToast === "function") {
+        showAdminToast(summary);
+    }
 }
 
 function setSearch(value) {
