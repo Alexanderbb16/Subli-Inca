@@ -2573,6 +2573,39 @@ body.qv-open > .wishlist-floating-button {
     font-weight: 800;
     letter-spacing: 0.06em;
   }
+  .main-nav .nav-dropdown:hover .nav-dropdown-trigger,
+  .main-nav .nav-dropdown:focus-within .nav-dropdown-trigger,
+  .main-nav .nav-dropdown-trigger:hover,
+  .main-nav .nav-dropdown-trigger:focus {
+    color: #f4eee4 !important;
+    background: transparent !important;
+  }
+  .main-nav .nav-dropdown:hover .nav-dropdown-trigger i,
+  .main-nav .nav-dropdown:focus-within .nav-dropdown-trigger i {
+    transform: rotate(0deg) !important;
+  }
+  .main-nav .nav-dropdown.is-open .nav-dropdown-trigger {
+    color: #F5D061 !important;
+    background: rgba(245, 184, 0, 0.10) !important;
+  }
+  .main-nav .nav-dropdown.is-open .nav-dropdown-trigger i {
+    transform: rotate(180deg) !important;
+    color: #F5D061 !important;
+  }
+  .main-nav .nav-dropdown-menu [data-nav-all-products] {
+    grid-column: 1 / -1;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(245, 184, 0, 0.12);
+    border: 1px solid rgba(245, 184, 0, 0.35);
+    color: #F5D061;
+    font-size: 13px;
+    font-weight: 700;
+  }
   .main-nav .nav-dropdown-menu [data-nav-category] {
     min-height: 44px;
   }
