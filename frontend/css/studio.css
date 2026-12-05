@@ -6661,17 +6661,68 @@ body {
   }
   .textile-banner {
     margin: 14px 10px;
-    padding: 22px 18px;
+    padding: 20px 16px;
     border-radius: 18px;
+    overflow: hidden;
+  }
+  .banner-subtitle {
+    max-width: 92%;
+    margin-bottom: 16px;
   }
   .banner-cta-group {
-    position: relative;
-    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
-    margin-bottom: 12px;
+    width: 54%;
+    max-width: 195px;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 0;
   }
-  .banner-copy .button-gold {
-    margin-right: 12px;
+  .banner-cta-group .button,
+  .banner-copy .button-gold,
+  .banner-copy .button-banner-whatsapp {
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+    text-align: center;
+    padding: 11px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+  .banner-products {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: 42%;
+    max-width: 148px;
+    height: auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 5px;
+    padding-right: 0;
+    opacity: 0.92;
+    pointer-events: none;
+  }
+  .banner-products img,
+  .banner-products img:nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: 76px;
+    margin-left: 0;
+    border-radius: 10px;
+    object-fit: cover;
+    transform: none;
+  }
+  .banner-products img:nth-child(2) {
+    height: 88px;
+  }
+  .banner-products img + img {
+    margin-left: 0;
   }
   .benefit-strip {
     margin: 14px 10px 0;
