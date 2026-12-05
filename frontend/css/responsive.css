@@ -37,7 +37,7 @@
     margin-bottom: 0;
     padding: 8px 14px;
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 8px;
     background: #000000 !important;
@@ -62,16 +62,23 @@
     object-fit: contain;
   }
   .header-actions {
-    display: contents;
+    display: flex !important;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: center;
+    gap: 8px;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
   }
   .btn-carrito {
-    grid-column: 2;
-    grid-row: 1;
     position: relative;
     z-index: 1002;
-    width: 40px;
-    min-width: 40px;
-    height: 40px;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
     padding: 0;
     gap: 0;
     display: inline-flex;
@@ -113,7 +120,7 @@
     box-shadow: 0 2px 6px rgba(245, 184, 0, 0.4);
   }
   .mobile-menu-toggle {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
     position: relative;
     z-index: 1002;
@@ -1714,11 +1721,26 @@
 
 /* Buscador móvil (#buscador): máxima especificidad para escritura y lectura */
 @media (max-width: 768px) {
+  header.site-header .header-actions {
+    display: flex !important;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: center;
+    gap: 8px;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
   header.site-header #search-box.search-box,
   header.site-header #search-box.search-box:focus-within {
     position: relative !important;
     display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
     width: 100% !important;
+    max-width: none !important;
     height: 42px !important;
     padding: 0 !important;
     overflow: visible !important;
@@ -1729,13 +1751,15 @@
   header.site-header #search-box.search-box input#buscador,
   header.site-header input[type="search"]#buscador {
     display: block !important;
+    flex: 1 1 auto !important;
     width: 100% !important;
     min-width: 120px !important;
+    max-width: none !important;
     height: 42px !important;
     padding: 0 42px 0 16px !important;
     margin: 0 !important;
     font-size: 16px !important;
-    line-height: 42px !important;
+    line-height: normal !important;
     text-indent: 0 !important;
     letter-spacing: normal !important;
     color: #FFFFFF !important;

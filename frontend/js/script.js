@@ -934,6 +934,7 @@ function actualizarAmbientacionNavidad(categoriaSeleccionada = "") {
 
 let ultimoModoMovilGuirnalda = window.innerWidth <= 640;
 window.addEventListener("resize", () => {
+    if (document.activeElement && document.activeElement.id === "buscador") return;
     const esMovilAhora = window.innerWidth <= 640;
     if (esMovilAhora === ultimoModoMovilGuirnalda) return;
     ultimoModoMovilGuirnalda = esMovilAhora;
@@ -1239,7 +1240,10 @@ function actualizarControlesDockCategorias() {
     btnPrev.addEventListener("click", () => desplazarDock(-1));
     btnNext.addEventListener("click", () => desplazarDock(1));
     dock.addEventListener("scroll", () => actualizarEstadoBotonesDock(dock, btnPrev, btnNext), { passive: true });
-    window.addEventListener("resize", () => actualizarControlesDockCategorias());
+    window.addEventListener("resize", () => {
+        if (document.activeElement && document.activeElement.id === "buscador") return;
+        actualizarControlesDockCategorias();
+    });
     actualizarControlesDockCategorias();
 })();
 
@@ -4141,10 +4145,16 @@ document.addEventListener("click", event => {
     ajustarTamano();
 
     if ("ResizeObserver" in window) {
-        const resizeObserver = new ResizeObserver(() => ajustarTamano());
+        const resizeObserver = new ResizeObserver(() => {
+            if (document.activeElement && document.activeElement.id === "buscador") return;
+            ajustarTamano();
+        });
         resizeObserver.observe(hero);
     } else {
-        window.addEventListener("resize", ajustarTamano, { passive: true });
+        window.addEventListener("resize", () => {
+            if (document.activeElement && document.activeElement.id === "buscador") return;
+            ajustarTamano();
+        }, { passive: true });
     }
 
     if ("IntersectionObserver" in window) {
