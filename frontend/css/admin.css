@@ -8334,6 +8334,39 @@ body {
     flex: 0 0 auto;
     white-space: nowrap;
   }
+  .sales-toolbar-meta,
+  .clients-toolbar-meta,
+  .orders-toolbar-meta,
+  .products-toolbar-meta {
+    margin-left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .sales-toolbar-meta .orders-result-badge,
+  .clients-toolbar-meta .orders-result-badge,
+  .orders-toolbar-meta .orders-result-badge,
+  .products-toolbar-meta .orders-result-badge {
+    text-align: left;
+    align-self: flex-start;
+  }
+  .sales-search-box,
+  .clients-search-box,
+  .inventory-search-box,
+  .product-search {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+  }
+  .sales-search-box input,
+  .product-search input {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
   .admin-modal-dialog,
   .modal-dialog,
   .drawer-panel {
