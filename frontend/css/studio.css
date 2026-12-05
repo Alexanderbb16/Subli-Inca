@@ -7513,3 +7513,72 @@ body.qv-open footer * {
     will-change: auto;
   }
 }
+
+/* ==========================================================================
+   Buscador móvil (#buscador): máxima especificidad para escritura y lectura
+   ========================================================================== */
+@media (max-width: 768px) {
+  header.site-header #search-box.search-box,
+  header.site-header #search-box.search-box:focus-within {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 42px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  header.site-header #search-box.search-box input#buscador,
+  header.site-header input[type="search"]#buscador {
+    display: block !important;
+    width: 100% !important;
+    min-width: 120px !important;
+    height: 42px !important;
+    padding: 0 42px 0 16px !important;
+    margin: 0 !important;
+    font-size: 16px !important;
+    line-height: 42px !important;
+    text-indent: 0 !important;
+    letter-spacing: normal !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    caret-color: #F5B800 !important;
+    background: #141416 !important;
+    border: 1px solid rgba(212, 175, 55, 0.34) !important;
+    border-radius: 999px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 10 !important;
+    box-sizing: border-box !important;
+  }
+  header.site-header #search-box.search-box input#buscador:focus {
+    border-color: #F5B800 !important;
+    box-shadow: 0 0 0 2px rgba(245, 184, 0, 0.18) !important;
+    outline: none !important;
+  }
+  header.site-header #search-box.search-box input#buscador::placeholder {
+    color: rgba(255, 255, 255, 0.65) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.65) !important;
+    opacity: 1 !important;
+  }
+  header.site-header #search-box.search-box #btn-buscar {
+    position: absolute !important;
+    top: 50% !important;
+    right: 6px !important;
+    transform: translateY(-50%) !important;
+    width: 32px !important;
+    height: 32px !important;
+    z-index: 11 !important;
+    color: #F5B800 !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+}
