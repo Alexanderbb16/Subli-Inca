@@ -7177,9 +7177,8 @@ body.qv-open footer * {
    ========================================================================== */
 .reveal-benefits .benefit-item {
   opacity: 0;
-  transform: translate3d(0, -28px, 0) scale(1.04);
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translate3d(0, -46px, 0) scale(1.05);
+  transition: none;
   transition-delay: 0ms;
   will-change: opacity, transform;
 }
@@ -7187,6 +7186,8 @@ body.qv-open footer * {
 .reveal-benefits.is-visible .benefit-item {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.80s cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 .reveal-benefits.is-visible .benefit-item:nth-child(1) {
@@ -7194,38 +7195,40 @@ body.qv-open footer * {
 }
 
 .reveal-benefits.is-visible .benefit-item:nth-child(2) {
-  transition-delay: 95ms;
+  transition-delay: 160ms;
 }
 
 .reveal-benefits.is-visible .benefit-item:nth-child(3) {
-  transition-delay: 190ms;
+  transition-delay: 320ms;
 }
 
 .reveal-benefits.is-visible .benefit-item:nth-child(4) {
-  transition-delay: 285ms;
+  transition-delay: 480ms;
 }
 
 .reveal-banner {
   opacity: 0;
-  transform: translate3d(-26px, 0, 0);
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(-44px, 0, 0);
+  transition: none;
   will-change: opacity, transform;
 }
 
 .reveal-banner.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal-banner .banner-products {
   transform: scale(1.06);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: none;
   will-change: transform;
 }
 
 .reveal-banner.is-visible .banner-products {
   transform: scale(1);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

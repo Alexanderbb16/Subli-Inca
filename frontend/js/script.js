@@ -4226,7 +4226,7 @@ document.addEventListener("click", event => {
                 }
             }
         },
-        { threshold: 0.14 }
+        { threshold: 0.35, rootMargin: "0px 0px -12% 0px" }
     );
 
     targets.forEach(target => observer.observe(target));
