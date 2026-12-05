@@ -4219,14 +4219,14 @@ document.addEventListener("click", event => {
         entries => {
             if (document.body.classList.contains("qv-open")) return;
             for (const entry of entries) {
-                if (entry.isIntersecting) {
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.32) {
                     entry.target.classList.add("is-visible");
-                } else {
+                } else if (!entry.isIntersecting && entry.intersectionRatio === 0) {
                     entry.target.classList.remove("is-visible");
                 }
             }
         },
-        { threshold: 0.35, rootMargin: "0px 0px -12% 0px" }
+        { threshold: [0, 0.32] }
     );
 
     targets.forEach(target => observer.observe(target));
