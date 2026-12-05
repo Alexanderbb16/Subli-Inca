@@ -66,7 +66,8 @@ function parseFechaPeru(fechaRaw) {
     if (typeof fechaRaw === "string") {
         const trimmed = fechaRaw.trim();
         if (!trimmed) return new Date(NaN);
-        const normalized = ISO_NAIVE_DATETIME_REGEX.test(trimmed) ? `${trimmed}Z` : trimmed;
+        // El backend guarda LocalDateTime en America/Lima (UTC-5) sin sufijo; no añadir 'Z'
+        const normalized = ISO_NAIVE_DATETIME_REGEX.test(trimmed) ? `${trimmed}-05:00` : trimmed;
         return new Date(normalized);
     }
     return new Date(NaN);
