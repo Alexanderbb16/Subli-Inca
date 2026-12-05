@@ -715,10 +715,23 @@ const mainNavElement = document.getElementById("main-nav");
 const navDropdownElement = mainNavElement?.querySelector(".nav-dropdown");
 const navDropdownTrigger = navDropdownElement?.querySelector(".nav-dropdown-trigger");
 
+function sincronizarIconoMenuMovil(abierto) {
+    if (!mobileMenuButton) return;
+    mobileMenuButton.setAttribute("aria-expanded", String(abierto));
+    mobileMenuButton.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+    const icono = mobileMenuButton.querySelector("i");
+    if (icono) {
+        icono.classList.toggle("fa-bars", !abierto);
+        icono.classList.toggle("fa-xmark", abierto);
+    }
+    document.documentElement.classList.toggle("menu-open", abierto);
+    document.body.classList.toggle("menu-open", abierto);
+}
+
 function cerrarMenuMovil() {
     if (!mainNavElement) return;
     mainNavElement.classList.remove("is-open");
-    mobileMenuButton?.setAttribute("aria-expanded", "false");
+    sincronizarIconoMenuMovil(false);
     navDropdownElement?.classList.remove("is-open");
     navDropdownTrigger?.setAttribute("aria-expanded", "false");
 }
@@ -728,8 +741,8 @@ mobileMenuButton?.addEventListener("click", event => {
     const button = event.currentTarget;
     const menu = document.getElementById(button.getAttribute("aria-controls"));
     const open = button.getAttribute("aria-expanded") !== "true";
-    button.setAttribute("aria-expanded", String(open));
     menu?.classList.toggle("is-open", open);
+    sincronizarIconoMenuMovil(open);
     if (!open) {
         navDropdownElement?.classList.remove("is-open");
         navDropdownTrigger?.setAttribute("aria-expanded", "false");
@@ -745,7 +758,7 @@ navDropdownTrigger?.addEventListener("click", event => {
 });
 
 mainNavElement?.addEventListener("click", event => {
-    const link = event.target.closest?.("a:not(.nav-dropdown-trigger)");
+    const link = event.target.closest?.("a:not(.nav-dropdown-trigger), [data-nav-category]");
     if (link && window.matchMedia("(max-width: 768px)").matches) {
         cerrarMenuMovil();
     }
@@ -1182,7 +1195,7 @@ function renderizarOfertasEnCatalogo() {
 
 btnClearOffers?.addEventListener("click", desactivarFiltroOfertas);
 function activarVistaOfertas({ scroll = false } = {}) {
-    document.getElementById("main-nav")?.classList.remove("is-open");
+    cerrarMenuMovil();
     const fullCatalog = document.getElementById("catalogo-completo");
     fullCatalog?.classList.add("is-visible");
     if (productosCatalogoCargado && !productosCatalogoError) {
@@ -3423,6 +3436,7 @@ function cerrarPanelCarrito() {
 // =====================================================
 
 btnCarrito?.addEventListener("click", function () {
+    cerrarMenuMovil();
     cartModal.classList.add("is-open");
     cartModal.setAttribute("aria-hidden", "false");
     document.documentElement.classList.add("cart-open");
