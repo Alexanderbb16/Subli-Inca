@@ -85,6 +85,50 @@
     window.SUBLI_WHATSAPP_URL = `https://wa.me/${window.SUBLI_WHATSAPP_NUMBER}`;
     window.getSubliWhatsAppAdvisors = readWhatsAppAdvisors;
 
+    async function refreshSubliWorkshopConfig() {
+        if (isFileProtocol || typeof window.fetch !== "function") {
+            return readWhatsAppAdvisors();
+        }
+        try {
+            const response = await window.fetch(`${window.SUBLI_API_URL}/configuracion`, {
+                method: "GET",
+                cache: "no-store",
+                headers: { Accept: "application/json" }
+            });
+            if (!response.ok) return readWhatsAppAdvisors();
+            const remote = await response.json();
+            if (!remote || typeof remote !== "object" || Array.isArray(remote)) {
+                return readWhatsAppAdvisors();
+            }
+            const mergedSettings = {
+                ...savedSettings,
+                ...remote
+            };
+            const advisors = normalizeWhatsAppAdvisors(mergedSettings);
+            mergedSettings.whatsappAdvisors = advisors;
+            mergedSettings.whatsapp = advisors[0].number;
+            mergedSettings.whatsappAdvisor1 = advisors[0].number;
+            mergedSettings.whatsappAdvisor2 = advisors[1].number;
+            savedSettings = mergedSettings;
+            try {
+                localStorage.setItem("subli_inca_settings", JSON.stringify(mergedSettings));
+            } catch (storageError) {
+                console.warn("No se pudo guardar la configuración remota en localStorage.", storageError);
+            }
+            window.SUBLI_WHATSAPP_ADVISORS = advisors;
+            window.SUBLI_WHATSAPP_NUMBER = advisors[0].number;
+            window.SUBLI_WHATSAPP_URL = `https://wa.me/${advisors[0].number}`;
+            window.dispatchEvent(new CustomEvent("subli:config-updated", { detail: mergedSettings }));
+            return advisors;
+        } catch (error) {
+            console.warn("No se pudo sincronizar /api/configuracion; se usa respaldo local.", error);
+            return readWhatsAppAdvisors();
+        }
+    }
+
+    window.refreshSubliWorkshopConfig = refreshSubliWorkshopConfig;
+    refreshSubliWorkshopConfig();
+
     const SUBCATEGORIES_STORAGE_KEY = "subli_inca_catalog_subcategories";
     const TAXONOMY_STORAGE_KEY = "subli_inca_catalog_taxonomy";
     const DEFAULT_CATALOG_TAXONOMY = [

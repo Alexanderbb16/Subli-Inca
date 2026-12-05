@@ -7450,7 +7450,56 @@ async function submitDesign(event) {
     }
 }
 
-function saveWhatsAppAdvisors(event) {
+async function loadWorkshopConfigFromServer() {
+    try {
+        const response = await fetchAdmin("/api/configuracion", { cache: "no-store" });
+        if (!response.ok) return;
+        const remote = await response.json();
+        if (!remote || typeof remote !== "object" || Array.isArray(remote)) return;
+        const merged = {
+            ...state.settings,
+            ...remote
+        };
+        const advisors = normalizeWhatsAppAdvisorsSetting(merged);
+        merged.whatsappAdvisors = advisors;
+        merged.whatsapp = advisors[0].number;
+        merged.whatsappAdvisor1 = advisors[0].number;
+        merged.whatsappAdvisor2 = advisors[1].number;
+        state.settings = merged;
+        try {
+            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(merged));
+        } catch (storageError) {
+            console.warn("No se pudo actualizar localStorage con la configuración del servidor.", storageError);
+        }
+        window.SUBLI_WHATSAPP_ADVISORS = advisors;
+        window.SUBLI_WHATSAPP_NUMBER = advisors[0].number;
+        window.SUBLI_WHATSAPP_URL = `https://wa.me/${advisors[0].number}`;
+        renderSettings();
+    } catch (error) {
+        console.warn("No se pudo cargar /api/configuracion; se mantiene respaldo local.", error);
+    }
+}
+
+async function syncWorkshopConfigToServer(settings) {
+    if (state.apiStatus === "offline") return { synced: false, offline: true };
+    try {
+        const response = await fetchAdmin("/api/configuracion", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(settings)
+        });
+        if (!response.ok) {
+            throw new Error(`El servidor respondió (${response.status}) al guardar la configuración.`);
+        }
+        const saved = await response.json();
+        return { synced: true, data: saved };
+    } catch (error) {
+        console.error("No se pudo sincronizar /api/configuracion con el servidor.", error);
+        return { synced: false, error };
+    }
+}
+
+async function saveWhatsAppAdvisors(event) {
     event.preventDefault();
     const name1 = document.getElementById("setting-advisor-1-name").value.trim() || "Asesora 1";
     const phone1 = normalizeSettingsPhone(document.getElementById("setting-advisor-1-phone").value);
@@ -7485,13 +7534,17 @@ function saveWhatsAppAdvisors(event) {
         window.SUBLI_WHATSAPP_NUMBER = phone1;
         window.SUBLI_WHATSAPP_URL = `https://wa.me/${phone1}`;
         renderSettings();
+
+        const syncResult = await syncWorkshopConfigToServer(nextSettings);
         const routing = getWhatsAppRoutingStatus(whatsappAdvisors);
-        const feedbackTone = routing.tone === "warning" ? "warning" : "success";
-        const feedbackText = routing.tone === "warning"
-            ? `Guardado (${routing.label}).`
-            : `Asesores guardados · ${routing.label}.`;
-        showInlineFormFeedback(message, feedbackText, feedbackTone, 3000);
-        showAdminToast(feedbackText, feedbackTone, 3000);
+        const feedbackTone = !syncResult.synced || routing.tone === "warning" ? "warning" : "success";
+        const feedbackText = syncResult.synced
+            ? (routing.tone === "warning"
+                ? `Guardado en servidor (${routing.label}).`
+                : `Asesores guardados en servidor · ${routing.label}.`)
+            : `Guardado solo en este navegador (sin conexión al servidor) · ${routing.label}.`;
+        showInlineFormFeedback(message, feedbackText, feedbackTone, 3500);
+        showAdminToast(feedbackText, feedbackTone, 3500);
     } catch (error) {
         state.settings = previousSettings;
         console.error("No se pudieron guardar los asesores de WhatsApp.", error);
@@ -7500,7 +7553,7 @@ function saveWhatsAppAdvisors(event) {
     }
 }
 
-function saveSettings(event) {
+async function saveSettings(event) {
     event.preventDefault();
     const message = document.getElementById("settings-form-message");
     const validated = normalizeWorkshopSettings({
@@ -7528,8 +7581,14 @@ function saveSettings(event) {
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
         state.settings = settings;
         renderSettings();
-        showInlineFormFeedback(message, "Configuración guardada.", "success", 3000);
-        showAdminToast("Datos del taller guardados correctamente.", "success", 3000);
+
+        const syncResult = await syncWorkshopConfigToServer(settings);
+        const feedbackTone = syncResult.synced ? "success" : "warning";
+        const feedbackText = syncResult.synced
+            ? "Configuración guardada y sincronizada en el servidor."
+            : "Guardado solo en este navegador (sin conexión al servidor).";
+        showInlineFormFeedback(message, feedbackText, feedbackTone, 3500);
+        showAdminToast(feedbackText, feedbackTone, 3500);
     } catch (error) {
         state.settings = previousSettings;
         console.error("No se pudo guardar la configuración local.", error);
@@ -7654,7 +7713,8 @@ async function restoreBackup(event) {
             await Promise.all([
                 syncInventoryItemsToServer(state.inventory, { silent: true }),
                 syncMovementsToServer(state.movements, { silent: true }),
-                syncExpensesBatchToServer(state.expenses, { silent: true })
+                syncExpensesBatchToServer(state.expenses, { silent: true }),
+                syncWorkshopConfigToServer(state.settings)
             ]);
             message.textContent = "Respaldo restaurado correctamente.";
             if (typeof showAdminToast === "function") {
@@ -8740,6 +8800,7 @@ renderAllViews();
 populateManualOrderProducts();
 loadProducts();
 loadActiveSession();
+loadWorkshopConfigFromServer();
 
 (function initResponsiveGlobalSearchPlaceholder() {
     const searchInput = document.getElementById("admin-global-search");
