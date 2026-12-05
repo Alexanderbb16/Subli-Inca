@@ -4459,22 +4459,15 @@ body {
   letter-spacing:.03em
 }
 .order-card-3zone .order-customer-name {
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
+  display:block !important;
+  width:100%;
   max-width:100%;
-  color:#F8F6F0;
-  font-size:15px;
-  font-weight:600;
-  line-height:1.25
-}
-.order-card-3zone .order-customer-name i {
-  flex-shrink:0;
-  font-size:12.5px;
-  color:#c4b5fd
-}
-.order-card-3zone .order-customer-name span {
-  min-width:0;
+  color:#F8F6F0 !important;
+  font-size:15px !important;
+  font-weight:600 !important;
+  line-height:1.25;
+  opacity:1 !important;
+  visibility:visible !important;
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap
@@ -8414,15 +8407,18 @@ body {
   }
   .order-card-3zone .order-customer-name {
     order: 2;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    display: block !important;
     width: 100%;
     max-width: 100%;
-    color: #F8F6F0;
-    font-size: 15px;
-    font-weight: 600;
+    color: #F8F6F0 !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
     line-height: 1.25;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .order-card-3zone .order-phone-link,
   .order-card-3zone .order-phone-muted {
