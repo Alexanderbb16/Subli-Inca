@@ -7767,15 +7767,17 @@ body.cart-open {
     padding: 11px 14px;
   }
   .cart-delivery-field {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
     gap: 6px;
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   .cart-delivery-field select,
   #cart-delivery-mode {
     width: 100% !important;
+    max-width: 100% !important;
     height: auto !important;
     min-height: 44px;
     padding: 10px 30px 10px 12px !important;
@@ -7784,6 +7786,7 @@ body.cart-open {
     text-overflow: ellipsis;
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
+    box-sizing: border-box !important;
   }
   .checkout-field input::placeholder,
   .cart-delivery-address-field input::placeholder {

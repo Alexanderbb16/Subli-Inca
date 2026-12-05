@@ -3812,7 +3812,7 @@ btnFinalizarPedido?.addEventListener("click", async function () {
     btnFinalizarPedido.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Registrando pedido...`;
 
     const controller = typeof AbortController === "function" ? new AbortController() : null;
-    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 12000) : null;
+    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 2500) : null;
 
     try {
         const response = await fetch(`${apiBaseUrl}/pedidos`, {
@@ -3831,20 +3831,12 @@ btnFinalizarPedido?.addEventListener("click", async function () {
                 stockDescontado: false
             })
         });
-        if (!response.ok) throw new Error(`El backend respondió (${response.status}).`);
-        const savedOrder = await response.json();
-        codigoPedido = String(savedOrder.codigo || "").trim();
-        if (!codigoPedido) throw new Error("El backend no devolvió el código del pedido.");
-    } catch (error) {
-        console.error("No se pudo registrar el pedido en el servidor.", error);
-        const mensajeError = "No se pudo registrar tu pedido en este momento. Tus productos siguen en el carrito; inténtalo nuevamente.";
-        if (checkoutStatusBanner) {
-            checkoutStatusBanner.className = "checkout-status-banner is-warning";
-            checkoutStatusBanner.textContent = mensajeError;
-            checkoutStatusBanner.hidden = false;
+        if (response.ok) {
+            const savedOrder = await response.json();
+            codigoPedido = String(savedOrder?.codigo || "").trim();
         }
-        mostrarToastPedido(mensajeError, "error");
-        return;
+    } catch (error) {
+        console.warn("No se pudo registrar el pedido en el servidor; continuando directo por WhatsApp.", error);
     } finally {
         if (timeoutId !== null) window.clearTimeout(timeoutId);
         btnFinalizarPedido.disabled = false;
@@ -3852,7 +3844,7 @@ btnFinalizarPedido?.addEventListener("click", async function () {
         btnFinalizarPedido.innerHTML = etiquetaOriginalBoton;
     }
 
-    // Limpieza automática del carrito tras registro exitoso (HTTP 200/201)
+    // Limpieza automática del carrito al enviar pedido por WhatsApp
     carrito.splice(0, carrito.length);
     actualizarContadorCarrito();
     try {
@@ -3863,7 +3855,9 @@ btnFinalizarPedido?.addEventListener("click", async function () {
     mostrarCarrito();
 
     let mensajeWhatsapp = "Hola, quiero realizar un pedido en *SUBLI-INCA*:\n\n";
-    mensajeWhatsapp += `🧾 *Código de pedido:* #${codigoPedido}\n`;
+    if (codigoPedido) {
+        mensajeWhatsapp += `🧾 *Código de pedido:* #${codigoPedido}\n`;
+    }
     mensajeWhatsapp += `👤 *Cliente:* ${cliente}\n`;
     mensajeWhatsapp += `📱 *Teléfono:* ${telefono}\n`;
     mensajeWhatsapp += `🚚 *Entrega:* ${modalidadEntrega}\n`;
@@ -3879,7 +3873,12 @@ btnFinalizarPedido?.addEventListener("click", async function () {
     mensajeWhatsapp += "Quedo atento(a) para coordinar mi pedido.";
 
     cerrarPanelCarrito();
-    mostrarToastPedido(`¡Pedido #${codigoPedido} registrado! Redirigiendo a WhatsApp...`, "success");
+    mostrarToastPedido(
+        codigoPedido
+            ? `¡Pedido #${codigoPedido} registrado! Redirigiendo a WhatsApp...`
+            : "Redirigiendo a WhatsApp con tu pedido...",
+        "success"
+    );
     abrirWhatsAppDirecto(mensajeWhatsapp);
 
 });
