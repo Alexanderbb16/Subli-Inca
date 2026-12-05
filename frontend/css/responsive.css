@@ -1259,7 +1259,7 @@
     align-items: center;
     justify-content: center;
     padding: 28px 18px;
-    background: rgba(10, 10, 13, 0.80);
+    background: rgba(0, 0, 0, 0.62);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     touch-action: none;
@@ -2178,4 +2178,25 @@ body.cart-open {
     background: transparent !important;
     border: 0 !important;
   }
+}
+
+/* Desenfoque directo de fondo (60 FPS) al abrir Vista Rápida (body.qv-open) */
+header.site-header,
+body > main,
+body > footer {
+  filter: none;
+  pointer-events: auto;
+  transition: filter 0.25s ease;
+}
+
+body.qv-open header.site-header,
+body.qv-open > main,
+body.qv-open > footer,
+body.qv-open > .wishlist-floating-button {
+  filter: blur(6px) !important;
+  pointer-events: none !important;
+}
+
+.product-modal {
+  background: rgba(0, 0, 0, 0.62);
 }
