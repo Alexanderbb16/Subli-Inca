@@ -8140,4 +8140,59 @@ body.qv-open > .wishlist-floating-button {
     font-size: 12px;
     padding: 8px 12px;
   }
+
+  /* Tema Especial Navidad limpio en móvil (60 FPS) */
+  .navidad-theme-active {
+    padding-top: 48px !important;
+  }
+  .navidad-theme-active #navidad-garland {
+    top: 4px;
+    height: 34px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .navidad-theme-active #navidad-snow-particles {
+    z-index: 1 !important;
+    pointer-events: none !important;
+    opacity: 0.45 !important;
+  }
+  .navidad-theme-active .navidad-particle:nth-child(even) {
+    display: none !important;
+  }
+  .navidad-theme-active .navidad-corner-ornament {
+    z-index: 1 !important;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .navidad-theme-active > .section-title-row,
+  .navidad-theme-active > .catalog-filters,
+  .navidad-theme-active > .subcategory-filters,
+  .navidad-theme-active > #navidad-banner,
+  .navidad-theme-active > .products-grid,
+  .navidad-theme-active > .catalog-load-more-wrap {
+    position: relative;
+    z-index: 2;
+  }
+  #navidad-banner {
+    margin: 0 14px 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(245, 184, 0, 0.45);
+    background: linear-gradient(135deg, #4A0E17 0%, #24070C 100%);
+  }
+  #navidad-banner .navidad-banner-reset,
+  #btn-navidad-ver-todo {
+    display: none !important;
+  }
+  .no-products {
+    padding: 24px 16px;
+    margin: 4px 0 8px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px dashed rgba(180, 140, 40, 0.35);
+    text-align: center;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #3D3B37;
+  }
 }
