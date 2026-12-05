@@ -2614,4 +2614,18 @@ body.qv-open > .wishlist-floating-button {
     border: 1px solid rgba(245, 184, 0, 0.45);
     color: #FDE68A;
   }
+  header.site-header,
+  header.site-header.is-scrolled {
+    border-bottom: 1px solid rgba(245, 184, 0, 0.18) !important;
+    box-shadow: none !important;
+  }
+  .site-header + main {
+    padding-top: 106px;
+    background-color: #000000;
+  }
+  .main-nav:not(.is-open) {
+    display: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
 }
