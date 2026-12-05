@@ -7995,3 +7995,20 @@ body.qv-open > .wishlist-floating-button {
 .product-modal {
   background: rgba(0, 0, 0, 0.62);
 }
+
+/* Insignia "Destacado": píldora compacta y oculta en "Todo el catálogo" */
+.featured-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: auto !important;
+  max-width: fit-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.catalog-full .featured-badge,
+#catalogo-completo .featured-badge {
+  display: none !important;
+}
