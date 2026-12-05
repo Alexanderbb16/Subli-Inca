@@ -2648,4 +2648,11 @@ body.qv-open > .wishlist-floating-button {
     margin-right: auto !important;
     transform: translateX(-2.2%) !important;
   }
+  #catalogo-completo {
+    scroll-margin-top: 116px;
+  }
+  .textile-banner .banner-cta-group,
+  .textile-banner .banner-cta-group a {
+    pointer-events: auto;
+  }
 }

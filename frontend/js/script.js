@@ -4425,3 +4425,33 @@ document.addEventListener("click", event => {
 
     targets.forEach(target => observer.observe(target));
 })();
+
+/* ==========================================================================
+   Scroll suave desde el CTA "Elegir producto →" del banner hacia #catalogo-completo
+   Descuenta dinámicamente la altura real del header fijo superior
+   ========================================================================== */
+(function initBannerCatalogScroll() {
+    const bannerCatalogLink = document.querySelector('.textile-banner a[href="#catalogo-completo"]');
+    if (!bannerCatalogLink) return;
+
+    bannerCatalogLink.addEventListener("click", event => {
+        const catalogo = document.getElementById("catalogo-completo");
+        if (!catalogo) return;
+
+        event.preventDefault();
+        const header = document.querySelector("header.site-header");
+        const headerHeight = header ? header.getBoundingClientRect().height : 96;
+        const targetTop = Math.max(
+            0,
+            catalogo.getBoundingClientRect().top + window.scrollY - headerHeight - 12
+        );
+        const prefersReducedMotion =
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        window.scrollTo({
+            top: targetTop,
+            behavior: prefersReducedMotion ? "auto" : "smooth"
+        });
+    });
+})();

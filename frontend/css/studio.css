@@ -8792,4 +8792,11 @@ body.qv-open > .wishlist-floating-button {
   .product-modal .modal-actions {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
+  #catalogo-completo {
+    scroll-margin-top: 116px;
+  }
+  .textile-banner .banner-cta-group,
+  .textile-banner .banner-cta-group a {
+    pointer-events: auto;
+  }
 }
