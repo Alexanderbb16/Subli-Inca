@@ -4425,3 +4425,29 @@ document.addEventListener("click", event => {
 
     targets.forEach(target => observer.observe(target));
 })();
+
+/* ==========================================================================
+   Abrir #catalogo-completo y hacer scroll suave desde "Elegir producto →"
+   ========================================================================== */
+(function initBannerCatalogOpen() {
+    const bannerCatalogLink = document.querySelector('.textile-banner a[href="#catalogo-completo"]');
+    if (!bannerCatalogLink) return;
+
+    bannerCatalogLink.addEventListener("click", event => {
+        const catalogo = document.getElementById("catalogo-completo");
+        if (!catalogo) return;
+
+        event.preventDefault();
+        mostrarCatalogoGeneralPaginado();
+
+        window.requestAnimationFrame(() => {
+            const header = document.querySelector("header.site-header");
+            const headerHeight = header ? header.getBoundingClientRect().height : 96;
+            const targetTop = Math.max(
+                0,
+                catalogo.getBoundingClientRect().top + window.scrollY - headerHeight
+            );
+            window.scrollTo({ top: targetTop, behavior: "smooth" });
+        });
+    });
+})();
