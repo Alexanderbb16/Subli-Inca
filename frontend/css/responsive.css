@@ -1757,8 +1757,10 @@
     border: none !important;
     box-shadow: none !important;
   }
+  header.site-header #search-box.search-box input#mobileSearchInput,
   header.site-header #search-box.search-box input#buscador,
   header.site-header input[type="text"]#buscador,
+  header.site-header input[type="search"]#mobileSearchInput,
   header.site-header input[type="search"]#buscador {
     display: block !important;
     flex: 1 1 auto !important;
@@ -1766,7 +1768,7 @@
     min-width: 120px !important;
     max-width: none !important;
     height: 42px !important;
-    padding: 8px 40px 8px 14px !important;
+    padding: 0 42px 0 16px !important;
     margin: 0 !important;
     font-size: 16px !important;
     line-height: normal !important;
@@ -1790,11 +1792,13 @@
     z-index: 10 !important;
     box-sizing: border-box !important;
   }
+  header.site-header #search-box.search-box input#mobileSearchInput:focus,
   header.site-header #search-box.search-box input#buscador:focus {
     border-color: #F5B800 !important;
     box-shadow: 0 0 0 2px rgba(245, 184, 0, 0.18) !important;
     outline: none !important;
   }
+  header.site-header #search-box.search-box input#mobileSearchInput::placeholder,
   header.site-header #search-box.search-box input#buscador::placeholder {
     color: rgba(255, 255, 255, 0.65) !important;
     -webkit-text-fill-color: rgba(255, 255, 255, 0.65) !important;

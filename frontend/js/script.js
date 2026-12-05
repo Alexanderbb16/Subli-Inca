@@ -934,7 +934,7 @@ function actualizarAmbientacionNavidad(categoriaSeleccionada = "") {
 
 let ultimoModoMovilGuirnalda = window.innerWidth <= 640;
 window.addEventListener("resize", () => {
-    if (document.activeElement && document.activeElement.id === "buscador") return;
+    if (document.activeElement && (document.activeElement.id === "mobileSearchInput" || document.activeElement.id === "buscador")) return;
     const esMovilAhora = window.innerWidth <= 640;
     if (esMovilAhora === ultimoModoMovilGuirnalda) return;
     ultimoModoMovilGuirnalda = esMovilAhora;
@@ -1241,7 +1241,7 @@ function actualizarControlesDockCategorias() {
     btnNext.addEventListener("click", () => desplazarDock(1));
     dock.addEventListener("scroll", () => actualizarEstadoBotonesDock(dock, btnPrev, btnNext), { passive: true });
     window.addEventListener("resize", () => {
-        if (document.activeElement && document.activeElement.id === "buscador") return;
+        if (document.activeElement && (document.activeElement.id === "mobileSearchInput" || document.activeElement.id === "buscador")) return;
         actualizarControlesDockCategorias();
     });
     actualizarControlesDockCategorias();
@@ -2857,7 +2857,7 @@ document.addEventListener("keydown", event => {
 // =====================================================
 
 const searchBox = document.getElementById("search-box");
-const buscador = document.getElementById("buscador");
+const buscador = document.getElementById("mobileSearchInput") || document.getElementById("buscador");
 const btnBuscar = document.getElementById("btn-buscar");
 const liveSearchDropdown = document.getElementById("live-search-dropdown");
 
@@ -4156,13 +4156,13 @@ document.addEventListener("click", event => {
 
     if ("ResizeObserver" in window) {
         const resizeObserver = new ResizeObserver(() => {
-            if (document.activeElement && document.activeElement.id === "buscador") return;
+            if (document.activeElement && (document.activeElement.id === "mobileSearchInput" || document.activeElement.id === "buscador")) return;
             ajustarTamano();
         });
         resizeObserver.observe(hero);
     } else {
         window.addEventListener("resize", () => {
-            if (document.activeElement && document.activeElement.id === "buscador") return;
+            if (document.activeElement && (document.activeElement.id === "mobileSearchInput" || document.activeElement.id === "buscador")) return;
             ajustarTamano();
         }, { passive: true });
     }
