@@ -3028,6 +3028,12 @@ function renderizarLiveSearch(consultaRaw) {
     liveSearchDropdown.appendChild(footer);
 }
 
+searchBox?.addEventListener("click", event => {
+    if (event.target === searchBox && buscador) {
+        buscador.focus();
+    }
+});
+
 buscador?.addEventListener("input", () => {
     renderizarLiveSearch(buscador.value);
 });
@@ -3040,6 +3046,7 @@ buscador?.addEventListener("focus", () => {
 
 buscador?.addEventListener("keydown", event => {
     if (event.key === "Enter") {
+        event.preventDefault();
         cerrarLiveSearch();
         btnBuscar?.click();
     } else if (event.key === "Escape") {
