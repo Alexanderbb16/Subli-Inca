@@ -8367,6 +8367,65 @@ body {
     max-width: none;
     min-width: 0;
   }
+  .order-row.order-card-3zone {
+    display: grid;
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+    padding: 14px;
+  }
+  .order-card-3zone .order-zone-identity {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
+  .order-card-3zone .order-image {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+  .order-card-3zone .order-identity-copy {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+  .order-card-3zone .order-code-badge {
+    order: 1;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .order-card-3zone .order-phone-link,
+  .order-card-3zone .order-phone-muted {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .order-card-3zone .order-customer-name {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+  .order-card-3zone .order-date-meta {
+    order: 4;
+    flex: 1 0 100%;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    margin-top: 0;
+  }
   .admin-modal-dialog,
   .modal-dialog,
   .drawer-panel {
