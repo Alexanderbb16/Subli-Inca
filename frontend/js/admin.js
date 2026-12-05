@@ -4395,19 +4395,12 @@ function createOrderRow(order) {
     code.textContent = `#${order.code}`;
 
     const customer = document.createElement("div");
-    customer.className = "pedido-cliente-nombre order-customer-name";
+    customer.className = "pedido-cliente-nombre";
     customer.setAttribute(
         "style",
-        "display:block !important; color:#F8F6F0 !important; font-size:15px; font-weight:600; margin:4px 0; opacity:1 !important; visibility:visible !important;"
+        "display:block; color:#F8F6F0; font-size:15px; font-weight:600; line-height:1.3; margin:2px 0;"
     );
-    const customerNameText = String(
-        order.customer ||
-        order.cliente?.nombre ||
-        order.nombreCliente ||
-        order.clienteNombre ||
-        (typeof order.cliente === "string" ? order.cliente : "") ||
-        ""
-    ).trim() || "Cliente";
+    const customerNameText = String(order.customer || order.clienteNombre || order.cliente || "").trim() || "Cliente";
     customer.textContent = customerNameText;
     customer.title = customerNameText;
 
