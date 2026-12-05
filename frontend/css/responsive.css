@@ -2628,4 +2628,14 @@ body.qv-open > .wishlist-floating-button {
     border: none !important;
     box-shadow: none !important;
   }
+  .hero-showcase {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  img.hero-vitrina {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    transform: translateX(-5%) !important;
+  }
 }
