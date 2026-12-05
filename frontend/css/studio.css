@@ -7800,6 +7800,16 @@ body.cart-open {
     outline: none;
     box-shadow: 0 0 0 2px rgba(245, 184, 0, 0.18);
   }
+  #cart-modal input:-webkit-autofill,
+  #cart-modal input:-webkit-autofill:hover,
+  #cart-modal input:-webkit-autofill:focus,
+  #cart-modal input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #18181C inset !important;
+    box-shadow: 0 0 0 1000px #18181C inset !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    caret-color: #F5B800 !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
   .cart-delivery-field select option {
     background: #18181C;
     color: #FFFFFF;

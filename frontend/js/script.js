@@ -3750,6 +3750,22 @@ btnFinalizarPedido?.addEventListener("click", async function (event) {
     const modalidadEntrega = cartDeliveryMode?.value || "Envío a domicilio (Lima)";
     const requiereDireccion = /envío/i.test(modalidadEntrega);
     const direccionEntrega = requiereDireccion ? (cartDeliveryAddress?.value.trim() || "") : "";
+    if (requiereDireccion && direccionEntrega.length < 3) {
+        const msgDireccion = "Por favor ingresa tu distrito o dirección de envío";
+        if (cartDeliveryAddress) {
+            cartDeliveryAddress.classList.add("is-invalid");
+            cartDeliveryAddress.focus();
+        }
+        const statusBanner = document.getElementById("checkout-status-banner");
+        if (statusBanner) {
+            statusBanner.className = "checkout-status-banner is-warning";
+            statusBanner.textContent = msgDireccion;
+            statusBanner.hidden = false;
+        }
+        mostrarToastPedido(msgDireccion, "error");
+        return;
+    }
+    cartDeliveryAddress?.classList.remove("is-invalid");
     const medioPago = cartPaymentMethod || "Yape";
 
     let totalUnidades = 0;
@@ -3786,18 +3802,26 @@ btnFinalizarPedido?.addEventListener("click", async function (event) {
         detalleProductos += "\n";
     });
 
+    const sanitizarImagenEnItemsJson = valor => {
+        const texto = String(valor || "").trim();
+        if (!texto) return "";
+        if (texto.startsWith("data:") && texto.length > 2048) return "";
+        return texto;
+    };
+    const imagenReferencia = String(
+        carrito.find(producto => producto.referenceImage)?.referenceImage || ""
+    ).trim();
     const items = carrito.map(producto => ({
         productId: String(producto.id ?? ""),
         productName: String(producto.nombre || "Producto personalizado"),
         variant: String(producto.variante || "Estándar"),
         note: String(producto.notaPedido || producto.personalizacion || ""),
         designName: String(producto.disenoNombre || ""),
-        referenceImage: String(producto.referenceImage || ""),
+        referenceImage: sanitizarImagenEnItemsJson(producto.referenceImage),
         quantity: Number(producto.cantidad),
         unitPrice: Number(producto.precio),
-        image: String(producto.imagen || "")
+        image: sanitizarImagenEnItemsJson(producto.imagen)
     }));
-    const imagenReferencia = items.find(item => item.referenceImage)?.referenceImage || "";
     const checkoutStatusBanner = document.getElementById("checkout-status-banner");
     const etiquetaOriginalBoton = btnFinalizarPedido.innerHTML;
     const apiBaseUrl = String(window.SUBLI_API_URL || "http://localhost:8080/api").replace(/\/+$/, "");
@@ -3842,14 +3866,22 @@ btnFinalizarPedido?.addEventListener("click", async function (event) {
         });
         if (!response.ok) {
             const detalleHttp = await response.text().catch(() => "");
+            let mensajeBackend = "";
+            try {
+                const parsedErr = JSON.parse(detalleHttp);
+                mensajeBackend = String(parsedErr?.message || parsedErr?.detail || "").trim();
+            } catch {
+                mensajeBackend = "";
+            }
             console.error("Error HTTP al registrar pedido en el backend:", {
                 url: `${apiBaseUrl}/pedidos`,
                 status: response.status,
                 statusText: response.statusText,
                 body: detalleHttp
             });
-            const err = new Error(`El servidor respondió con estado ${response.status}.`);
+            const err = new Error(mensajeBackend || `El servidor respondió con estado ${response.status}.`);
             err.status = response.status;
+            err.backendMessage = mensajeBackend;
             throw err;
         }
         const savedOrder = await response.json();
@@ -3867,10 +3899,12 @@ btnFinalizarPedido?.addEventListener("click", async function (event) {
         });
         const detalleUsuario = error?.name === "AbortError"
             ? "El servidor tardó demasiado en responder."
-            : error?.status
-                ? `Error del servidor (HTTP ${error.status}).`
-                : "No se pudo conectar con el servidor.";
-        const mensajeError = `${detalleUsuario} No se registró tu pedido; tus productos siguen en el carrito, inténtalo nuevamente.`;
+            : error?.backendMessage
+                ? error.backendMessage
+                : error?.status
+                    ? `Error del servidor (HTTP ${error.status}).`
+                    : "No se pudo conectar con el servidor.";
+        const mensajeError = `${detalleUsuario} Tus productos siguen en el carrito; verifica tus datos e inténtalo nuevamente.`;
         if (checkoutStatusBanner) {
             checkoutStatusBanner.className = "checkout-status-banner is-warning";
             checkoutStatusBanner.textContent = mensajeError;
