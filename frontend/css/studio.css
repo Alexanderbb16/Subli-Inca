@@ -8018,10 +8018,10 @@ body.qv-open > .wishlist-floating-button {
   .featured-products .product-image,
   .catalog-full .product-image {
     position: relative;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 4 / 5;
     width: 100%;
     height: auto !important;
-    max-height: 190px;
+    max-height: none !important;
     padding: 0;
     overflow: hidden;
     background: #EFECE6;
@@ -8037,10 +8037,17 @@ body.qv-open > .wishlist-floating-button {
     height: 100%;
     object-fit: contain !important;
     object-position: center center;
+    background: #EFECE6;
     display: block;
   }
-  .product-card .product-discount-badge,
   .product-card .product-category-badge,
+  .featured-products .product-category-badge,
+  .catalog-full .product-category-badge {
+    position: static !important;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+  .product-card .product-discount-badge,
   .product-card .product-favorite {
     position: absolute;
     z-index: 2;
