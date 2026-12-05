@@ -4394,13 +4394,20 @@ function createOrderRow(order) {
     code.className = "order-code order-code-badge";
     code.textContent = `#${order.code}`;
 
-    const customer = document.createElement("div");
-    customer.className = "pedido-cliente-nombre";
+    const customer = document.createElement("span");
+    customer.className = "subli-client-label";
     customer.setAttribute(
         "style",
-        "display:block; color:#F8F6F0; font-size:15px; font-weight:600; line-height:1.3; margin:2px 0;"
+        "display:block !important; color:#FFFFFF !important; font-size:15px !important; font-weight:700 !important; line-height:1.3 !important; opacity:1 !important; visibility:visible !important;"
     );
-    const customerNameText = String(order.customer || order.clienteNombre || order.cliente || "").trim() || "Cliente";
+    const customerNameText = String(
+        order.customer ||
+        order.clienteNombre ||
+        order.nombreCliente ||
+        order.cliente?.nombre ||
+        (typeof order.cliente === "string" ? order.cliente : "") ||
+        ""
+    ).trim() || "Sin nombre";
     customer.textContent = customerNameText;
     customer.title = customerNameText;
 

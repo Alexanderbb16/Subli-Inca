@@ -8407,20 +8407,31 @@ body {
     flex-shrink: 0;
   }
   .order-card-3zone .order-customer-name,
-  .order-card-3zone .pedido-cliente-nombre {
+  .order-card-3zone .pedido-cliente-nombre,
+  .order-card-3zone .subli-client-label {
     order: 2;
     display: block !important;
     width: 100%;
     max-width: 100%;
-    color: #F8F6F0 !important;
+    color: #FFFFFF !important;
     font-size: 15px !important;
-    font-weight: 600 !important;
-    line-height: 1.25;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
     opacity: 1 !important;
     visibility: visible !important;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .order-card-3zone .order-details,
+  .order-card-3zone .order-zone-actions {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+  .order-card-3zone select,
+  .order-card-3zone .order-total {
+    grid-column: auto !important;
+    grid-row: auto !important;
   }
   .order-card-3zone .order-phone-link,
   .order-card-3zone .order-phone-muted {
