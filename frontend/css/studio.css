@@ -8012,3 +8012,37 @@ body.qv-open > .wishlist-floating-button {
 #catalogo-completo .featured-badge {
   display: none !important;
 }
+
+@media (max-width: 768px) {
+  .product-card .product-image,
+  .featured-products .product-image,
+  .catalog-full .product-image {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    height: auto !important;
+    max-height: 190px;
+    padding: 0;
+    overflow: hidden;
+    background: #EFECE6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .product-card .product-image img,
+  .featured-products .product-image img,
+  .catalog-full .product-image img {
+    aspect-ratio: auto;
+    width: 100%;
+    height: 100%;
+    object-fit: contain !important;
+    object-position: center center;
+    display: block;
+  }
+  .product-card .product-discount-badge,
+  .product-card .product-category-badge,
+  .product-card .product-favorite {
+    position: absolute;
+    z-index: 2;
+  }
+}
