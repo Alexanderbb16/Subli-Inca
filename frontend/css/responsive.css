@@ -1721,6 +1721,12 @@
 
 /* Buscador móvil (#buscador): máxima especificidad para escritura y lectura */
 @media (max-width: 768px) {
+  header.site-header,
+  header.site-header.is-scrolled {
+    transform: none !important;
+    will-change: auto !important;
+    filter: none !important;
+  }
   header.site-header .header-actions {
     display: flex !important;
     grid-column: 1 / -1;
@@ -1749,6 +1755,7 @@
     box-shadow: none !important;
   }
   header.site-header #search-box.search-box input#buscador,
+  header.site-header input[type="text"]#buscador,
   header.site-header input[type="search"]#buscador {
     display: block !important;
     flex: 1 1 auto !important;
@@ -1756,7 +1763,7 @@
     min-width: 120px !important;
     max-width: none !important;
     height: 42px !important;
-    padding: 0 42px 0 16px !important;
+    padding: 8px 40px 8px 14px !important;
     margin: 0 !important;
     font-size: 16px !important;
     line-height: normal !important;
@@ -1765,6 +1772,7 @@
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
     caret-color: #F5B800 !important;
+    background-color: #141416 !important;
     background: #141416 !important;
     border: 1px solid rgba(212, 175, 55, 0.34) !important;
     border-radius: 999px !important;
