@@ -8468,6 +8468,29 @@ body {
     font-size: 20px;
     line-height: 1.1;
   }
+  .clients-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 12px;
+  }
+  .clients-kpi-grid .sales-kpi-card {
+    padding: 12px 14px;
+    min-height: 0;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .clients-kpi-grid .sales-kpi-card:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .clients-kpi-grid .sales-kpi-label {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  .clients-kpi-grid .sales-kpi-value {
+    font-size: 20px;
+    line-height: 1.15;
+  }
   #admin-productos-container.product-grid,
   .product-grid {
     display: grid !important;
