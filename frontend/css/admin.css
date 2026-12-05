@@ -8468,7 +8468,8 @@ body {
     font-size: 20px;
     line-height: 1.1;
   }
-  .clients-kpi-grid {
+  .clients-kpi-grid,
+  .inventory-kpi-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
@@ -8477,7 +8478,8 @@ body {
     box-sizing: border-box;
     margin-bottom: 12px;
   }
-  .clients-kpi-grid .sales-kpi-card {
+  .clients-kpi-grid .sales-kpi-card,
+  .inventory-kpi-grid .sales-kpi-card {
     min-width: 0;
     width: 100%;
     max-width: 100%;
@@ -8488,10 +8490,12 @@ body {
     gap: 6px;
     border-radius: 12px;
   }
-  .clients-kpi-grid .sales-kpi-card:nth-child(3) {
+  .clients-kpi-grid .sales-kpi-card:nth-child(3),
+  .inventory-kpi-grid .sales-kpi-card:nth-child(3) {
     grid-column: 1 / -1;
   }
-  .clients-kpi-grid .sales-kpi-head {
+  .clients-kpi-grid .sales-kpi-head,
+  .inventory-kpi-grid .sales-kpi-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -8499,7 +8503,8 @@ body {
     min-width: 0;
     width: 100%;
   }
-  .clients-kpi-grid .sales-kpi-label {
+  .clients-kpi-grid .sales-kpi-label,
+  .inventory-kpi-grid .sales-kpi-label {
     font-size: 10px;
     line-height: 1.25;
     white-space: normal;
@@ -8507,13 +8512,15 @@ body {
     flex: 1;
     min-width: 0;
   }
-  .clients-kpi-grid .sales-kpi-icon {
+  .clients-kpi-grid .sales-kpi-icon,
+  .inventory-kpi-grid .sales-kpi-icon {
     width: 26px;
     height: 26px;
     flex-shrink: 0;
     font-size: 12px;
   }
-  .clients-kpi-grid .sales-kpi-value {
+  .clients-kpi-grid .sales-kpi-value,
+  .inventory-kpi-grid .sales-kpi-value {
     font-size: 20px;
     line-height: 1.15;
   }
