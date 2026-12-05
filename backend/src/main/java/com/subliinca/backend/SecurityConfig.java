@@ -93,7 +93,13 @@ public class SecurityConfig {
         registerAdminAccount(usersByKey, passwordEncoder, vanessaUsername, vanessaPassword, adminPassword);
         registerAdminAccount(usersByKey, passwordEncoder, joaquinUsername, joaquinPassword, adminPassword);
 
-        return new InMemoryUserDetailsManager(new ArrayList<>(usersByKey.values()));
+        return new InMemoryUserDetailsManager(new ArrayList<>(usersByKey.values())) {
+            @Override
+            public UserDetails loadUserByUsername(String username) {
+                String normalized = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
+                return super.loadUserByUsername(normalized);
+            }
+        };
     }
 
     private void registerAdminAccount(

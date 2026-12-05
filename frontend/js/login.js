@@ -79,7 +79,7 @@ if (formularioLogin) {
 
         mensajeError.textContent = "";
 
-        const usuario = inputUsuario.value.trim();
+        const usuario = inputUsuario.value.trim().toLowerCase();
         const contrasena = inputContrasena.value;
 
         if (!usuario || !contrasena) {
@@ -121,13 +121,15 @@ if (formularioLogin) {
                 } else if (error.status === 401) {
                     mensajeError.textContent = "Usuario o contraseña incorrectos. Verifica tus datos e intenta nuevamente.";
                 } else if (error.status === 403) {
-                    mensajeError.textContent = "El servidor rechazó la solicitud segura (CSRF). Recarga la página e intenta otra vez.";
+                    mensajeError.textContent = "Tu navegador bloqueó la cookie de sesión (CSRF). Abre el enlace directamente en Chrome o Safari fuera de WhatsApp e intenta otra vez.";
                 } else if (error.status === 404) {
                     mensajeError.textContent = "No se encontró el endpoint de acceso (/api/auth/login). Verifica que el backend esté actualizado.";
+                } else if (error.isTimeout || error.isNetwork || error.status === 0 || error.status === 502 || error.status === 503 || error.status === 504) {
+                    mensajeError.textContent = "Conectando con el servidor, intenta nuevamente en unos segundos...";
                 } else if (Number.isInteger(error.status)) {
                     mensajeError.textContent = `El servidor de acceso respondió con un error (${error.status}). Intenta más tarde.`;
                 } else {
-                    mensajeError.textContent = `No se pudo conectar con ${window.SubliAuth.apiBase}. Comprueba que Spring Boot esté iniciado y que CORS permita este origen.`;
+                    mensajeError.textContent = "Conectando con el servidor, intenta nuevamente en unos segundos...";
                 }
             });
     });

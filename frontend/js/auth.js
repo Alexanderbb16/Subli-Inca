@@ -8,13 +8,43 @@
             : window.SUBLI_API_BASE;
     const loginPath = "/api/auth/login";
     const safeMethods = ["GET", "HEAD", "OPTIONS", "TRACE"];
+    const DEFAULT_TIMEOUT_MS = 30000;
     let csrf = null;
 
     class SubliAuthError extends Error {
-        constructor(status, message) {
+        constructor(status, message, { isTimeout = false, isNetwork = false } = {}) {
             super(message);
             this.name = "SubliAuthError";
             this.status = status;
+            this.isTimeout = isTimeout;
+            this.isNetwork = isNetwork;
+        }
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timerId = controller
+            ? window.setTimeout(() => controller.abort(), timeoutMs)
+            : null;
+        try {
+            return await fetch(url, controller ? { ...options, signal: controller.signal } : options);
+        } catch (error) {
+            if (error && error.name === "AbortError") {
+                throw new SubliAuthError(
+                    0,
+                    "Conectando con el servidor, intenta nuevamente en unos segundos...",
+                    { isTimeout: true }
+                );
+            }
+            throw new SubliAuthError(
+                0,
+                "Conectando con el servidor, intenta nuevamente en unos segundos...",
+                { isNetwork: true }
+            );
+        } finally {
+            if (timerId !== null) {
+                window.clearTimeout(timerId);
+            }
         }
     }
 
@@ -25,7 +55,7 @@
     }
 
     async function refreshCsrfToken() {
-        const response = await fetch(`${apiBase}/api/auth/csrf`, {
+        const response = await fetchWithTimeout(`${apiBase}/api/auth/csrf`, {
             method: "GET",
             credentials: "include",
             redirect: "error",
@@ -51,7 +81,7 @@
             headers.set(csrf.headerName, csrf.token);
         }
 
-        const response = await fetch(`${apiBase}${path}`, {
+        const response = await fetchWithTimeout(`${apiBase}${path}`, {
             ...options,
             method,
             headers,
@@ -83,7 +113,8 @@
 
     async function login(username, password) {
         csrf = null;
-        const form = new URLSearchParams({ username, password });
+        const normalizedUsername = String(username || "").trim().toLowerCase();
+        const form = new URLSearchParams({ username: normalizedUsername, password });
         const response = await request(loginPath, {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
