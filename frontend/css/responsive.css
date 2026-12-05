@@ -2636,6 +2636,6 @@ body.qv-open > .wishlist-floating-button {
     display: block !important;
     margin-left: auto !important;
     margin-right: auto !important;
-    transform: translateX(-5%) !important;
+    transform: translateX(-2.2%) !important;
   }
 }
