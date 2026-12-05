@@ -8154,7 +8154,20 @@ body.qv-open > .wishlist-floating-button {
   .navidad-theme-active #navidad-snow-particles {
     z-index: 1 !important;
     pointer-events: none !important;
-    opacity: 0.45 !important;
+    opacity: 0.85 !important;
+  }
+  .navidad-theme-active .navidad-particle.is-ice {
+    color: #38BDF8;
+    text-shadow: 0 1px 4px rgba(12, 74, 110, 0.35);
+  }
+  .navidad-theme-active .navidad-particle.is-gold-flake,
+  .navidad-theme-active .navidad-particle.is-gold-star {
+    color: #D4AF37;
+    text-shadow: 0 1px 4px rgba(120, 53, 15, 0.38);
+  }
+  .navidad-theme-active .navidad-particle.is-ruby-star {
+    color: #DC2626;
+    text-shadow: 0 1px 4px rgba(127, 29, 29, 0.34);
   }
   .navidad-theme-active .navidad-particle:nth-child(even) {
     display: none !important;
