@@ -207,7 +207,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/api/auth/csrf", "/api/auth/login")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos")
+                        .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/*")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/pedidos")
                         .permitAll()

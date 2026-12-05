@@ -3713,7 +3713,9 @@ function mostrarToastPedido(mensaje, tipo = "success") {
     }, 4500);
 }
 
-btnFinalizarPedido?.addEventListener("click", async function () {
+btnFinalizarPedido?.addEventListener("click", async function (event) {
+    event.preventDefault();
+    event.stopPropagation();
     if (btnFinalizarPedido.disabled) return;
 
     if (carrito.length === 0) {
@@ -3938,8 +3940,16 @@ function abrirWhatsAppDirecto(mensaje = "") {
     const url = texto
         ? `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
         : `https://wa.me/${numero}`;
+    const esMovil = window.matchMedia?.("(max-width: 768px)").matches;
+    if (esMovil) {
+        window.location.assign(url);
+        return { asesor, url, opened: true };
+    }
     const ventana = window.open(url, "_blank", "noopener,noreferrer");
-    return { asesor, url, opened: Boolean(ventana) };
+    if (!ventana) {
+        window.location.assign(url);
+    }
+    return { asesor, url, opened: true };
 }
 
 function sincronizarConfiguracionTallerEnTienda() {
