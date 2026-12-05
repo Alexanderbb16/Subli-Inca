@@ -1181,9 +1181,10 @@ function renderizarOfertasEnCatalogo() {
 }
 
 btnClearOffers?.addEventListener("click", desactivarFiltroOfertas);
-document.getElementById("btn-ofertas-ver-todo")?.addEventListener("click", desactivarFiltroOfertas);
-document.getElementById("btn-navidad-ver-todo")?.addEventListener("click", mostrarCatalogoGeneralPaginado);
-document.querySelector(".catalog-filter[data-offers-filter='true']")?.addEventListener("click", () => {
+function activarVistaOfertas({ scroll = false } = {}) {
+    document.getElementById("main-nav")?.classList.remove("is-open");
+    const fullCatalog = document.getElementById("catalogo-completo");
+    fullCatalog?.classList.add("is-visible");
     if (productosCatalogoCargado && !productosCatalogoError) {
         renderizarOfertasEnCatalogo();
     } else {
@@ -1192,10 +1193,17 @@ document.querySelector(".catalog-filter[data-offers-filter='true']")?.addEventLi
         actualizarAmbientacionOfertas(true);
         document.querySelectorAll(".catalog-filter").forEach(boton => boton.classList.remove("active"));
         document.querySelector(".catalog-filter[data-offers-filter='true']")?.classList.add("active");
+        if (subcategoryFiltersContainer) subcategoryFiltersContainer.hidden = true;
         if (offersActiveBar) offersActiveBar.hidden = false;
         mostrarSkeletons(catalogoContainer, 6);
     }
-});
+    if (scroll) {
+        window.setTimeout(() => fullCatalog?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    }
+}
+
+document.getElementById("btn-ofertas-ver-todo")?.addEventListener("click", desactivarFiltroOfertas);
+document.getElementById("btn-navidad-ver-todo")?.addEventListener("click", mostrarCatalogoGeneralPaginado);
 
 function seleccionarCategoriaDesdeDock(categoriaSeleccionada, { scroll = true } = {}) {
     if (!categoriaSeleccionada) return;
@@ -1296,19 +1304,7 @@ function actualizarControlesDockCategorias() {
 
 document.querySelectorAll("[data-featured-filter]").forEach(link => link.addEventListener("click", event => {
     event.preventDefault();
-    document.getElementById("main-nav")?.classList.remove("is-open");
-    const fullCatalog = document.getElementById("catalogo-completo");
-    fullCatalog?.classList.add("is-visible");
-    if (productosCatalogoCargado && !productosCatalogoError) {
-        renderizarOfertasEnCatalogo();
-    } else {
-        soloOfertas = true;
-        actualizarAmbientacionNavidad("");
-        actualizarAmbientacionOfertas(true);
-        if (offersActiveBar) offersActiveBar.hidden = false;
-        mostrarSkeletons(catalogoContainer, 6);
-    }
-    window.setTimeout(() => fullCatalog?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    activarVistaOfertas({ scroll: true });
 }));
 
 const comparison = document.querySelector("[data-before-after]");
@@ -3235,6 +3231,11 @@ const filtrosCatalogo = document.querySelector(".catalog-filters");
 filtrosCatalogo?.addEventListener("click", event => {
     const filtro = event.target.closest(".catalog-filter");
     if (!filtro || !filtrosCatalogo.contains(filtro)) return;
+
+    if (filtro.dataset.offersFilter === "true") {
+        activarVistaOfertas({ scroll: false });
+        return;
+    }
 
     ocultarBarraOfertas();
     const categoriaSeleccionada = filtro.dataset.categoria;
