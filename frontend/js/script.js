@@ -318,9 +318,12 @@ const ICONO_CATEGORIA_DINAMICA = `<svg width="24" height="24" viewBox="0 0 24 24
 function actualizarContadoresCategoriasCatalogo(productos) {
     const activos = (Array.isArray(productos) ? productos : []).filter(p => p?.activo === true);
     document.querySelectorAll(".catalog-filter").forEach(boton => {
+        const esOfertas = boton.dataset.offersFilter === "true";
         const cat = boton.dataset.categoria;
-        if (!cat) return;
-        const cantidad = activos.filter(p => coincideCategoria(p, cat)).length;
+        if (!esOfertas && !cat) return;
+        const cantidad = esOfertas
+            ? activos.filter(p => esProductoEnOferta(p)).length
+            : activos.filter(p => coincideCategoria(p, cat)).length;
         let contador = boton.querySelector(".filter-count");
         if (!contador) {
             contador = document.createElement("span");
@@ -1140,6 +1143,7 @@ function renderizarOfertasEnCatalogo() {
     const seccionCatalogo = document.getElementById("catalogo-completo");
     seccionCatalogo?.classList.add("is-visible");
     document.querySelectorAll(".catalog-filter").forEach(boton => boton.classList.remove("active"));
+    document.querySelector(".catalog-filter[data-offers-filter='true']")?.classList.add("active");
     document.querySelectorAll(".category-card[data-categoria]").forEach(boton => {
         boton.classList.remove("is-active");
         boton.setAttribute("aria-pressed", "false");
@@ -1179,6 +1183,19 @@ function renderizarOfertasEnCatalogo() {
 btnClearOffers?.addEventListener("click", desactivarFiltroOfertas);
 document.getElementById("btn-ofertas-ver-todo")?.addEventListener("click", desactivarFiltroOfertas);
 document.getElementById("btn-navidad-ver-todo")?.addEventListener("click", mostrarCatalogoGeneralPaginado);
+document.querySelector(".catalog-filter[data-offers-filter='true']")?.addEventListener("click", () => {
+    if (productosCatalogoCargado && !productosCatalogoError) {
+        renderizarOfertasEnCatalogo();
+    } else {
+        soloOfertas = true;
+        actualizarAmbientacionNavidad("");
+        actualizarAmbientacionOfertas(true);
+        document.querySelectorAll(".catalog-filter").forEach(boton => boton.classList.remove("active"));
+        document.querySelector(".catalog-filter[data-offers-filter='true']")?.classList.add("active");
+        if (offersActiveBar) offersActiveBar.hidden = false;
+        mostrarSkeletons(catalogoContainer, 6);
+    }
+});
 
 function seleccionarCategoriaDesdeDock(categoriaSeleccionada, { scroll = true } = {}) {
     if (!categoriaSeleccionada) return;

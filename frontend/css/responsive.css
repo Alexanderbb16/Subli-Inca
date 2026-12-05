@@ -2477,3 +2477,19 @@ body.qv-open > .wishlist-floating-button {
   color: #000000;
   transform: scale(0.97);
 }
+
+/* Píldora de filtro "Ofertas" en la barra de categorías del catálogo */
+.catalog-filter.is-offers {
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.catalog-filter.is-offers.active {
+  background: #111114;
+  color: #F5B800;
+  border-color: #F5B800;
+  box-shadow: 0 4px 12px rgba(245, 184, 0, 0.22);
+}
+.catalog-filter.is-offers.active .filter-count {
+  color: #F5D061;
+}
