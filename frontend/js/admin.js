@@ -4394,8 +4394,12 @@ function createOrderRow(order) {
     code.className = "order-code order-code-badge";
     code.textContent = `#${order.code}`;
 
-    const customer = document.createElement("strong");
-    customer.className = "order-customer-name";
+    const customer = document.createElement("div");
+    customer.className = "pedido-cliente-nombre order-customer-name";
+    customer.setAttribute(
+        "style",
+        "display:block !important; color:#F8F6F0 !important; font-size:15px; font-weight:600; margin:4px 0; opacity:1 !important; visibility:visible !important;"
+    );
     const customerNameText = String(
         order.customer ||
         order.cliente?.nombre ||

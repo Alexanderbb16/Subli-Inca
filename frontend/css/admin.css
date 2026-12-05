@@ -4458,7 +4458,8 @@ body {
   font:700 .74rem/1.2 "Space Grotesk",sans-serif;
   letter-spacing:.03em
 }
-.order-card-3zone .order-customer-name {
+.order-card-3zone .order-customer-name,
+.order-card-3zone .pedido-cliente-nombre {
   display:block !important;
   width:100%;
   max-width:100%;
@@ -8405,7 +8406,8 @@ body {
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .order-card-3zone .order-customer-name {
+  .order-card-3zone .order-customer-name,
+  .order-card-3zone .pedido-cliente-nombre {
     order: 2;
     display: block !important;
     width: 100%;
