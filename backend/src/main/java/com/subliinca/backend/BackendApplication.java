@@ -1,6 +1,7 @@
 package com.subliinca.backend;
 
 import java.util.List;
+import java.util.TimeZone;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -11,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 public class BackendApplication {
 
 	public static void main(String[] args) {
+		TimeZone.setDefault(TimeZone.getTimeZone("America/Lima"));
 		SpringApplication.run(BackendApplication.class, args);
 	}
 

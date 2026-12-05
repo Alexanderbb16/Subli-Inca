@@ -44,10 +44,44 @@ const CURRENCY_FORMATTER = new Intl.NumberFormat("es-PE", {
     currency: "PEN",
     minimumFractionDigits: 2
 });
+const PERU_TIMEZONE = "America/Lima";
+const ISO_NAIVE_DATETIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
 const DATE_FORMATTER = new Intl.DateTimeFormat("es-PE", {
-    dateStyle: "medium",
-    timeStyle: "short"
+    timeZone: PERU_TIMEZONE,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
 });
+
+function parseFechaPeru(fechaRaw) {
+    if (fechaRaw instanceof Date) {
+        return new Date(fechaRaw.getTime());
+    }
+    if (typeof fechaRaw === "number") {
+        return new Date(fechaRaw);
+    }
+    if (typeof fechaRaw === "string") {
+        const trimmed = fechaRaw.trim();
+        if (!trimmed) return new Date(NaN);
+        const normalized = ISO_NAIVE_DATETIME_REGEX.test(trimmed) ? `${trimmed}Z` : trimmed;
+        return new Date(normalized);
+    }
+    return new Date(NaN);
+}
+
+function formatFechaPeru(fechaRaw) {
+    const date = parseFechaPeru(fechaRaw);
+    return Number.isNaN(date.getTime()) ? "Fecha no disponible" : DATE_FORMATTER.format(date);
+}
+
+function getPeruDateKey(fechaRaw = new Date()) {
+    const date = parseFechaPeru(fechaRaw);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleDateString("en-CA", { timeZone: PERU_TIMEZONE });
+}
 const ADMIN_API_BASE = window.SubliAuth.apiBase;
 const initialERPData = readERPData();
 
@@ -236,7 +270,7 @@ function normalizeMovement(raw) {
 
 function normalizeExpense(raw) {
     if (!raw || typeof raw !== "object") return null;
-    const createdAt = new Date(raw.createdAt || raw.fecha || Date.now());
+    const createdAt = parseFechaPeru(raw.createdAt || raw.fecha || Date.now());
     return {
         id: String(raw.id || createOrderId()),
         description: String(raw.description || raw.descripcion || "").trim() || "Gasto del taller",
@@ -377,7 +411,7 @@ function normalizeOrder(raw) {
     };
     const rawStatus = String(raw.status || "");
     const status = ORDER_STATUSES.includes(rawStatus) ? rawStatus : legacyStatuses[rawStatus] || "Pendiente";
-    const createdAt = new Date(raw.createdAt || raw.fecha || Date.now());
+    const createdAt = parseFechaPeru(raw.createdAt || raw.fecha || Date.now());
     const itemTotal = Number(normalizedItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0).toFixed(2));
     const total = Number(raw.total ?? raw.monto);
     const normalizedTotal = Number.isFinite(total) ? Math.max(0, Number(total.toFixed(2))) : itemTotal;
@@ -1079,8 +1113,7 @@ function setImage(imageElement, source, alt) {
 }
 
 function formatDate(value) {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "Fecha no disponible" : DATE_FORMATTER.format(date);
+    return formatFechaPeru(value);
 }
 
 function getOrderDateKey(value) {
@@ -1514,7 +1547,7 @@ function renderSalesChart(rangeOrders, financialOrders, days) {
     const showDayTooltip = (x, y, index) => {
         if (!tooltip) return;
         const date = new Date(`${dateKeys[index]}T12:00:00`);
-        const formattedDate = date.toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" });
+        const formattedDate = date.toLocaleDateString("es-PE", { timeZone: PERU_TIMEZONE, day: "numeric", month: "short", year: "numeric" });
         const dayAmount = values[index] || 0;
         const dayCount = counts[index] || 0;
         tooltip.replaceChildren();
@@ -1601,7 +1634,7 @@ function renderSalesChart(rangeOrders, financialOrders, days) {
         label.setAttribute("font-size", "8");
         label.setAttribute("text-anchor", index === 0 ? "start" : index === 2 ? "end" : "middle");
         const date = new Date(`${key}T12:00:00`);
-        label.textContent = date.toLocaleDateString("es-PE", { day: "numeric", month: "short" });
+        label.textContent = date.toLocaleDateString("es-PE", { timeZone: PERU_TIMEZONE, day: "numeric", month: "short" });
         chart.appendChild(label);
     });
 
@@ -2560,20 +2593,20 @@ function renderInventory() {
 
 function isDateInReportRange(dateValue, rangeKey = state.reportRange) {
     if (!rangeKey || rangeKey === "all") return true;
-    const date = new Date(dateValue);
-    if (Number.isNaN(date.getTime())) return false;
-    const now = new Date();
+    const dateKey = getPeruDateKey(dateValue);
+    if (!dateKey) return false;
+    const todayKey = getPeruDateKey(new Date());
     if (rangeKey === "today") {
-        return date.getFullYear() === now.getFullYear()
-            && date.getMonth() === now.getMonth()
-            && date.getDate() === now.getDate();
+        return dateKey === todayKey;
     }
     if (rangeKey === "7d") {
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0, 0);
-        return date >= start;
+        const [y, m, d] = todayKey.split("-").map(Number);
+        const startDate = new Date(Date.UTC(y, m - 1, d - 6));
+        const startKey = startDate.toISOString().slice(0, 10);
+        return dateKey >= startKey && dateKey <= todayKey;
     }
     if (rangeKey === "month") {
-        return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+        return dateKey.slice(0, 7) === todayKey.slice(0, 7);
     }
     return true;
 }
@@ -2938,11 +2971,13 @@ function getActiveExportUserLabel() {
 
 function getExportTimestampLabel() {
     return new Date().toLocaleString("es-PE", {
+        timeZone: PERU_TIMEZONE,
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
+        hour12: true
     });
 }
 
@@ -7360,7 +7395,7 @@ function openDesignForm(existingDesign = null) {
 
 function openExpenseForm() {
     expenseForm.reset();
-    document.getElementById("expense-date").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("expense-date").value = getPeruDateKey(new Date());
     document.getElementById("expense-form-message").textContent = "";
     openModal(expenseModal, "#expense-description");
 }
@@ -7662,7 +7697,7 @@ function exportBackup() {
     const url = URL.createObjectURL(file);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `subli-inca-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `subli-inca-backup-${getPeruDateKey(new Date())}.json`;
     link.style.display = "none";
     document.body.appendChild(link);
     link.click();
