@@ -2257,4 +2257,64 @@ body.qv-open > .wishlist-floating-button {
     position: absolute;
     z-index: 2;
   }
+  .catalog-full .product-actions,
+  #catalogo-completo .product-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    margin-top: 0;
+  }
+  .catalog-full .product-add,
+  .catalog-full .product-customize,
+  #catalogo-completo .product-add,
+  #catalogo-completo .product-customize {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .catalog-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding: 4px 16px 8px;
+    scrollbar-width: none;
+  }
+  .catalog-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .catalog-filters .catalog-filter {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .subcategory-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 16px;
+    scrollbar-width: none;
+  }
+  .subcategory-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .subcategory-filters .subcategory-pill,
+  .subcategory-filters button {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 12px;
+    padding: 8px 12px;
+  }
 }
