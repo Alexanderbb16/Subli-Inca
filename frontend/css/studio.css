@@ -8872,3 +8872,41 @@ body.qv-open > .wishlist-floating-button {
 .product-modal #modal-product-old-price[hidden] {
   display: none !important;
 }
+
+/* Preservar colores, brillo y calidad 100% originales en imágenes de catálogo y Vista rápida (incl. Edición Navidad) */
+.product-image,
+.product-image img,
+.product-modal .modal-image,
+.product-modal .modal-image img,
+.product-modal .modal-image .qv-slider-slide,
+.product-modal #modal-gallery-thumbnails .gallery-thumbnail,
+.product-modal #modal-gallery-thumbnails .gallery-thumbnail img,
+.quick-view-navidad .modal-image,
+.quick-view-navidad .modal-image img,
+.quick-view-navidad .modal-image .qv-slider-slide {
+  mix-blend-mode: normal !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+.product-image::before,
+.product-image::after,
+.product-modal .modal-image::before,
+.product-modal .modal-image::after,
+.quick-view-navidad .modal-image::before,
+.quick-view-navidad .modal-image::after {
+  content: none !important;
+  display: none !important;
+}
+.product-modal .modal-image,
+.product-modal .modal-image.is-cap-customizable,
+.quick-view-navidad .modal-image,
+.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+.product-modal .modal-image img,
+.product-modal .modal-image .qv-slider-slide,
+.quick-view-navidad .modal-image img,
+.quick-view-navidad .modal-image .qv-slider-slide {
+  background: transparent !important;
+}
