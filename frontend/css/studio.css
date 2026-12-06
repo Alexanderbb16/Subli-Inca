@@ -8812,3 +8812,63 @@ body.qv-open > .wishlist-floating-button {
     pointer-events: auto;
   }
 }
+
+/* Corrección Vista rápida: imagen principal centrada a contenedor completo y precio activo sin tachado */
+.product-modal .modal-image,
+.product-modal .modal-image.is-cap-customizable {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.product-modal .modal-image .qv-track {
+  width: 100%;
+  height: 100%;
+  flex: 0 0 100%;
+}
+.product-modal .modal-image > img:not([hidden]),
+.product-modal .modal-image.is-cap-customizable > img.cap-design-overlay:not([hidden]),
+.product-modal .modal-image .qv-slider-slide {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  object-position: center center !important;
+  display: block;
+  margin: 0 auto;
+  transform: none !important;
+}
+.product-modal .modal-image > img[hidden] {
+  display: none !important;
+}
+.product-modal .modal-image:has(> img[src]:not([src=""])) .cap-base-layer,
+.product-modal .modal-image:has(.qv-slider-slide[src]:not([src=""])) .cap-base-layer {
+  display: none !important;
+}
+.product-modal .modal-pricing {
+  text-decoration: none !important;
+}
+.product-modal .modal-price,
+.product-modal #modal-product-price {
+  display: inline-block;
+  text-decoration: none !important;
+  border: none;
+  background-image: none;
+}
+.product-modal .modal-price::before,
+.product-modal .modal-price::after,
+.product-modal #modal-product-price::before,
+.product-modal #modal-product-price::after {
+  content: none !important;
+  display: none !important;
+}
+.product-modal .modal-price-old,
+.product-modal #modal-product-old-price {
+  text-decoration: line-through;
+}
+.product-modal .modal-price-old[hidden],
+.product-modal #modal-product-old-price[hidden] {
+  display: none !important;
+}
