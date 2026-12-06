@@ -8918,3 +8918,30 @@ body.qv-open > .wishlist-floating-button {
   -webkit-filter: none !important;
   opacity: 1 !important;
 }
+
+/* Optimización de respuesta táctil y apertura instantánea del modal Vista rápida */
+.product-card,
+.product-image,
+.product-button,
+.product-customize,
+.product-add,
+.product-favorite {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.product-modal {
+  transition: opacity 140ms ease-out, visibility 0s linear 140ms;
+}
+.product-modal.is-open {
+  transition: opacity 140ms ease-out;
+}
+.product-modal-content {
+  transition: transform 140ms ease-out;
+}
+@media (max-width: 768px) {
+  .product-modal {
+    background: rgba(13, 13, 18, 0.82) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

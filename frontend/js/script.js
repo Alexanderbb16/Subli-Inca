@@ -2384,7 +2384,58 @@ function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false }
     marcarMiniaturaGaleriaActiva(modalGaleriaIndice, marcarMiniatura);
 }
 
-function renderizarGaleria(producto) {
+let qvOpenToken = 0;
+
+function montarGaleriaExtendida(producto, openToken) {
+    if (openToken !== qvOpenToken || !modal?.classList.contains("is-open") || !productoActual) return;
+    if (String(productoActual.id) !== String(producto?.id)) return;
+    const mostrarControles = modalGaleria.length > 1;
+    const marco = modalImage?.closest(".modal-image");
+    if (!mostrarControles || !marco || !modalImage) return;
+
+    marco.querySelector(".qv-track")?.remove();
+    modalGalleryThumbnails?.replaceChildren();
+
+    const track = document.createElement("div");
+    track.className = "qv-track";
+    modalGaleria.forEach((imagen, indice) => {
+        const slideImg = document.createElement("img");
+        slideImg.className = "qv-slider-slide";
+        slideImg.alt = `${producto.nombre || "Producto SUBLI-INCA"}, imagen ${indice + 1}`;
+        slideImg.loading = indice === 0 ? "eager" : "lazy";
+        slideImg.decoding = "async";
+        if (indice === 0 && modalImage.src && modalImage.complete && modalImage.naturalWidth > 0) {
+            slideImg.src = modalImage.currentSrc || modalImage.src;
+        } else {
+            configurarImagenProducto(slideImg, { ...producto, imagen: imagen.src });
+        }
+        track.appendChild(slideImg);
+    });
+    modalImage.hidden = true;
+    marco.appendChild(track);
+
+    modalGaleria.forEach((imagen, indice) => {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "gallery-thumbnail";
+        boton.dataset.galleryIndex = String(indice);
+        boton.setAttribute("aria-label", `Ver imagen ${indice + 1}`);
+        boton.setAttribute("aria-pressed", "false");
+        const miniatura = document.createElement("img");
+        miniatura.alt = "";
+        miniatura.style.objectPosition = imagen.position;
+        miniatura.style.transform = `scale(${imagen.zoom})`;
+        miniatura.loading = "lazy";
+        miniatura.decoding = "async";
+        configurarImagenProducto(miniatura, { ...producto, imagen: imagen.src });
+        boton.appendChild(miniatura);
+        modalGalleryThumbnails?.appendChild(boton);
+    });
+
+    mostrarImagenGaleria(modalGaleriaIndice, { marcarMiniatura: true, animar: false });
+}
+
+function renderizarGaleria(producto, { imagenInicialTarjeta = "", diferirMiniaturas = false, openToken = qvOpenToken } = {}) {
     const fuentes = obtenerFuentesGaleria(producto);
     modalGaleria = fuentes.map(src => ({ src, zoom: 1, position: "center" }));
     modalGaleriaIndice = 0;
@@ -2398,47 +2449,26 @@ function renderizarGaleria(producto) {
         modalGalleryThumbnails.classList.toggle("is-empty", !mostrarControles);
     }
 
-    if (mostrarControles && marco && modalImage) {
-        modalImage.hidden = true;
-        const track = document.createElement("div");
-        track.className = "qv-track";
-        modalGaleria.forEach((imagen, indice) => {
-            const slideImg = document.createElement("img");
-            slideImg.className = "qv-slider-slide";
-            slideImg.alt = `${producto.nombre || "Producto SUBLI-INCA"}, imagen ${indice + 1}`;
-            configurarImagenProducto(slideImg, { ...producto, imagen: imagen.src });
-            slideImg.loading = "eager";
-            slideImg.decoding = "sync";
-            if (typeof slideImg.decode === "function") {
-                slideImg.decode().catch(() => {});
-            }
-            track.appendChild(slideImg);
-        });
-        marco.appendChild(track);
-    } else if (modalImage) {
+    if (modalImage) {
         modalImage.hidden = false;
+        modalImage.alt = `${producto.nombre || "Producto SUBLI-INCA"}, imagen 1`;
+        if (imagenInicialTarjeta) {
+            modalImage.src = imagenInicialTarjeta;
+        } else if (modalGaleria.length) {
+            configurarImagenProducto(modalImage, { ...producto, imagen: modalGaleria[0].src });
+        }
     }
 
+    marco?.style.setProperty("--gallery-scale", "1");
+    marco?.style.setProperty("--gallery-position", "center");
+
     if (mostrarControles) {
-        modalGaleria.forEach((imagen, indice) => {
-            const boton = document.createElement("button");
-            boton.type = "button";
-            boton.className = "gallery-thumbnail";
-            boton.dataset.galleryIndex = String(indice);
-            boton.setAttribute("aria-label", `Ver imagen ${indice + 1}`);
-            boton.setAttribute("aria-pressed", "false");
-            const miniatura = document.createElement("img");
-            miniatura.alt = "";
-            miniatura.style.objectPosition = imagen.position;
-            miniatura.style.transform = `scale(${imagen.zoom})`;
-            configurarImagenProducto(miniatura, { ...producto, imagen: imagen.src });
-            miniatura.loading = "eager";
-            miniatura.decoding = "sync";
-            boton.appendChild(miniatura);
-            modalGalleryThumbnails?.appendChild(boton);
-        });
+        if (diferirMiniaturas) {
+            window.requestAnimationFrame(() => montarGaleriaExtendida(producto, openToken));
+        } else {
+            montarGaleriaExtendida(producto, openToken);
+        }
     }
-    mostrarImagenGaleria(0, { marcarMiniatura: mostrarControles, animar: false });
 }
 
 function seleccionarVarianteModal(valor) {
@@ -2724,79 +2754,147 @@ function sincronizarAdornosNavidadModal(activar) {
     }
 }
 
+function renderizarContenidoVistaRapida(producto, { imagenInicialTarjeta = "", diferirMiniaturas = true, openToken = qvOpenToken } = {}) {
+    productoActual = producto;
+    const esNavidadModal = esCategoriaNavidad(producto?.categoria);
+    modal.classList.toggle("quick-view-navidad", esNavidadModal);
+    sincronizarAdornosNavidadModal(esNavidadModal);
+    const modalDialogTitle = document.getElementById("modal-dialog-title");
+    if (modalDialogTitle) {
+        if (esNavidadModal) {
+            modalDialogTitle.textContent = "🎄 Vista rápida · Edición Navidad";
+        } else {
+            modalDialogTitle.innerHTML = '<i class="fa-solid fa-bolt" aria-hidden="true"></i> Vista rápida';
+        }
+    }
+    renderizarGaleria(producto, { imagenInicialTarjeta, diferirMiniaturas, openToken });
+    if (modalName) modalName.textContent = producto.nombre || "Producto personalizado";
+    const categoria = typeof producto.categoria === "string" ? producto.categoria.trim() : "";
+    if (modalCategoryBadge) {
+        if (esNavidadModal) {
+            modalCategoryBadge.textContent = "🎄 Especial Navidad";
+        } else {
+            modalCategoryBadge.innerHTML = `<i class="fa-solid fa-tag" aria-hidden="true"></i> ${window.escapeHTML(categoria || "100% Personalizable")}`;
+        }
+    }
+    if (modalDescription) {
+        const descripcion = [producto.descripcion, producto.descripcionCorta]
+            .find(valor => typeof valor === "string" && valor.trim());
+        modalDescription.textContent = descripcion || "Personalizado con sublimación de alta definición.";
+    }
+    if (modalPrice) modalPrice.textContent = formatearPrecioModal(Number(producto.precio || 0));
+    const descuentoModal = calcularDescuentoProducto(producto);
+    if (modalOldPrice) {
+        if (descuentoModal > 0) {
+            modalOldPrice.textContent = formatearPrecioModal(Number(producto.precioAnterior ?? producto.precioOriginal));
+            modalOldPrice.hidden = false;
+        } else {
+            modalOldPrice.textContent = "";
+            modalOldPrice.hidden = true;
+        }
+    }
+    if (modalDiscountBadge) {
+        if (descuentoModal > 0) {
+            modalDiscountBadge.textContent = `-${descuentoModal}% OFF`;
+            modalDiscountBadge.hidden = false;
+        } else {
+            modalDiscountBadge.textContent = "";
+            modalDiscountBadge.hidden = true;
+        }
+    }
+    if (modalCantidad) modalCantidad.value = "1";
+
+    renderizarVariantesProducto(producto);
+    renderizarColoresModal(producto);
+    const admitePersonalizacion = producto?.personalizable !== false && producto?.personalizable !== "false" && producto?.personalizable !== 0;
+    if (modalCustomization) modalCustomization.hidden = !admitePersonalizacion;
+    if (modalNotaPedido) modalNotaPedido.value = "";
+    setModalCustomizationOpen(false);
+    limpiarDisenoModal();
+    actualizarTotalModal();
+    actualizarBotonesFavoritos();
+
+    if (modalAgregarCarrito) {
+        modalAgregarCarrito.disabled = false;
+        modalAgregarCarrito.classList.remove("is-added");
+    }
+    if (modalAgregarEtiqueta) modalAgregarEtiqueta.textContent = "Agregar al carrito";
+    if (modalInfo) modalInfo.scrollTop = 0;
+    const quickviewBody = modal.querySelector(".quickview-body");
+    if (quickviewBody) quickviewBody.scrollTop = 0;
+}
+
+function refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoBase, openToken) {
+    fetch(`${window.SUBLI_API_URL}/productos/${encodeURIComponent(idProducto)}`)
+        .then(res => (res.ok ? res.json() : null))
+        .then(productoDetalle => {
+            if (!productoDetalle || productoDetalle.id === undefined) return;
+            const idx = productosDisponibles.findIndex(item => String(item?.id) === String(productoDetalle.id));
+            if (idx >= 0) productosDisponibles[idx] = { ...productosDisponibles[idx], ...productoDetalle };
+
+            if (openToken !== qvOpenToken || !modal?.classList.contains("is-open")) return;
+            if (String(productoActual?.id) !== String(productoDetalle.id)) return;
+
+            const fuentesAntes = obtenerFuentesGaleria(productoBase).join("|");
+            const fuentesDespues = obtenerFuentesGaleria(productoDetalle).join("|");
+            productoActual = { ...productoActual, ...productoDetalle };
+
+            if (fuentesDespues !== fuentesAntes) {
+                const imagenActualSrc = modalImage?.currentSrc || modalImage?.src || "";
+                renderizarGaleria(productoActual, { imagenInicialTarjeta: imagenActualSrc, diferirMiniaturas: false, openToken });
+            }
+            if (modalPrice && Number(productoDetalle.precio) !== Number(productoBase.precio)) {
+                actualizarTotalModal();
+            }
+            if (modalDescription) {
+                const descNueva = [productoDetalle.descripcion, productoDetalle.descripcionCorta]
+                    .find(valor => typeof valor === "string" && valor.trim());
+                if (descNueva && modalDescription.textContent !== descNueva) {
+                    modalDescription.textContent = descNueva;
+                }
+            }
+        })
+        .catch(() => {
+            // Silencioso: el modal ya está abierto con los datos en memoria
+        });
+}
+
 async function abrirVistaProducto(idProducto, elementoOrigen) {
     try {
         if (!modal) throw new Error("No se encontró el contenedor del modal de Vista Rápida.");
-        const producto = await obtenerProductoVistaRapida(idProducto);
-
-        productoActual = producto;
+        const openToken = ++qvOpenToken;
         elementoEnfoqueAnterior = elementoOrigen;
-        const esNavidadModal = esCategoriaNavidad(producto?.categoria);
-        modal.classList.toggle("quick-view-navidad", esNavidadModal);
-        sincronizarAdornosNavidadModal(esNavidadModal);
-        const modalDialogTitle = document.getElementById("modal-dialog-title");
-        if (modalDialogTitle) {
-            if (esNavidadModal) {
-                modalDialogTitle.textContent = "🎄 Vista rápida · Edición Navidad";
-            } else {
-                modalDialogTitle.innerHTML = '<i class="fa-solid fa-bolt" aria-hidden="true"></i> Vista rápida';
-            }
-        }
-        renderizarGaleria(producto);
-        if (modalName) modalName.textContent = producto.nombre || "Producto personalizado";
-        const categoria = typeof producto.categoria === "string" ? producto.categoria.trim() : "";
-        if (modalCategoryBadge) {
-            if (esNavidadModal) {
-                modalCategoryBadge.textContent = "🎄 Especial Navidad";
-            } else {
-                modalCategoryBadge.innerHTML = `<i class="fa-solid fa-tag" aria-hidden="true"></i> ${window.escapeHTML(categoria || "100% Personalizable")}`;
-            }
-        }
-        if (modalDescription) {
-            const descripcion = [producto.descripcion, producto.descripcionCorta]
-                .find(valor => typeof valor === "string" && valor.trim());
-            modalDescription.textContent = descripcion || "Personalizado con sublimación de alta definición.";
-        }
-        if (modalPrice) modalPrice.textContent = formatearPrecioModal(Number(producto.precio || 0));
-        const descuentoModal = calcularDescuentoProducto(producto);
-        if (modalOldPrice) {
-            if (descuentoModal > 0) {
-                modalOldPrice.textContent = formatearPrecioModal(Number(producto.precioAnterior ?? producto.precioOriginal));
-                modalOldPrice.hidden = false;
-            } else {
-                modalOldPrice.textContent = "";
-                modalOldPrice.hidden = true;
-            }
-        }
-        if (modalDiscountBadge) {
-            if (descuentoModal > 0) {
-                modalDiscountBadge.textContent = `-${descuentoModal}% OFF`;
-                modalDiscountBadge.hidden = false;
-            } else {
-                modalDiscountBadge.textContent = "";
-                modalDiscountBadge.hidden = true;
-            }
-        }
-        if (modalCantidad) modalCantidad.value = "1";
 
-        renderizarVariantesProducto(producto);
-        renderizarColoresModal(producto);
-        const admitePersonalizacion = producto?.personalizable !== false && producto?.personalizable !== "false" && producto?.personalizable !== 0;
-        if (modalCustomization) modalCustomization.hidden = !admitePersonalizacion;
-        if (modalNotaPedido) modalNotaPedido.value = "";
-        setModalCustomizationOpen(false);
-        limpiarDisenoModal();
-        actualizarTotalModal();
-        actualizarBotonesFavoritos();
+        const imgTarjeta = elementoOrigen?.closest?.(".product-card")?.querySelector?.(".product-image img");
+        const imagenInicialTarjeta = (imgTarjeta && imgTarjeta.complete && imgTarjeta.naturalWidth > 0)
+            ? (imgTarjeta.currentSrc || imgTarjeta.src || "")
+            : "";
 
-        if (modalAgregarCarrito) {
-            modalAgregarCarrito.disabled = false;
-            modalAgregarCarrito.classList.remove("is-added");
+        const productoEnMemoria = productosDisponibles.find(item => String(item?.id) === String(idProducto));
+        if (productoEnMemoria) {
+            renderizarContenidoVistaRapida(productoEnMemoria, {
+                imagenInicialTarjeta,
+                diferirMiniaturas: true,
+                openToken
+            });
+            modal.classList.add("is-open");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("qv-open");
+            document.documentElement.style.overflow = "hidden";
+            document.body.style.overflow = "hidden";
+            window.dispatchEvent(new CustomEvent("subli:qv-change"));
+            modalClose?.focus();
+            refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoEnMemoria, openToken);
+            return;
         }
-        if (modalAgregarEtiqueta) modalAgregarEtiqueta.textContent = "Agregar al carrito";
-        if (modalInfo) modalInfo.scrollTop = 0;
-        const quickviewBody = modal.querySelector(".quickview-body");
-        if (quickviewBody) quickviewBody.scrollTop = 0;
+
+        const producto = await obtenerProductoVistaRapida(idProducto);
+        if (openToken !== qvOpenToken) return;
+        renderizarContenidoVistaRapida(producto, {
+            imagenInicialTarjeta,
+            diferirMiniaturas: true,
+            openToken
+        });
         modal.classList.add("is-open");
         modal.setAttribute("aria-hidden", "false");
         document.body.classList.add("qv-open");
