@@ -6030,10 +6030,22 @@ function getImageFormatLabel(file) {
     return ext.toUpperCase();
 }
 
-function renameToWebpFilename(filename) {
+function renameImageFilename(filename, extension = "jpg") {
     const raw = String(filename || "imagen").trim();
     const base = raw.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, "") || "imagen";
-    return `${base}.webp`;
+    return `${base}.${extension}`;
+}
+
+function canvasHasTransparency(context, width, height) {
+    try {
+        const data = context.getImageData(0, 0, width, height).data;
+        for (let i = 3; i < data.length; i += 4) {
+            if (data[i] < 255) return true;
+        }
+    } catch {
+        return false;
+    }
+    return false;
 }
 
 function isSvgFile(file) {
@@ -6063,7 +6075,7 @@ function validateImageUploadFile(file, { allowSvg = false } = {}) {
         : "Selecciona una imagen JPG, PNG o WebP.");
 }
 
-async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.84 } = {}) {
+async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.90 } = {}) {
     if (!file) {
         throw new Error("No se proporcionó ningún archivo de imagen.");
     }
@@ -6093,7 +6105,7 @@ async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.84 } = 
         const canvas = document.createElement("canvas");
         canvas.width = targetWidth;
         canvas.height = targetHeight;
-        const context = canvas.getContext("2d");
+        const context = canvas.getContext("2d", { colorSpace: "srgb" }) || canvas.getContext("2d");
         if (!context || typeof canvas.toBlob !== "function") {
             return file;
         }
@@ -6101,33 +6113,49 @@ async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.84 } = 
         context.imageSmoothingQuality = "high";
         context.drawImage(image, 0, 0, targetWidth, targetHeight);
 
-        const webpBlob = await new Promise(resolve => {
+        const sourceMime = String(file.type || "").toLowerCase();
+        const mayHaveAlpha = sourceMime === "image/png"
+            || sourceMime === "image/webp"
+            || /\.(png|webp)$/i.test(String(file.name || ""));
+        const usePng = mayHaveAlpha && canvasHasTransparency(context, targetWidth, targetHeight);
+        const targetMime = usePng ? "image/png" : "image/jpeg";
+        const targetExt = usePng ? "png" : "jpg";
+
+        if (!usePng && mayHaveAlpha) {
+            context.save();
+            context.globalCompositeOperation = "destination-over";
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, targetWidth, targetHeight);
+            context.restore();
+        }
+
+        const outputBlob = await new Promise(resolve => {
             try {
-                canvas.toBlob(blob => resolve(blob), "image/webp", quality);
+                canvas.toBlob(blob => resolve(blob), targetMime, usePng ? undefined : quality);
             } catch {
                 resolve(null);
             }
         });
 
-        if (!webpBlob || webpBlob.type !== "image/webp") {
+        if (!outputBlob || outputBlob.type !== targetMime) {
             return file;
         }
 
-        const wasAlreadyWebp = String(file.type || "").toLowerCase() === "image/webp"
-            || /\.webp$/i.test(String(file.name || ""));
-        if (wasAlreadyWebp && scale === 1 && webpBlob.size >= file.size) {
+        const sameFormat = (targetMime === "image/jpeg" && (sourceMime === "image/jpeg" || sourceMime === "image/jpg"))
+            || (targetMime === "image/png" && sourceMime === "image/png");
+        if (sameFormat && scale === 1 && outputBlob.size >= file.size) {
             return file;
         }
 
-        const webpName = renameToWebpFilename(file.name);
+        const outputName = renameImageFilename(file.name, targetExt);
         if (typeof File === "function") {
-            return new File([webpBlob], webpName, {
-                type: "image/webp",
+            return new File([outputBlob], outputName, {
+                type: targetMime,
                 lastModified: Date.now()
             });
         }
-        webpBlob.name = webpName;
-        return webpBlob;
+        outputBlob.name = outputName;
+        return outputBlob;
     } finally {
         URL.revokeObjectURL(objectUrl);
     }
@@ -6243,14 +6271,14 @@ async function handleImageInputPreview(key, file) {
 
     if (container && nameEl && statsEl) {
         nameEl.textContent = file.name || "Imagen seleccionada";
-        statsEl.textContent = "Optimizando a WebP...";
+        statsEl.textContent = "Optimizando imagen...";
         statsEl.classList.remove("is-error");
         statsEl.classList.add("is-pending");
         container.hidden = false;
     }
 
     entry.sourceFile = file;
-    const optimizationPromise = optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.84 });
+    const optimizationPromise = optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.90 });
     entry.pendingPromise = optimizationPromise;
 
     try {
@@ -6290,13 +6318,13 @@ async function getOptimizedInputFile(key, file) {
         if (entry.optimizedFile) return entry.optimizedFile;
         if (entry.pendingPromise) return entry.pendingPromise;
     }
-    return optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.84 });
+    return optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.90 });
 }
 
 async function uploadProductImage(file, { alreadyOptimized = false } = {}) {
-    const fileToUpload = alreadyOptimized ? file : await optimizarImagenAWebP(file, { maxWidth: 800, quality: 0.78 });
+    const fileToUpload = alreadyOptimized ? file : await optimizarImagenAWebP(file, { maxWidth: 800, quality: 0.90 });
     const formData = new FormData();
-    formData.append("imagen", fileToUpload, fileToUpload.name || "imagen.webp");
+    formData.append("imagen", fileToUpload, fileToUpload.name || "imagen.jpg");
     const response = await fetchAdmin("/api/productos/imagen", {
         method: "POST",
         body: formData
@@ -6316,7 +6344,7 @@ async function uploadProductImage(file, { alreadyOptimized = false } = {}) {
 
 async function compressProductImageToWebpDataUrl(file) {
     validateImageUploadFile(file, { allowSvg: false });
-    const optimizedFile = await optimizarImagenAWebP(file, { maxWidth: 800, quality: 0.78 });
+    const optimizedFile = await optimizarImagenAWebP(file, { maxWidth: 800, quality: 0.90 });
     return fileToDataUrl(optimizedFile);
 }
 
