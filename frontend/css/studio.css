@@ -1,5 +1,5 @@
 :root {
-  color-scheme:dark;
+  color-scheme:light;
   --black:#12100e;
   --charcoal:#181512;
   --gold:#e5a91a;
@@ -8784,15 +8784,6 @@ body.qv-open > .wishlist-floating-button {
   }
 }
 
-:root,
-html,
-body {
-  color-scheme: dark;
-  background-color: #0D0D12 !important;
-}
-body > main {
-  background-color: var(--paper);
-}
 @media (max-width: 768px) {
   .product-modal,
   .cart-modal,
