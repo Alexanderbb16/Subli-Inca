@@ -8945,3 +8945,89 @@ body.qv-open > .wishlist-floating-button {
     -webkit-backdrop-filter: none !important;
   }
 }
+
+/* Viveza, contraste y nitidez tipográfica optimizada para pantallas calibradas (Safari iOS / WebKit) */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body > main,
+.catalog-full,
+.featured-products,
+.products-grid {
+  opacity: 1;
+}
+.product-card,
+.featured-products .product-card,
+.catalog-full .product-card,
+#productos-container .product-card,
+#catalogo-completo .product-card,
+#catalogo-container .product-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(17, 19, 24, 0.08) !important;
+  box-shadow: 0 6px 18px rgba(17, 19, 24, 0.07) !important;
+  opacity: 1;
+}
+.product-card:hover,
+.featured-products .product-card:hover,
+.catalog-full .product-card:hover {
+  border-color: rgba(229, 158, 0, 0.45) !important;
+  box-shadow: 0 12px 28px rgba(17, 19, 24, 0.12) !important;
+}
+.product-card .product-image,
+.featured-products .product-image,
+.catalog-full .product-image,
+#productos-container .product-image,
+#catalogo-completo .product-image,
+#catalogo-container .product-image {
+  background: #FFFFFF !important;
+  box-shadow: inset 0 -1px 0 rgba(17, 19, 24, 0.06);
+}
+.product-card .product-image img,
+.featured-products .product-image img,
+.catalog-full .product-image img,
+#productos-container .product-image img,
+#catalogo-completo .product-image img,
+#catalogo-container .product-image img {
+  background: transparent !important;
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+.product-add,
+.button-gold,
+.catalog-filter.active:not(.is-offers):not(.is-festive),
+.subcategory-filter.active,
+.product-modal .modal-add-button {
+  background: linear-gradient(135deg, #F5B700 0%, #E59E00 100%) !important;
+  color: #121316 !important;
+  border-color: #D99300;
+  font-weight: 800;
+}
+.catalog-filter.active:not(.is-offers):not(.is-festive) i,
+.product-add i,
+.button-gold i {
+  color: #121316 !important;
+}
+.product-add:hover,
+.button-gold:hover,
+.product-modal .modal-add-button:hover {
+  background: linear-gradient(135deg, #FFC31A 0%, #EDA500 100%) !important;
+  color: #121316 !important;
+}
+.product-category-badge {
+  background: rgba(245, 183, 0, 0.16);
+  color: #8A5800;
+}
+.section-title-row h2,
+.featured-products .section-title-row h2,
+.product-info h3,
+.product-price {
+  color: #111318;
+}
+.section-title-row p:not(.eyebrow),
+.featured-products .section-title-row p:not(.eyebrow),
+.product-price-old {
+  color: #4B5563;
+}
