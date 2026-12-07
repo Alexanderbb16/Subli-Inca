@@ -1289,10 +1289,10 @@
     height: auto;
     max-height: 85dvh;
     margin-top: 0;
-    background: #141418;
+    background: #FAF7F2;
     border-radius: 20px;
-    border: 1px solid rgba(245, 184, 0, 0.3);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    border: 1px solid #E5DFD3;
+    box-shadow: 0 18px 42px rgba(20, 23, 31, 0.22);
     transform: translateZ(0);
     will-change: transform;
     display: flex;
@@ -1307,12 +1307,12 @@
     justify-content: space-between;
     padding: 10px 16px;
     min-height: 48px;
-    background: #101014;
-    border-bottom: 1px solid rgba(245, 184, 0, 0.18);
+    background: #F3EFE6;
+    border-bottom: 1px solid #E6DFD1;
   }
   .quickview-header h2 {
     font-size: 15.5px;
-    color: #F8F6F0;
+    color: #14171F;
   }
   .product-modal .quickview-header .modal-close {
     position: static;
@@ -1332,16 +1332,25 @@
     line-height: 1;
     font-size: 18px;
     font-weight: 600;
-    background: #1C1C22;
-    color: #F8F6F0;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #E5DFD3;
     transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
   .product-modal .quickview-header .modal-close:active {
     transform: scale(0.92);
-    background: #25252E;
-    border-color: rgba(245, 184, 0, 0.5);
-    color: #F5B800;
+    background: #F5F1E8;
+    border-color: #D99B16;
+    color: #14171F;
+  }
+  .product-modal.quick-view-navidad .quickview-header .modal-close {
+    background: rgba(250, 204, 21, 0.16);
+    color: #FDE68A;
+    border: 1px solid rgba(250, 204, 21, 0.35);
+  }
+  .product-modal.quick-view-navidad .quickview-header .modal-close:active {
+    background: rgba(250, 204, 21, 0.28);
+    color: #FFFFFF;
   }
   .quickview-body {
     flex: 1 1 auto;
@@ -1364,9 +1373,9 @@
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    background: #1C1C22;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
+    background: #F5F1E8;
+    border: 1px solid #EAE4D7;
+    border-radius: 14px;
     padding: 12px 10px 10px;
     box-sizing: border-box;
   }
@@ -1387,9 +1396,9 @@
     aspect-ratio: 3 / 4;
     margin: 0 auto;
     padding: 0;
-    background: #141418;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
+    background: #FFFFFF;
+    border: 1px solid #EAE4D7;
+    border-radius: 14px;
     box-shadow: none;
     overflow: hidden;
     display: block;
@@ -1428,12 +1437,12 @@
     height: 54px;
     flex: none;
     padding: 0;
-    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border: 1.5px solid #EAE4D7;
     border-radius: 10px;
     overflow: hidden;
     cursor: pointer;
     touch-action: manipulation;
-    background: #141418;
+    background: #FFFFFF;
     transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
   #modal-gallery-thumbnails .gallery-thumbnail.is-active {
@@ -1544,7 +1553,7 @@
     margin-top: 4px;
     padding: 10px 0 4px;
     background: transparent;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid #E6DFD1;
   }
   .quickview-trust-bar {
     flex-shrink: 0;
