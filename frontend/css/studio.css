@@ -9394,3 +9394,111 @@ html body #product-modal.product-modal .modal-pricing .modal-price::after {
   border: none !important;
   background: none !important;
 }
+
+/* ==========================================================================
+   AJUSTES GENERALES FINALES v2 — catálogo, imagen principal y miniaturas
+   Selectores reales: #productos-container / #catalogo-container .product-card .product-image img
+                      #product-modal.product-modal .modal-image > #modal-product-image / .qv-slider-slide
+                      #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img
+   ========================================================================== */
+
+/* 1) Catálogo: foto completa, sin padding, 1:1, más grande */
+html body #productos-container .product-card .product-image,
+html body #catalogo-container .product-card .product-image,
+html body #catalogo-completo .product-card .product-image,
+html body .featured-products .product-card .product-image,
+html body .products-grid .product-card .product-image {
+  padding: 0 !important;
+  aspect-ratio: 1 / 1 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: #FFFFFF !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+html body #productos-container .product-card .product-image img,
+html body #catalogo-container .product-card .product-image img,
+html body #catalogo-completo .product-card .product-image img,
+html body .featured-products .product-card .product-image img,
+html body .products-grid .product-card .product-image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border-radius: 16px !important;
+}
+
+/* 2) Vista rápida: marco ajustado a la foto, esquinas de 20px reales */
+html body #product-modal.product-modal .gallery-main {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  display: flex;
+  justify-content: center;
+}
+html body #product-modal.product-modal .modal-image {
+  width: fit-content !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 auto !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+html body #product-modal.product-modal .modal-image #modal-product-image,
+html body #product-modal.product-modal .modal-image > img,
+html body #product-modal.product-modal .modal-image .qv-slider-slide {
+  width: auto !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 360px !important;
+  min-height: 270px !important;
+  object-fit: contain !important;
+  border-radius: 20px !important;
+  display: block !important;
+}
+html body #product-modal.product-modal .modal-image > img[hidden] {
+  display: none !important;
+}
+
+/* 3) Vista rápida: miniaturas de 84px, redondeadas (tira con scroll horizontal si no caben) */
+html body #product-modal.product-modal #modal-gallery-thumbnails:not(.is-empty) {
+  display: flex !important;
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  gap: 10px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px;
+}
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
+  flex: 0 0 84px;
+  width: 84px !important;
+  height: 84px !important;
+  min-width: 84px !important;
+  aspect-ratio: auto !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  padding: 2px !important;
+}
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 12px !important;
+}
