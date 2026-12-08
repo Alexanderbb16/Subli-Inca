@@ -9500,19 +9500,52 @@ html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbn
   border-radius: 12px !important;
 }
 
-/* 4) Etiqueta "Edición Navidad": fuera de la foto (script.js la inserta antes de .product-image) */
-html body .product-card > .navidad-edition-badge,
-html body #productos-container .product-card > .navidad-edition-badge,
-html body #catalogo-container .product-card > .navidad-edition-badge {
-  position: static !important;
-  top: auto !important;
-  left: auto !important;
-  align-self: flex-start;
-  width: fit-content;
-  margin: 10px 10px 6px 10px !important;
-  flex: 0 0 auto;
+/* 4) Etiqueta "Edición Navidad": flotando sobre la foto (hija de .product-image) */
+html body #productos-container .product-card .product-image,
+html body #catalogo-container .product-card .product-image,
+html body #catalogo-completo .product-card .product-image,
+html body .featured-products .product-card .product-image,
+html body .products-grid .product-card .product-image {
+  position: relative !important;
 }
-html body.navidad-theme-active .product-card > .navidad-edition-badge,
-html body .navidad-theme-active .product-card > .navidad-edition-badge {
+html body .product-card .product-image > .navidad-edition-badge {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  z-index: 3 !important;
+  margin: 0 !important;
+  width: auto;
+  align-self: auto;
+}
+html body .navidad-theme-active .product-card .product-image > .navidad-edition-badge {
   display: inline-flex !important;
+}
+
+/* 5) Tarjetas (Especial Navidad y Productos Destacados): foto llena todo el recuadro, 4:5, sin franjas */
+html body #productos-container .product-card .product-image,
+html body #catalogo-container .product-card .product-image,
+html body #catalogo-completo .product-card .product-image,
+html body .featured-products .product-card .product-image,
+html body .products-grid .product-card .product-image {
+  padding: 0 !important;
+  background: #FFFFFF !important;
+  aspect-ratio: 4 / 5 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border-radius: 14px 14px 0 0 !important;
+  overflow: hidden !important;
+}
+html body #productos-container .product-card .product-image img,
+html body #catalogo-container .product-card .product-image img,
+html body #catalogo-completo .product-card .product-image img,
+html body .featured-products .product-card .product-image img,
+html body .products-grid .product-card .product-image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  display: block !important;
+  border-radius: 0 !important;
 }
