@@ -6075,7 +6075,7 @@ function validateImageUploadFile(file, { allowSvg = false } = {}) {
         : "Selecciona una imagen JPG, PNG o WebP.");
 }
 
-async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.90 } = {}) {
+async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.90, squareSize = 0 } = {}) {
     if (!file) {
         throw new Error("No se proporcionó ningún archivo de imagen.");
     }
@@ -6098,9 +6098,14 @@ async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.90 } = 
             return file;
         }
 
-        const scale = naturalWidth > maxWidth ? maxWidth / naturalWidth : 1;
-        const targetWidth = Math.max(1, Math.round(naturalWidth * scale));
-        const targetHeight = Math.max(1, Math.round(naturalHeight * scale));
+        const isSquareStandard = Number.isFinite(squareSize) && squareSize > 0;
+        const scale = isSquareStandard
+            ? Math.min(squareSize / naturalWidth, squareSize / naturalHeight)
+            : (naturalWidth > maxWidth ? maxWidth / naturalWidth : 1);
+        const drawWidth = Math.max(1, Math.round(naturalWidth * scale));
+        const drawHeight = Math.max(1, Math.round(naturalHeight * scale));
+        const targetWidth = isSquareStandard ? Math.round(squareSize) : drawWidth;
+        const targetHeight = isSquareStandard ? Math.round(squareSize) : drawHeight;
 
         const canvas = document.createElement("canvas");
         canvas.width = targetWidth;
@@ -6111,22 +6116,34 @@ async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.90 } = 
         }
         context.imageSmoothingEnabled = true;
         context.imageSmoothingQuality = "high";
-        context.drawImage(image, 0, 0, targetWidth, targetHeight);
 
+        let targetMime = "image/jpeg";
+        let targetExt = "jpg";
+        let usePng = false;
         const sourceMime = String(file.type || "").toLowerCase();
-        const mayHaveAlpha = sourceMime === "image/png"
-            || sourceMime === "image/webp"
-            || /\.(png|webp)$/i.test(String(file.name || ""));
-        const usePng = mayHaveAlpha && canvasHasTransparency(context, targetWidth, targetHeight);
-        const targetMime = usePng ? "image/png" : "image/jpeg";
-        const targetExt = usePng ? "png" : "jpg";
 
-        if (!usePng && mayHaveAlpha) {
-            context.save();
-            context.globalCompositeOperation = "destination-over";
-            context.fillStyle = "#ffffff";
+        if (isSquareStandard) {
+            context.fillStyle = "#FFFFFF";
             context.fillRect(0, 0, targetWidth, targetHeight);
-            context.restore();
+            const offsetX = Math.round((targetWidth - drawWidth) / 2);
+            const offsetY = Math.round((targetHeight - drawHeight) / 2);
+            context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+        } else {
+            context.drawImage(image, 0, 0, targetWidth, targetHeight);
+            const mayHaveAlpha = sourceMime === "image/png"
+                || sourceMime === "image/webp"
+                || /\.(png|webp)$/i.test(String(file.name || ""));
+            usePng = mayHaveAlpha && canvasHasTransparency(context, targetWidth, targetHeight);
+            targetMime = usePng ? "image/png" : "image/jpeg";
+            targetExt = usePng ? "png" : "jpg";
+
+            if (!usePng && mayHaveAlpha) {
+                context.save();
+                context.globalCompositeOperation = "destination-over";
+                context.fillStyle = "#ffffff";
+                context.fillRect(0, 0, targetWidth, targetHeight);
+                context.restore();
+            }
         }
 
         const outputBlob = await new Promise(resolve => {
@@ -6143,7 +6160,7 @@ async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.90 } = 
 
         const sameFormat = (targetMime === "image/jpeg" && (sourceMime === "image/jpeg" || sourceMime === "image/jpg"))
             || (targetMime === "image/png" && sourceMime === "image/png");
-        if (sameFormat && scale === 1 && outputBlob.size >= file.size) {
+        if (!isSquareStandard && sameFormat && scale === 1 && outputBlob.size >= file.size) {
             return file;
         }
 
@@ -6278,7 +6295,10 @@ async function handleImageInputPreview(key, file) {
     }
 
     entry.sourceFile = file;
-    const optimizationPromise = optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.90 });
+    const optimizeOptions = key === "product"
+        ? { maxWidth: 1000, quality: 0.90, squareSize: 1000 }
+        : { maxWidth: 1200, quality: 0.90 };
+    const optimizationPromise = optimizarImagenAWebP(file, optimizeOptions);
     entry.pendingPromise = optimizationPromise;
 
     try {
@@ -6318,11 +6338,13 @@ async function getOptimizedInputFile(key, file) {
         if (entry.optimizedFile) return entry.optimizedFile;
         if (entry.pendingPromise) return entry.pendingPromise;
     }
-    return optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.90 });
+    return optimizarImagenAWebP(file, key === "product"
+        ? { maxWidth: 1000, quality: 0.90, squareSize: 1000 }
+        : { maxWidth: 1200, quality: 0.90 });
 }
 
 async function uploadProductImage(file, { alreadyOptimized = false } = {}) {
-    const fileToUpload = alreadyOptimized ? file : await optimizarImagenAWebP(file, { maxWidth: 800, quality: 0.90 });
+    const fileToUpload = alreadyOptimized ? file : await optimizarImagenAWebP(file, { maxWidth: 1000, quality: 0.90, squareSize: 1000 });
     const formData = new FormData();
     formData.append("imagen", fileToUpload, fileToUpload.name || "imagen.jpg");
     const response = await fetchAdmin("/api/productos/imagen", {
@@ -6344,7 +6366,7 @@ async function uploadProductImage(file, { alreadyOptimized = false } = {}) {
 
 async function compressProductImageToWebpDataUrl(file) {
     validateImageUploadFile(file, { allowSvg: false });
-    const optimizedFile = await optimizarImagenAWebP(file, { maxWidth: 800, quality: 0.90 });
+    const optimizedFile = await optimizarImagenAWebP(file, { maxWidth: 1000, quality: 0.90, squareSize: 1000 });
     return fileToDataUrl(optimizedFile);
 }
 
