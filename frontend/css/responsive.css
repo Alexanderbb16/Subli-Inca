@@ -1398,9 +1398,9 @@
     padding: 0;
     background: #FFFFFF;
     border: none;
-    border-radius: 14px;
+    border-radius: 18px !important;
     box-shadow: none;
-    overflow: hidden;
+    overflow: hidden !important;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1412,7 +1412,7 @@
     max-height: 280px;
     object-fit: contain !important;
     object-position: center center !important;
-    border-radius: 14px;
+    border-radius: 18px !important;
     display: block;
     padding: 0;
     background: #FFFFFF;
@@ -1442,8 +1442,8 @@
     padding: 2px;
     box-sizing: border-box;
     border: 1.5px solid transparent;
-    border-radius: 10px;
-    overflow: hidden;
+    border-radius: 12px !important;
+    overflow: hidden !important;
     cursor: pointer;
     touch-action: manipulation;
     background: #FFFFFF;
@@ -1461,7 +1461,7 @@
     object-fit: contain !important;
     object-position: center center !important;
     background: #FFFFFF;
-    border-radius: 8px;
+    border-radius: 12px !important;
     display: block;
   }
   .modal-info {
@@ -1532,8 +1532,8 @@
   .modal-info {
     height: auto;
     max-height: none;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
+    flex-shrink: 0;
     padding-right: 0;
     padding-bottom: 16px;
     gap: 8px;
