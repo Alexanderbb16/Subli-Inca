@@ -9472,27 +9472,24 @@ html body #product-modal.product-modal .modal-image > img[hidden] {
   display: none !important;
 }
 
-/* 3) Vista rápida: miniaturas de 84px, redondeadas (tira con scroll horizontal si no caben) */
+/* 3) Vista rápida: miniaturas en cuadrícula exacta de 4 columnas iguales (sin deslizador) */
 html body #product-modal.product-modal #modal-gallery-thumbnails:not(.is-empty) {
-  display: flex !important;
-  flex-wrap: nowrap;
-  justify-content: safe center;
-  gap: 10px !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
   width: 100% !important;
   height: auto !important;
   min-height: 0 !important;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  padding: 4px 2px;
+  overflow: visible !important;
+  padding: 4px 0;
 }
 html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
-  flex: 0 0 84px;
-  width: 84px !important;
-  height: 84px !important;
-  min-width: 84px !important;
-  aspect-ratio: auto !important;
-  border-radius: 14px !important;
+  flex: none;
+  width: 100% !important;
+  min-width: 0 !important;
+  aspect-ratio: 1 / 1 !important;
+  height: auto !important;
+  border-radius: 12px !important;
   overflow: hidden !important;
   padding: 2px !important;
 }
@@ -9501,4 +9498,21 @@ html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbn
   height: 100% !important;
   object-fit: cover !important;
   border-radius: 12px !important;
+}
+
+/* 4) Etiqueta "Edición Navidad": fuera de la foto (script.js la inserta antes de .product-image) */
+html body .product-card > .navidad-edition-badge,
+html body #productos-container .product-card > .navidad-edition-badge,
+html body #catalogo-container .product-card > .navidad-edition-badge {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  align-self: flex-start;
+  width: fit-content;
+  margin: 10px 10px 6px 10px !important;
+  flex: 0 0 auto;
+}
+html body.navidad-theme-active .product-card > .navidad-edition-badge,
+html body .navidad-theme-active .product-card > .navidad-edition-badge {
+  display: inline-flex !important;
 }

@@ -185,11 +185,11 @@ function prepararTarjetaProducto(tarjeta, producto) {
         etiquetaOferta.className = "product-discount-badge";
         etiquetaOferta.textContent = `-${descuento}%`;
         imagenProducto.appendChild(etiquetaOferta);
-    } else if (descuento === 0 && esCategoriaNavidad(producto.categoria) && imagenProducto && !imagenProducto.querySelector(".navidad-edition-badge")) {
+    } else if (descuento === 0 && esCategoriaNavidad(producto.categoria) && imagenProducto && !tarjeta.querySelector(".navidad-edition-badge")) {
         const etiquetaNavidad = document.createElement("span");
         etiquetaNavidad.className = "navidad-edition-badge";
         etiquetaNavidad.textContent = "🎁 Edición Navidad";
-        imagenProducto.appendChild(etiquetaNavidad);
+        imagenProducto.before(etiquetaNavidad);
     }
     if (descuento > 0) {
         const precioEl = tarjeta.querySelector(".product-price");
