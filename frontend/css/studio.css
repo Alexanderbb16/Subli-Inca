@@ -9396,27 +9396,25 @@ html body #product-modal.product-modal .modal-pricing .modal-price::after {
 }
 
 /* ==========================================================================
-   AJUSTES GENERALES FINALES v2 — catálogo, imagen principal y miniaturas
-   Selectores reales: #productos-container / #catalogo-container .product-card .product-image img
-                      #product-modal.product-modal .modal-image > #modal-product-image / .qv-slider-slide
-                      #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img
+   ESTANDARIZACIÓN DEFINITIVA 1:1 — Catálogo uniforme y Vista rápida unificada
    ========================================================================== */
 
-/* 1) Catálogo: foto completa, sin padding, 1:1, más grande */
+/* 1) Catálogo principal (Especial Navidad, Productos Destacados y general): 1:1 sin cortes */
 html body #productos-container .product-card .product-image,
 html body #catalogo-container .product-card .product-image,
 html body #catalogo-completo .product-card .product-image,
 html body .featured-products .product-card .product-image,
 html body .products-grid .product-card .product-image {
-  padding: 0 !important;
   aspect-ratio: 1 / 1 !important;
   width: 100% !important;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  border-radius: 16px !important;
-  overflow: hidden !important;
+  padding: 0 !important;
   background: #FFFFFF !important;
+  border-radius: 14px 14px 0 0 !important;
+  overflow: hidden !important;
+  position: relative !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9430,41 +9428,59 @@ html body .products-grid .product-card .product-image img {
   height: 100% !important;
   object-fit: contain !important;
   object-position: center !important;
-  border-radius: 16px !important;
+  display: block !important;
+  border-radius: 0 !important;
+  background: #FFFFFF !important;
 }
 
-/* 2) Vista rápida: marco ajustado a la foto, esquinas de 20px reales */
+/* 2) Insignia "Edición Navidad" flotando en la esquina superior izquierda */
+html body .product-card .product-image > .navidad-edition-badge {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  z-index: 3 !important;
+  margin: 0 !important;
+  width: auto;
+  align-self: auto;
+}
+html body .navidad-theme-active .product-card .product-image > .navidad-edition-badge {
+  display: inline-flex !important;
+}
+
+/* 3) Vista rápida: tamaño único y grande (1:1 uniforme) para TODOS los productos */
 html body #product-modal.product-modal .gallery-main {
   width: 100% !important;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  display: flex;
-  justify-content: center;
+  display: flex !important;
+  justify-content: center !important;
 }
 html body #product-modal.product-modal .modal-image {
-  width: fit-content !important;
+  width: 100% !important;
   max-width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
   height: auto !important;
   min-height: 0 !important;
-  max-height: none !important;
-  aspect-ratio: auto !important;
+  max-height: 360px !important;
   margin: 0 auto !important;
   border-radius: 20px !important;
   overflow: hidden !important;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  background: #FFFFFF !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 html body #product-modal.product-modal .modal-image #modal-product-image,
 html body #product-modal.product-modal .modal-image > img,
 html body #product-modal.product-modal .modal-image .qv-slider-slide {
-  width: auto !important;
+  width: 100% !important;
+  height: 100% !important;
   max-width: 100% !important;
-  height: auto !important;
-  max-height: 360px !important;
-  min-height: 270px !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
   object-fit: contain !important;
+  object-position: center center !important;
   border-radius: 20px !important;
   display: block !important;
 }
@@ -9472,7 +9488,7 @@ html body #product-modal.product-modal .modal-image > img[hidden] {
   display: none !important;
 }
 
-/* 3) Vista rápida: miniaturas en cuadrícula exacta de 4 columnas iguales (sin deslizador) */
+/* 4) Vista rápida: miniaturas en cuadrícula exacta de 4 columnas iguales (sin deslizador) */
 html body #product-modal.product-modal #modal-gallery-thumbnails:not(.is-empty) {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -9496,56 +9512,8 @@ html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbn
 html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover !important;
-  border-radius: 12px !important;
-}
-
-/* 4) Etiqueta "Edición Navidad": flotando sobre la foto (hija de .product-image) */
-html body #productos-container .product-card .product-image,
-html body #catalogo-container .product-card .product-image,
-html body #catalogo-completo .product-card .product-image,
-html body .featured-products .product-card .product-image,
-html body .products-grid .product-card .product-image {
-  position: relative !important;
-}
-html body .product-card .product-image > .navidad-edition-badge {
-  position: absolute !important;
-  top: 8px !important;
-  left: 8px !important;
-  z-index: 3 !important;
-  margin: 0 !important;
-  width: auto;
-  align-self: auto;
-}
-html body .navidad-theme-active .product-card .product-image > .navidad-edition-badge {
-  display: inline-flex !important;
-}
-
-/* 5) Tarjetas (Especial Navidad y Productos Destacados): foto llena todo el recuadro, 4:5, sin franjas */
-html body #productos-container .product-card .product-image,
-html body #catalogo-container .product-card .product-image,
-html body #catalogo-completo .product-card .product-image,
-html body .featured-products .product-card .product-image,
-html body .products-grid .product-card .product-image {
-  padding: 0 !important;
+  object-fit: contain !important;
+  object-position: center !important;
   background: #FFFFFF !important;
-  aspect-ratio: 4 / 5 !important;
-  width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  border-radius: 14px 14px 0 0 !important;
-  overflow: hidden !important;
-}
-html body #productos-container .product-card .product-image img,
-html body #catalogo-container .product-card .product-image img,
-html body #catalogo-completo .product-card .product-image img,
-html body .featured-products .product-card .product-image img,
-html body .products-grid .product-card .product-image img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  object-position: center top !important;
-  display: block !important;
-  border-radius: 0 !important;
+  border-radius: 12px !important;
 }

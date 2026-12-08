@@ -5721,8 +5721,11 @@ function renderProductGallerySlots() {
     });
 }
 
+let productGallerySlotTokens = [0, 0, 0, 0];
+
 function resetProductGallerySlots(mainImage = "", existingImages = []) {
-    productGallerySlots.forEach(slot => {
+    productGallerySlots.forEach((slot, idx) => {
+        productGallerySlotTokens[idx] = (productGallerySlotTokens[idx] || 0) + 1;
         if (slot.objectUrl) URL.revokeObjectURL(slot.objectUrl);
     });
     const extras = Array.isArray(existingImages) ? existingImages.slice(0, 3) : [];
@@ -5730,6 +5733,8 @@ function resetProductGallerySlots(mainImage = "", existingImages = []) {
     productGallerySlots = [0, 1, 2, 3].map(idx => ({
         existingName: allNames[idx] || "",
         file: null,
+        standardizedFile: null,
+        standardizedPromise: null,
         objectUrl: ""
     }));
     document.querySelectorAll("[data-slot-input]").forEach(input => { input.value = ""; });
@@ -5749,13 +5754,33 @@ document.getElementById("product-gallery-slots")?.addEventListener("change", eve
         input.value = "";
         return;
     }
+    productGallerySlotTokens[idx] = (productGallerySlotTokens[idx] || 0) + 1;
+    const currentToken = productGallerySlotTokens[idx];
     if (productGallerySlots[idx].objectUrl) URL.revokeObjectURL(productGallerySlots[idx].objectUrl);
+    const standardizedPromise = optimizarImagenAWebP(file, PRODUCT_SQUARE_IMAGE_OPTIONS);
     productGallerySlots[idx] = {
         existingName: "",
         file,
+        standardizedFile: null,
+        standardizedPromise,
         objectUrl: URL.createObjectURL(file)
     };
     renderProductGallerySlots();
+
+    standardizedPromise.then(standardizedFile => {
+        if (productGallerySlotTokens[idx] !== currentToken || !productGallerySlots[idx]) return;
+        if (productGallerySlots[idx].objectUrl) URL.revokeObjectURL(productGallerySlots[idx].objectUrl);
+        productGallerySlots[idx].standardizedFile = standardizedFile;
+        productGallerySlots[idx].standardizedPromise = null;
+        productGallerySlots[idx].objectUrl = URL.createObjectURL(standardizedFile);
+        renderProductGallerySlots();
+    }).catch(error => {
+        if (productGallerySlotTokens[idx] !== currentToken || !productGallerySlots[idx]) return;
+        productGallerySlots[idx].standardizedPromise = null;
+        if (productFormMessage) {
+            productFormMessage.textContent = error?.message || "No se pudo estandarizar la imagen.";
+        }
+    });
 });
 
 document.getElementById("product-gallery-slots")?.addEventListener("click", event => {
@@ -5763,8 +5788,9 @@ document.getElementById("product-gallery-slots")?.addEventListener("click", even
     if (!removeBtn) return;
     const idx = Number(removeBtn.dataset.slotRemove);
     if (!productGallerySlots[idx]) return;
+    productGallerySlotTokens[idx] = (productGallerySlotTokens[idx] || 0) + 1;
     if (productGallerySlots[idx].objectUrl) URL.revokeObjectURL(productGallerySlots[idx].objectUrl);
-    productGallerySlots[idx] = { existingName: "", file: null, objectUrl: "" };
+    productGallerySlots[idx] = { existingName: "", file: null, standardizedFile: null, standardizedPromise: null, objectUrl: "" };
     const input = document.querySelector(`[data-slot-input="${idx}"]`);
     if (input) input.value = "";
     renderProductGallerySlots();
@@ -6075,7 +6101,9 @@ function validateImageUploadFile(file, { allowSvg = false } = {}) {
         : "Selecciona una imagen JPG, PNG o WebP.");
 }
 
-async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.90, squareSize = 0 } = {}) {
+const PRODUCT_SQUARE_IMAGE_OPTIONS = { maxWidth: 1000, quality: 0.92, squareSize: 1000 };
+
+async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.92, squareSize = 0 } = {}) {
     if (!file) {
         throw new Error("No se proporcionó ningún archivo de imagen.");
     }
@@ -6296,8 +6324,8 @@ async function handleImageInputPreview(key, file) {
 
     entry.sourceFile = file;
     const optimizeOptions = key === "product"
-        ? { maxWidth: 1000, quality: 0.90, squareSize: 1000 }
-        : { maxWidth: 1200, quality: 0.90 };
+        ? PRODUCT_SQUARE_IMAGE_OPTIONS
+        : { maxWidth: 1200, quality: 0.92 };
     const optimizationPromise = optimizarImagenAWebP(file, optimizeOptions);
     entry.pendingPromise = optimizationPromise;
 
@@ -6339,12 +6367,12 @@ async function getOptimizedInputFile(key, file) {
         if (entry.pendingPromise) return entry.pendingPromise;
     }
     return optimizarImagenAWebP(file, key === "product"
-        ? { maxWidth: 1000, quality: 0.90, squareSize: 1000 }
-        : { maxWidth: 1200, quality: 0.90 });
+        ? PRODUCT_SQUARE_IMAGE_OPTIONS
+        : { maxWidth: 1200, quality: 0.92 });
 }
 
 async function uploadProductImage(file, { alreadyOptimized = false } = {}) {
-    const fileToUpload = alreadyOptimized ? file : await optimizarImagenAWebP(file, { maxWidth: 1000, quality: 0.90, squareSize: 1000 });
+    const fileToUpload = alreadyOptimized ? file : await optimizarImagenAWebP(file, PRODUCT_SQUARE_IMAGE_OPTIONS);
     const formData = new FormData();
     formData.append("imagen", fileToUpload, fileToUpload.name || "imagen.jpg");
     const response = await fetchAdmin("/api/productos/imagen", {
@@ -6366,8 +6394,25 @@ async function uploadProductImage(file, { alreadyOptimized = false } = {}) {
 
 async function compressProductImageToWebpDataUrl(file) {
     validateImageUploadFile(file, { allowSvg: false });
-    const optimizedFile = await optimizarImagenAWebP(file, { maxWidth: 1000, quality: 0.90, squareSize: 1000 });
+    const optimizedFile = await optimizarImagenAWebP(file, PRODUCT_SQUARE_IMAGE_OPTIONS);
     return fileToDataUrl(optimizedFile);
+}
+
+async function resolveStandardizedSlotDataUrl(slot) {
+    if (!slot) return "";
+    if (slot.standardizedFile) {
+        return fileToDataUrl(slot.standardizedFile);
+    }
+    if (slot.standardizedPromise) {
+        const readyFile = await slot.standardizedPromise;
+        slot.standardizedFile = readyFile;
+        slot.standardizedPromise = null;
+        return fileToDataUrl(readyFile);
+    }
+    if (slot.file) {
+        return compressProductImageToWebpDataUrl(slot.file);
+    }
+    return "";
 }
 
 function normalizeProductPayload(raw, { managedCategories = [], allowNewCategory = false } = {}) {
@@ -6435,8 +6480,8 @@ async function submitProduct(event) {
     try {
         const mainSlot = productGallerySlots[0] || { existingName: "", file: null };
         let image = mainSlot.existingName || "";
-        if (mainSlot.file) {
-            image = await compressProductImageToWebpDataUrl(mainSlot.file);
+        if (mainSlot.file || mainSlot.standardizedFile || mainSlot.standardizedPromise) {
+            image = await resolveStandardizedSlotDataUrl(mainSlot);
         }
         const categoriaSeleccionada = document.getElementById("product-category").value;
         const nuevaCategoria = document.getElementById("product-new-category")?.value.trim() || "";
@@ -6447,8 +6492,8 @@ async function submitProduct(event) {
         const subcategoriaFinal = customSubValue || (document.getElementById("product-subcategory")?.value || "");
         const uploadedGallery = [];
         for (const slot of productGallerySlots.slice(1, 4)) {
-            if (slot.file) {
-                const webpDataUrl = await compressProductImageToWebpDataUrl(slot.file);
+            if (slot.file || slot.standardizedFile || slot.standardizedPromise) {
+                const webpDataUrl = await resolveStandardizedSlotDataUrl(slot);
                 if (webpDataUrl) uploadedGallery.push(webpDataUrl);
             } else if (slot.existingName) {
                 uploadedGallery.push(slot.existingName);
