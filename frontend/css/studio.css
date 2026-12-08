@@ -9277,3 +9277,120 @@ body > main,
   overflow: hidden !important;
   clip-path: inset(0 round 18px);
 }
+
+/* ==========================================================================
+   OVERRIDES FINALES (máxima especificidad) — catálogo y modal Vista rápida
+   Selectores reales (script.js / index.html):
+   Catálogo: #productos-container, #catalogo-container > article.product-card > .product-image > img
+   Modal: #product-modal.product-modal > .product-modal-content > .quickview-body
+          > .quickview-visual > .gallery-main > figure.modal-image > #modal-product-image / .qv-slider-slide
+          > .modal-info > .modal-pricing > #modal-product-price.modal-price
+   ========================================================================== */
+
+/* 1) Catálogo: foto completa, cuadrada 1:1, sin recortes */
+html body #productos-container .product-card .product-image,
+html body #catalogo-container .product-card .product-image,
+html body #catalogo-completo .product-card .product-image,
+html body .featured-products .product-card .product-image,
+html body .products-grid .product-card .product-image {
+  aspect-ratio: 1 / 1 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  background: #FFFFFF !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+html body #productos-container .product-card .product-image img,
+html body #catalogo-container .product-card .product-image img,
+html body #catalogo-completo .product-card .product-image img,
+html body .featured-products .product-card .product-image img,
+html body .products-grid .product-card .product-image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  background: #FFFFFF !important;
+}
+
+/* 2) Vista rápida: contenedor e imagen principal con esquinas de 18px siempre visibles */
+html body #product-modal.product-modal .gallery-main {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  display: flex;
+  justify-content: center;
+}
+html body #product-modal.product-modal .modal-image {
+  width: min(100%, 360px) !important;
+  max-width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 auto !important;
+  background: #FFFFFF !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+}
+html body #product-modal.product-modal .modal-image #modal-product-image,
+html body #product-modal.product-modal .modal-image > img,
+html body #product-modal.product-modal .modal-image .qv-slider-slide {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+}
+
+/* 3) Vista rápida (móvil): un único scroll en todo el cuerpo (galería + miniaturas + info) */
+@media (max-width: 768px) {
+  html body #product-modal.product-modal .quickview-body {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  html body #product-modal.product-modal .quickview-visual,
+  html body #product-modal.product-modal .modal-info,
+  html body #product-modal.product-modal .modal-info.is-expanded {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-y: visible !important;
+    flex-shrink: 0 !important;
+  }
+  html body #product-modal.product-modal .modal-info {
+    padding-bottom: 16px;
+  }
+}
+
+/* 4) Precio actual limpio (sin raya, pseudo-elementos ni bordes) */
+html body #product-modal.product-modal #modal-product-price,
+html body #product-modal.product-modal .modal-pricing .modal-price {
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+  -webkit-text-decoration-line: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+html body #product-modal.product-modal #modal-product-price::before,
+html body #product-modal.product-modal #modal-product-price::after,
+html body #product-modal.product-modal .modal-pricing::before,
+html body #product-modal.product-modal .modal-pricing::after,
+html body #product-modal.product-modal .modal-pricing .modal-price::before,
+html body #product-modal.product-modal .modal-pricing .modal-price::after {
+  content: none !important;
+  display: none !important;
+  border: none !important;
+  background: none !important;
+}
