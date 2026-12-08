@@ -1360,7 +1360,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px 16px 16px;
+    padding: 10px 10px 14px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
@@ -1376,24 +1376,24 @@
     background: #F5F1E8;
     border: 1px solid #EAE4D7;
     border-radius: 14px;
-    padding: 12px 10px 10px;
+    padding: 8px 6px 8px;
     box-sizing: border-box;
   }
   .gallery-main {
-    width: 232px;
-    height: 308px;
+    width: 100%;
+    height: auto;
     max-width: 100%;
     margin: 0 auto 10px;
     background: transparent;
   }
   .modal-image {
     position: relative;
-    width: 232px;
-    height: 308px;
-    min-height: 308px;
-    max-height: 308px;
+    width: 100%;
+    height: auto;
+    min-height: 310px;
+    max-height: 380px;
     max-width: 100%;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 1 / 1;
     margin: 0 auto;
     padding: 0;
     background: #FFFFFF;
@@ -1401,31 +1401,33 @@
     border-radius: 14px;
     box-shadow: none;
     overflow: hidden;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .modal-image > img,
   .modal-image .qv-slider-slide {
     width: 100%;
     height: 100%;
-    max-height: 308px;
-    object-fit: contain;
-    object-position: center center;
-    border-radius: 16px;
+    max-height: 380px;
+    object-fit: contain !important;
+    object-position: center center !important;
+    border-radius: 14px;
     display: block;
     padding: 0;
-    background: transparent;
+    background: #FFFFFF;
   }
   .modal-image > img[hidden] {
     display: none !important;
   }
   #modal-gallery-thumbnails:not(.is-empty) {
     display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     align-items: center;
-    gap: 7px;
-    width: 232px;
+    gap: 10px;
+    width: 100%;
     max-width: 100%;
-    margin: 0 auto 12px;
+    margin: 0 auto 8px;
     height: auto;
     min-height: 0;
   }
@@ -1434,9 +1436,11 @@
   }
   #modal-gallery-thumbnails .gallery-thumbnail {
     width: 100%;
-    height: 54px;
+    height: auto;
+    aspect-ratio: 1 / 1;
     flex: none;
-    padding: 0;
+    padding: 3px;
+    box-sizing: border-box;
     border: 1.5px solid #EAE4D7;
     border-radius: 10px;
     overflow: hidden;
@@ -1454,7 +1458,9 @@
   #modal-gallery-thumbnails .gallery-thumbnail img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain !important;
+    object-position: center center !important;
+    background: #FFFFFF;
     border-radius: 8px;
     display: block;
   }
@@ -2293,7 +2299,7 @@ body.qv-open > .wishlist-floating-button {
     max-height: none !important;
     padding: 0 !important;
     overflow: hidden !important;
-    background: #EFECE6;
+    background: #FFFFFF !important;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2308,8 +2314,8 @@ body.qv-open > .wishlist-floating-button {
     width: 100% !important;
     height: 100% !important;
     object-fit: contain !important;
-    object-position: center center;
-    background: #EFECE6;
+    object-position: center center !important;
+    background: #FFFFFF !important;
     display: block !important;
   }
   .product-card .product-category-badge,
