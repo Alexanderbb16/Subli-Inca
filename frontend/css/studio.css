@@ -9258,3 +9258,22 @@ body > main,
     margin: 0 auto 8px;
   }
 }
+
+/* Esquinas redondeadas garantizadas en la imagen principal del modal Vista rápida */
+.product-modal .gallery-main,
+.product-modal .modal-image,
+.product-modal.quick-view-navidad .modal-image {
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  clip-path: inset(0 round 18px);
+}
+.product-modal .modal-image #modal-product-image,
+.product-modal .modal-image > img,
+.product-modal .modal-image .qv-slider-slide,
+.product-modal.quick-view-navidad .modal-image #modal-product-image,
+.product-modal.quick-view-navidad .modal-image > img,
+.product-modal.quick-view-navidad .modal-image .qv-slider-slide {
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  clip-path: inset(0 round 18px);
+}
