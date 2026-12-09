@@ -9191,3 +9191,19 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
     scroll-snap-align: start !important;
   }
 }
+
+/* Eliminar destello celeste nativo en navegadores móviles manteniendo :hover y :active propios */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a,
+[role="button"],
+.category-card,
+.cat-btn,
+[onclick] {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  user-select: none !important;
+  outline: none !important;
+}
