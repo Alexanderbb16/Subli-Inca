@@ -9259,11 +9259,35 @@ html body .hero h1#hero-title em {
     left: 14px !important;
     right: 14px !important;
     width: auto !important;
+    height: auto !important;
+    max-height: 80vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
     margin: 0 !important;
-    padding: 10px 12px 12px !important;
+    padding: 14px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
     border-radius: 16px !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65) !important;
+    box-sizing: border-box !important;
+  }
+  html body header.site-header nav#main-nav.main-nav.is-open > a,
+  html body header.site-header nav#main-nav.main-nav.is-open > .nav-dropdown {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  html body header.site-header nav#main-nav.main-nav.is-open > a,
+  html body header.site-header nav#main-nav.main-nav.is-open .nav-dropdown-trigger {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
     box-sizing: border-box !important;
   }
   html body header.site-header nav#main-nav.main-nav > a.is-current {
