@@ -1360,16 +1360,84 @@ function actualizarControlesDockCategorias() {
         dock.scrollBy({ left: direccion * paso, behavior: "smooth" });
     };
 
-    const swipeHint = document.getElementById("category-swipe-hint");
-
     btnPrev.addEventListener("click", () => desplazarDock(-1));
     btnNext.addEventListener("click", () => desplazarDock(1));
-    dock.addEventListener("scroll", () => {
-        actualizarEstadoBotonesDock(dock, btnPrev, btnNext);
-        if (swipeHint && dock.scrollLeft > 15) {
-            swipeHint.classList.add("is-hidden");
+    dock.addEventListener("scroll", () => actualizarEstadoBotonesDock(dock, btnPrev, btnNext), { passive: true });
+
+    let peekCancelado = false;
+    let peekEjecutado = false;
+    let peekRafId = 0;
+    let peekTimerId = 0;
+
+    const cancelarPeekDock = () => {
+        peekCancelado = true;
+        if (peekTimerId) {
+            window.clearTimeout(peekTimerId);
+            peekTimerId = 0;
         }
-    }, { passive: true });
+        if (peekRafId) {
+            window.cancelAnimationFrame(peekRafId);
+            peekRafId = 0;
+        }
+        dock.style.scrollSnapType = "";
+    };
+
+    dock.addEventListener("touchstart", cancelarPeekDock, { passive: true });
+    dock.addEventListener("pointerdown", cancelarPeekDock, { passive: true });
+    dock.addEventListener("wheel", cancelarPeekDock, { passive: true });
+
+    const ejecutarPeekDock = () => {
+        if (peekEjecutado || peekCancelado) return;
+        if (window.innerWidth > 768) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (dock.scrollWidth <= dock.clientWidth + 10 || dock.scrollLeft > 2) return;
+        peekEjecutado = true;
+
+        const distancia = Math.min(55, dock.scrollWidth - dock.clientWidth);
+        const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+        const animarScroll = (desde, hasta, duracion, alTerminar) => {
+            const inicio = performance.now();
+            const paso = ahora => {
+                if (peekCancelado) return;
+                const progreso = Math.min(1, (ahora - inicio) / duracion);
+                dock.scrollLeft = desde + (hasta - desde) * easeInOut(progreso);
+                if (progreso < 1) {
+                    peekRafId = window.requestAnimationFrame(paso);
+                } else {
+                    peekRafId = 0;
+                    alTerminar?.();
+                }
+            };
+            peekRafId = window.requestAnimationFrame(paso);
+        };
+
+        peekTimerId = window.setTimeout(() => {
+            if (peekCancelado || dock.scrollLeft > 2) return;
+            dock.style.scrollSnapType = "none";
+            animarScroll(0, distancia, 480, () => {
+                if (peekCancelado) return;
+                peekTimerId = window.setTimeout(() => {
+                    if (peekCancelado) return;
+                    animarScroll(distancia, 0, 480, () => {
+                        dock.style.scrollSnapType = "";
+                    });
+                }, 140);
+            });
+        }, 450);
+    };
+
+    if ("IntersectionObserver" in window) {
+        const dockObserver = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                dockObserver.disconnect();
+                ejecutarPeekDock();
+            }
+        }, { threshold: 0.4 });
+        dockObserver.observe(shell);
+    } else {
+        ejecutarPeekDock();
+    }
     window.addEventListener("resize", () => {
         if (document.activeElement && (document.activeElement.id === "mobileSearchInput" || document.activeElement.id === "buscador")) return;
         actualizarControlesDockCategorias();
