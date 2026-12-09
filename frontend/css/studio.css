@@ -9301,9 +9301,9 @@ body > main,
     aspect-ratio: 4 / 5 !important;
     height: auto !important;
     min-height: 0 !important;
-    max-height: 360px !important;
+    max-height: none !important;
     max-width: 100%;
-    margin: 0 auto 10px auto !important;
+    margin: 0 0 10px 0 !important;
     padding: 0 !important;
     background: #FFFFFF !important;
     border-radius: 18px !important;
@@ -9396,8 +9396,8 @@ html body #product-modal.product-modal .modal-image {
   aspect-ratio: 4 / 5 !important;
   height: auto !important;
   min-height: 0 !important;
-  max-height: 440px !important;
-  margin: 0 auto 10px auto !important;
+  max-height: none !important;
+  margin: 0 0 10px 0 !important;
   padding: 0 !important;
   background: #FFFFFF !important;
   border-radius: 18px !important;
@@ -9610,30 +9610,16 @@ html body #product-modal.product-modal.quick-view-navidad .modal-image {
   aspect-ratio: 4 / 5 !important;
   height: auto !important;
   min-height: 0 !important;
-  max-height: 440px !important;
+  max-height: none !important;
   flex-shrink: 0 !important;
   border-radius: 18px !important;
   overflow: hidden !important;
   background: #FFFFFF !important;
   background-color: #FFFFFF !important;
-  margin: 0 auto 10px auto !important;
+  margin: 0 0 10px 0 !important;
   padding: 0 !important;
   border: none !important;
   box-shadow: none !important;
-}
-@media (max-width: 768px) {
-  html body #product-modal.product-modal .modal-image,
-  html body #product-modal.product-modal.quick-view-navidad .modal-image {
-    width: 100% !important;
-    aspect-ratio: 4 / 5 !important;
-    height: auto !important;
-    max-height: 360px !important;
-    margin: 0 auto 10px auto !important;
-    padding: 0 !important;
-    border-radius: 18px !important;
-    overflow: hidden !important;
-    background: #FFFFFF !important;
-  }
 }
 html body #product-modal.product-modal .modal-image .qv-track {
   position: absolute !important;
