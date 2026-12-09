@@ -9265,11 +9265,16 @@ html body #product-modal.product-modal .quickview-body {
 html body #product-modal.product-modal .quickview-visual {
   display: block !important;
   width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
   min-width: 0 !important;
   box-sizing: border-box !important;
 }
 html body #product-modal.product-modal .modal-image img,
 html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
+  max-width: none !important;
+  max-height: none !important;
   object-fit: cover !important;
   object-position: center center !important;
   transform: none !important;
