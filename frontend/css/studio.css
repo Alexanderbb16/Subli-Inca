@@ -1760,9 +1760,9 @@ body.mug-is-dragging * {
   align-items:center;
   justify-content:center;
   width:100%;
-  aspect-ratio:1/1;
+  aspect-ratio:4/5;
   overflow:hidden;
-  padding:8px;
+  padding:4px;
   box-sizing:border-box;
   background:#FFFFFF;
   border-radius:14px 14px 0 0;
@@ -4481,7 +4481,7 @@ body.mug-is-dragging * {
     gap:9px
   }
 .product-image {
-    padding:8px;
+    padding:4px;
     box-sizing:border-box
   }
 .product-info {
@@ -6682,9 +6682,9 @@ body {
     flex-direction: column;
   }
   .product-image {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 4 / 5;
     width: 100%;
-    padding: 8px;
+    padding: 4px;
     box-sizing: border-box;
     background: #FFFFFF;
     border-radius: 14px 14px 0 0;
@@ -6771,9 +6771,9 @@ body {
     margin: 0 auto;
   }
   .featured-products .product-image {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 4 / 5;
     width: 100%;
-    padding: 8px;
+    padding: 4px;
     box-sizing: border-box;
     background: #FFFFFF;
     border-radius: 14px 14px 0 0;
@@ -7475,7 +7475,7 @@ body {
     gap: 8px;
   }
   .product-image {
-    padding: 8px;
+    padding: 4px;
     box-sizing: border-box;
   }
   .product-info {
@@ -8087,12 +8087,12 @@ body.qv-open > .wishlist-floating-button {
   #catalogo-completo .product-image,
   #catalogo-container .product-image {
     position: relative;
-    aspect-ratio: 1 / 1 !important;
+    aspect-ratio: 4 / 5 !important;
     width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
-    padding: 8px !important;
+    padding: 4px !important;
     box-sizing: border-box !important;
     border-radius: 14px 14px 0 0 !important;
     overflow: hidden !important;
@@ -9128,7 +9128,7 @@ body > main,
 #catalogo-completo .product-image,
 #catalogo-container .product-image {
   background: #FFFFFF !important;
-  padding: 8px !important;
+  padding: 4px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
@@ -9333,12 +9333,12 @@ html body #catalogo-container .product-card .product-image,
 html body #catalogo-completo .product-card .product-image,
 html body .featured-products .product-card .product-image,
 html body .products-grid .product-card .product-image {
-  aspect-ratio: 1 / 1 !important;
+  aspect-ratio: 4 / 5 !important;
   width: 100% !important;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  padding: 8px !important;
+  padding: 4px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
@@ -9457,12 +9457,12 @@ html body #catalogo-container .product-card .product-image,
 html body #catalogo-completo .product-card .product-image,
 html body .featured-products .product-card .product-image,
 html body .products-grid .product-card .product-image {
-  aspect-ratio: 1 / 1 !important;
+  aspect-ratio: 4 / 5 !important;
   width: 100% !important;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  padding: 8px !important;
+  padding: 4px !important;
   box-sizing: border-box !important;
   background: #FFFFFF !important;
   background-color: #FFFFFF !important;
