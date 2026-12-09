@@ -2792,7 +2792,8 @@ function refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoBase, op
 
             if (fuentesDespues !== fuentesAntes) {
                 const imagenActualSrc = modalImage?.currentSrc || modalImage?.src || "";
-                renderizarGaleria(productoActual, { imagenInicialTarjeta: imagenActualSrc, diferirMiniaturas: false, openToken });
+                renderizarGaleria(productoActual, { imagenInicialTarjeta: imagenActualSrc });
+                programarReseteoScrollModal(openToken);
             }
             if (modalPrice && Number(productoDetalle.precio) !== Number(productoBase.precio)) {
                 actualizarTotalModal();
@@ -2888,9 +2889,9 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
             document.body.classList.add("qv-open");
             document.documentElement.style.overflow = "hidden";
             document.body.style.overflow = "hidden";
+            modalClose?.focus({ preventScroll: true });
             programarReseteoScrollModal(openToken);
             window.dispatchEvent(new CustomEvent("subli:qv-change"));
-            modalClose?.focus({ preventScroll: true });
             refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoEnMemoria, openToken);
             return;
         }
@@ -2908,9 +2909,9 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
         document.body.classList.add("qv-open");
         document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
+        modalClose?.focus({ preventScroll: true });
         programarReseteoScrollModal(openToken);
         window.dispatchEvent(new CustomEvent("subli:qv-change"));
-        modalClose?.focus({ preventScroll: true });
     } catch (error) {
         console.error("No se pudo abrir la Vista Rápida del producto.", error);
         alert("No se pudo abrir la vista rápida. Revisa la consola para ver el error.");
@@ -3040,7 +3041,7 @@ function cerrarModalProducto() {
     limpiarDisenoModal();
     resetearEstadoVisualModal();
     window.dispatchEvent(new CustomEvent("subli:qv-change"));
-    if (elementoEnfoqueAnterior?.isConnected) elementoEnfoqueAnterior.focus();
+    if (elementoEnfoqueAnterior?.isConnected) elementoEnfoqueAnterior.focus({ preventScroll: true });
 }
 
 modalClose?.addEventListener("click", cerrarModalProducto);
