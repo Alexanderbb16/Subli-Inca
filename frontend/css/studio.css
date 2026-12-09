@@ -9116,3 +9116,43 @@ html body #product-modal.product-modal .modal-price-old[hidden],
 html body #product-modal.product-modal #modal-product-old-price[hidden] {
   display: none !important;
 }
+
+/* Bloque final de máxima prioridad: alturas exactas del bloque superior de Vista rápida en móvil */
+@media (max-width: 768px) {
+  html body #product-modal.product-modal .quickview-visual {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding-bottom: 10px !important;
+    margin-bottom: 10px !important;
+  }
+  html body #product-modal.product-modal .modal-image {
+    height: 350px !important;
+    min-height: 350px !important;
+    max-height: 350px !important;
+    aspect-ratio: unset !important;
+    flex: none !important;
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+  }
+  html body #product-modal.product-modal #modal-gallery-thumbnails,
+  html body #product-modal.product-modal .gallery-thumbnails {
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+    flex: none !important;
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+  }
+  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail,
+  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+    aspect-ratio: unset !important;
+  }
+  html body #product-modal.product-modal #modal-gallery-thumbnails.is-empty,
+  html body #product-modal.product-modal #modal-gallery-thumbnails[hidden] {
+    display: none !important;
+  }
+}
