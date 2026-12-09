@@ -1739,6 +1739,8 @@ body.mug-is-dragging * {
   min-width:0;
   display:flex;
   flex-direction:column;
+  padding:10px;
+  box-sizing:border-box;
   overflow:hidden;
   border:1px solid #eee3d7;
   border-radius:15px;
@@ -1762,10 +1764,11 @@ body.mug-is-dragging * {
   width:100%;
   aspect-ratio:4/5;
   overflow:hidden;
-  padding:4px;
+  padding:0;
+  margin:0 0 10px 0;
   box-sizing:border-box;
   background:#FFFFFF;
-  border-radius:14px 14px 0 0;
+  border-radius:12px;
   box-shadow:none;
   cursor:pointer
 }
@@ -1820,7 +1823,8 @@ body.mug-is-dragging * {
   flex:1;
   display:flex;
   flex-direction:column;
-  padding:11px 12px 12px
+  gap:6px;
+  padding:0
 }
 .product-category-badge {
   display:inline-block;
@@ -1862,13 +1866,15 @@ body.mug-is-dragging * {
 }
 .product-price {
   display:block;
-  margin:auto 0 9px;
+  margin:0;
   color:#211b14;
   font:800 14px var(--display)
 }
 .product-actions {
   display:flex;
-  gap:5px
+  margin-top:auto;
+  margin-bottom:0;
+  gap:6px
 }
 .product-add,.product-customize {
   min-height:32px;
@@ -4481,11 +4487,13 @@ body.mug-is-dragging * {
     gap:9px
   }
 .product-image {
-    padding:4px;
+    padding:0;
+    margin:0 0 10px 0;
     box-sizing:border-box
   }
 .product-info {
-    padding:9px
+    padding:0;
+    gap:6px
   }
 .product-info h3 {
     font-size:10px
@@ -6680,14 +6688,17 @@ body {
     min-width: 0;
     display: flex;
     flex-direction: column;
+    padding: 10px;
+    box-sizing: border-box;
   }
   .product-image {
     aspect-ratio: 4 / 5;
     width: 100%;
-    padding: 4px;
+    padding: 0;
+    margin: 0 0 10px 0;
     box-sizing: border-box;
     background: #FFFFFF;
-    border-radius: 14px 14px 0 0;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -6708,7 +6719,7 @@ body {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    padding: 10px;
+    padding: 0;
     gap: 6px;
   }
   .product-info h3 {
@@ -6737,6 +6748,7 @@ body {
   }
   .product-actions {
     margin-top: auto;
+    margin-bottom: 0;
     gap: 6px;
   }
   .product-add,
@@ -6762,7 +6774,9 @@ body {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
+    padding: 10px;
+    box-sizing: border-box;
   }
   .featured-products .product-card:only-child {
     grid-column: 1 / -1;
@@ -6773,10 +6787,11 @@ body {
   .featured-products .product-image {
     aspect-ratio: 4 / 5;
     width: 100%;
-    padding: 4px;
+    padding: 0;
+    margin: 0 0 10px 0;
     box-sizing: border-box;
     background: #FFFFFF;
-    border-radius: 14px 14px 0 0;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -6798,8 +6813,8 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    padding: 10px;
-    gap: 0;
+    padding: 0;
+    gap: 6px;
   }
   .product-category-badge,
   .featured-products .product-category-badge {
@@ -6823,8 +6838,8 @@ body {
     align-items: baseline;
     gap: 6px;
     min-height: 24px;
-    margin: auto 0 10px;
-    padding-top: 8px;
+    margin: 0;
+    padding-top: 0;
     font-size: 15px;
     font-weight: 700;
   }
@@ -6833,7 +6848,8 @@ body {
     flex-direction: column;
     gap: 6px;
     width: 100%;
-    margin-top: 0;
+    margin-top: auto;
+    margin-bottom: 0;
   }
   .featured-products .product-add,
   .featured-products .product-customize {
@@ -7475,11 +7491,13 @@ body {
     gap: 8px;
   }
   .product-image {
-    padding: 4px;
+    padding: 0;
+    margin: 0 0 10px 0;
     box-sizing: border-box;
   }
   .product-info {
-    padding: 8px;
+    padding: 0;
+    gap: 6px;
   }
   .product-add,
   .product-customize {
@@ -8092,9 +8110,10 @@ body.qv-open > .wishlist-floating-button {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
-    padding: 4px !important;
+    padding: 0 !important;
+    margin: 0 0 10px 0 !important;
     box-sizing: border-box !important;
-    border-radius: 14px 14px 0 0 !important;
+    border-radius: 12px !important;
     overflow: hidden !important;
     background: #FFFFFF !important;
     display: flex !important;
@@ -8136,7 +8155,8 @@ body.qv-open > .wishlist-floating-button {
     flex-direction: column;
     gap: 6px;
     width: 100%;
-    margin-top: 0;
+    margin-top: auto;
+    margin-bottom: 0;
   }
   .catalog-full .product-add,
   .catalog-full .product-customize,
@@ -9128,12 +9148,14 @@ body > main,
 #catalogo-completo .product-image,
 #catalogo-container .product-image {
   background: #FFFFFF !important;
-  padding: 4px !important;
+  padding: 0 !important;
+  margin: 0 0 10px 0 !important;
   box-sizing: border-box !important;
+  border-radius: 12px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  overflow: hidden;
+  overflow: hidden !important;
 }
 
 .product-image img,
@@ -9338,13 +9360,14 @@ html body .products-grid .product-card .product-image {
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  padding: 4px !important;
+  padding: 0 !important;
+  margin: 0 0 10px 0 !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   background: #FFFFFF !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   overflow: hidden !important;
 }
 html body #productos-container .product-card .product-image img,
@@ -9449,7 +9472,20 @@ html body #product-modal.product-modal .modal-pricing .modal-price::after {
    ESTANDARIZACIÓN DEFINITIVA 1:1 — Catálogo uniforme y Vista rápida unificada
    ========================================================================== */
 
-/* 1) Catálogo principal (Especial Navidad, Productos Destacados y general): 1:1 sin cortes ni franjas grises */
+/* 1) Catálogo principal (Especial Navidad, Productos Destacados y general): simetría 10px, foto 4:5 y bloque inferior compacto */
+html body .product-card,
+html body .catalog-full .product-card,
+html body #productos-container .product-card,
+html body #catalogo-container .product-card,
+html body #catalogo-completo .product-card,
+html body .featured-products .product-card,
+html body .products-grid .product-card {
+  padding: 10px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+}
 html body .product-card .product-image,
 html body .catalog-full .product-card .product-image,
 html body #productos-container .product-card .product-image,
@@ -9462,12 +9498,13 @@ html body .products-grid .product-card .product-image {
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  padding: 4px !important;
+  padding: 0 !important;
+  margin: 0 0 10px 0 !important;
   box-sizing: border-box !important;
   background: #FFFFFF !important;
   background-color: #FFFFFF !important;
   box-shadow: none !important;
-  border-radius: 14px 14px 0 0 !important;
+  border-radius: 12px !important;
   overflow: hidden !important;
   position: relative !important;
   display: flex !important;
@@ -9491,6 +9528,48 @@ html body .products-grid .product-card .product-image img {
   border-radius: 12px !important;
   background: #FFFFFF !important;
   background-color: #FFFFFF !important;
+}
+html body .product-card .product-info,
+html body .catalog-full .product-card .product-info,
+html body #productos-container .product-card .product-info,
+html body #catalogo-container .product-card .product-info,
+html body #catalogo-completo .product-card .product-info,
+html body .featured-products .product-card .product-info,
+html body .products-grid .product-card .product-info {
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  position: relative !important;
+}
+html body .product-card .product-info .product-category-badge,
+html body .product-card .product-info .featured-badge,
+html body .product-card .product-info h3 {
+  margin: 0 !important;
+}
+html body .product-card .product-info .product-price,
+html body .product-card .product-info .product-price-row,
+html body .featured-products .product-card .product-info .product-price {
+  margin: 0 !important;
+  padding-top: 0 !important;
+}
+html body .product-card .product-info .product-favorite {
+  top: 0 !important;
+  right: 0 !important;
+}
+html body .product-card .product-actions,
+html body .catalog-full .product-card .product-actions,
+html body #productos-container .product-card .product-actions,
+html body #catalogo-container .product-card .product-actions,
+html body #catalogo-completo .product-card .product-actions,
+html body .featured-products .product-card .product-actions,
+html body .products-grid .product-card .product-actions {
+  margin-top: auto !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  gap: 6px !important;
 }
 
 /* 2) Insignia "Edición Navidad" flotando en la esquina superior izquierda */
