@@ -9156,3 +9156,27 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
     display: none !important;
   }
 }
+
+/* Barra de categorías en móvil: una sola fila horizontal con deslizador táctil */
+@media (max-width: 768px) {
+  html body #category-dock-shell .category-dock {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    gap: 10px !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-snap-type: x proximity !important;
+    scrollbar-width: none !important;
+  }
+  html body #category-dock-shell .category-dock::-webkit-scrollbar {
+    display: none !important;
+  }
+  html body #category-dock-shell .category-dock .category-card {
+    flex: 0 0 88px !important;
+    width: 88px !important;
+    min-width: 88px !important;
+    scroll-snap-align: start !important;
+  }
+}

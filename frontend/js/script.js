@@ -1318,6 +1318,7 @@ document.querySelector(".category-dock")?.addEventListener("click", event => {
     const categoria = event.target.closest?.(".category-card[data-categoria]");
     if (!categoria || categoria.dataset.action === "open-special-customization") return;
     event.preventDefault();
+    categoria.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
     seleccionarCategoriaDesdeDock(categoria.dataset.categoria, { scroll: true });
 });
 
