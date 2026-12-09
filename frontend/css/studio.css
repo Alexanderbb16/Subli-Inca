@@ -9301,3 +9301,10 @@ html body .hero h1#hero-title em {
     display: none !important;
   }
 }
+
+/* Vista rápida: respetar saltos de línea en la descripción del producto */
+html body #product-modal.product-modal .modal-description,
+html body #product-modal.product-modal #modal-product-description {
+  white-space: pre-line !important;
+  line-height: 1.55 !important;
+}

@@ -2842,7 +2842,9 @@ function renderizarContenidoVistaRapida(producto, { imagenInicialTarjeta = "", d
     if (modalDescription) {
         const descripcion = [producto.descripcion, producto.descripcionCorta]
             .find(valor => typeof valor === "string" && valor.trim());
-        modalDescription.textContent = descripcion || "Personalizado con sublimación de alta definición.";
+        modalDescription.textContent = descripcion
+            ? descripcion.replace(/\r\n?/g, "\n").trim()
+            : "Personalizado con sublimación de alta definición.";
     }
     if (modalPrice) modalPrice.textContent = formatearPrecioModal(Number(producto.precio || 0));
     const descuentoModal = calcularDescuentoProducto(producto);
@@ -2912,8 +2914,9 @@ function refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoBase, op
             if (modalDescription) {
                 const descNueva = [productoDetalle.descripcion, productoDetalle.descripcionCorta]
                     .find(valor => typeof valor === "string" && valor.trim());
-                if (descNueva && modalDescription.textContent !== descNueva) {
-                    modalDescription.textContent = descNueva;
+                const descNormalizada = descNueva ? descNueva.replace(/\r\n?/g, "\n").trim() : "";
+                if (descNormalizada && modalDescription.textContent !== descNormalizada) {
+                    modalDescription.textContent = descNormalizada;
                 }
             }
         })
