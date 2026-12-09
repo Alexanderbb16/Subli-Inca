@@ -2884,6 +2884,28 @@ function resetearEstadoVisualModal() {
     if (modalInfo) modalInfo.scrollTop = 0;
 }
 
+function aplicarScrollCeroModal() {
+    if (!modal) return;
+    const modalContent = modal.querySelector(".product-modal-content");
+    const modalBody = modal.querySelector(".quickview-body");
+    modal.scrollTop = 0;
+    if (modalContent) modalContent.scrollTop = 0;
+    if (modalBody) modalBody.scrollTop = 0;
+    if (modalInfo) modalInfo.scrollTop = 0;
+}
+
+function programarReseteoScrollModal(openToken) {
+    aplicarScrollCeroModal();
+    window.requestAnimationFrame(() => {
+        if (openToken !== qvOpenToken || !modal?.classList.contains("is-open")) return;
+        aplicarScrollCeroModal();
+    });
+    window.setTimeout(() => {
+        if (openToken !== qvOpenToken || !modal?.classList.contains("is-open")) return;
+        aplicarScrollCeroModal();
+    }, 50);
+}
+
 async function abrirVistaProducto(idProducto, elementoOrigen) {
     try {
         if (!modal) throw new Error("No se encontró el contenedor del modal de Vista Rápida.");
@@ -2908,9 +2930,7 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
             document.body.classList.add("qv-open");
             document.documentElement.style.overflow = "hidden";
             document.body.style.overflow = "hidden";
-            const modalBody = modal.querySelector(".quickview-body");
-            if (modalBody) modalBody.scrollTop = 0;
-            if (modalInfo) modalInfo.scrollTop = 0;
+            programarReseteoScrollModal(openToken);
             window.dispatchEvent(new CustomEvent("subli:qv-change"));
             modalClose?.focus({ preventScroll: true });
             refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoEnMemoria, openToken);
@@ -2930,9 +2950,7 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
         document.body.classList.add("qv-open");
         document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
-        const modalBody = modal.querySelector(".quickview-body");
-        if (modalBody) modalBody.scrollTop = 0;
-        if (modalInfo) modalInfo.scrollTop = 0;
+        programarReseteoScrollModal(openToken);
         window.dispatchEvent(new CustomEvent("subli:qv-change"));
         modalClose?.focus({ preventScroll: true });
     } catch (error) {
