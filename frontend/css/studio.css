@@ -9302,9 +9302,15 @@ html body .hero h1#hero-title em {
   }
 }
 
-/* Vista rápida: respetar saltos de línea en la descripción del producto */
+/* Vista rápida: respetar saltos de línea y mostrar la descripción completa sin recorte */
 html body #product-modal.product-modal .modal-description,
 html body #product-modal.product-modal #modal-product-description {
   white-space: pre-line !important;
   line-height: 1.55 !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  display: block !important;
+  overflow: visible !important;
+  max-height: none !important;
+  text-overflow: unset !important;
 }
