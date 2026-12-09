@@ -9218,3 +9218,15 @@ textarea {
   user-select: text !important;
   -webkit-user-select: text !important;
 }
+
+/* Hero: dorado vibrante nítido en "hacerse realidad" */
+html body .hero h1#hero-title em {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #F5B800 !important;
+  -webkit-text-fill-color: #F5B800 !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55) !important;
+  filter: none !important;
+  font-style: normal !important;
+}
