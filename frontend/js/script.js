@@ -2379,15 +2379,13 @@ function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false }
         modalImage.alt = `${productoActual.nombre || "Producto SUBLI-INCA"}, imagen ${modalGaleriaIndice + 1}`;
     }
 
-    marco?.style.setProperty("--gallery-scale", String(imagen.zoom));
-    marco?.style.setProperty("--gallery-position", imagen.position);
     marcarMiniaturaGaleriaActiva(modalGaleriaIndice, marcarMiniatura);
 }
 
 let qvOpenToken = 0;
 
-function montarGaleriaExtendida(producto, openToken) {
-    if (openToken !== qvOpenToken || !modal?.classList.contains("is-open") || !productoActual) return;
+function montarGaleriaExtendida(producto, openToken, { validarAbierto = true } = {}) {
+    if (openToken !== qvOpenToken || (validarAbierto && !modal?.classList.contains("is-open")) || !productoActual) return;
     if (String(productoActual.id) !== String(producto?.id)) return;
     const mostrarControles = modalGaleria.length > 1;
     const marco = modalImage?.closest(".modal-image");
@@ -2423,8 +2421,6 @@ function montarGaleriaExtendida(producto, openToken) {
         boton.setAttribute("aria-pressed", "false");
         const miniatura = document.createElement("img");
         miniatura.alt = "";
-        miniatura.style.objectPosition = imagen.position;
-        miniatura.style.transform = `scale(${imagen.zoom})`;
         miniatura.loading = "lazy";
         miniatura.decoding = "async";
         configurarImagenProducto(miniatura, { ...producto, imagen: imagen.src });
@@ -2459,14 +2455,11 @@ function renderizarGaleria(producto, { imagenInicialTarjeta = "", diferirMiniatu
         }
     }
 
-    marco?.style.setProperty("--gallery-scale", "1");
-    marco?.style.setProperty("--gallery-position", "center");
-
     if (mostrarControles) {
         if (diferirMiniaturas) {
             window.requestAnimationFrame(() => montarGaleriaExtendida(producto, openToken));
         } else {
-            montarGaleriaExtendida(producto, openToken);
+            montarGaleriaExtendida(producto, openToken, { validarAbierto: false });
         }
     }
 }
@@ -2874,7 +2867,7 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
         if (productoEnMemoria) {
             renderizarContenidoVistaRapida(productoEnMemoria, {
                 imagenInicialTarjeta,
-                diferirMiniaturas: true,
+                diferirMiniaturas: false,
                 openToken
             });
             modal.classList.add("is-open");
@@ -2882,8 +2875,11 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
             document.body.classList.add("qv-open");
             document.documentElement.style.overflow = "hidden";
             document.body.style.overflow = "hidden";
+            if (modalInfo) modalInfo.scrollTop = 0;
+            const quickviewBody = modal.querySelector(".quickview-body");
+            if (quickviewBody) quickviewBody.scrollTop = 0;
             window.dispatchEvent(new CustomEvent("subli:qv-change"));
-            modalClose?.focus();
+            modalClose?.focus({ preventScroll: true });
             refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoEnMemoria, openToken);
             return;
         }
@@ -2892,7 +2888,7 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
         if (openToken !== qvOpenToken) return;
         renderizarContenidoVistaRapida(producto, {
             imagenInicialTarjeta,
-            diferirMiniaturas: true,
+            diferirMiniaturas: false,
             openToken
         });
         modal.classList.add("is-open");
@@ -2900,8 +2896,11 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
         document.body.classList.add("qv-open");
         document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
+        if (modalInfo) modalInfo.scrollTop = 0;
+        const quickviewBody = modal.querySelector(".quickview-body");
+        if (quickviewBody) quickviewBody.scrollTop = 0;
         window.dispatchEvent(new CustomEvent("subli:qv-change"));
-        modalClose?.focus();
+        modalClose?.focus({ preventScroll: true });
     } catch (error) {
         console.error("No se pudo abrir la Vista Rápida del producto.", error);
         alert("No se pudo abrir la vista rápida. Revisa la consola para ver el error.");
@@ -3027,6 +3026,14 @@ function cerrarModalProducto() {
     document.body.classList.remove("qv-open");
     document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
+    const marcoModal = modalImage?.closest(".modal-image");
+    if (marcoModal) {
+        marcoModal.style.removeProperty("--gallery-scale");
+        marcoModal.style.removeProperty("--gallery-position");
+    }
+    if (modalInfo) modalInfo.scrollTop = 0;
+    const quickviewBody = modal.querySelector(".quickview-body");
+    if (quickviewBody) quickviewBody.scrollTop = 0;
     window.dispatchEvent(new CustomEvent("subli:qv-change"));
     setModalCustomizationOpen(false);
     limpiarDisenoModal();
