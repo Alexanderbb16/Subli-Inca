@@ -9250,3 +9250,30 @@ html body .hero h1#hero-title em {
   filter: none !important;
   font-style: normal !important;
 }
+
+/* Menú hamburguesa móvil desplegable: centrado simétrico, 4 esquinas redondeadas e ítem activo limpio */
+@media (max-width: 768px) {
+  html body header.site-header nav#main-nav.main-nav.is-open {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    left: 14px !important;
+    right: 14px !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px 12px 12px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65) !important;
+    box-sizing: border-box !important;
+  }
+  html body header.site-header nav#main-nav.main-nav > a.is-current {
+    background: rgba(245, 184, 0, 0.12) !important;
+    border: 1px solid rgba(245, 184, 0, 0.45) !important;
+    border-radius: 10px !important;
+    color: #F5B800 !important;
+  }
+  html body header.site-header nav#main-nav.main-nav a.is-current::after {
+    content: none !important;
+    display: none !important;
+  }
+}
