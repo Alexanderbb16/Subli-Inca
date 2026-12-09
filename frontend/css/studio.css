@@ -9165,7 +9165,8 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
-    gap: 10px !important;
+    gap: 8px !important;
+    padding: 10px !important;
     -webkit-overflow-scrolling: touch !important;
     scroll-snap-type: x proximity !important;
     scrollbar-width: none !important;
@@ -9174,9 +9175,16 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
     display: none !important;
   }
   html body #category-dock-shell .category-dock .category-card {
-    flex: 0 0 88px !important;
-    width: 88px !important;
-    min-width: 88px !important;
+    flex: 0 0 80px !important;
+    width: 80px !important;
+    min-width: 80px !important;
+    height: 88px !important;
+    min-height: 88px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 4px !important;
     scroll-snap-align: start !important;
   }
 }
