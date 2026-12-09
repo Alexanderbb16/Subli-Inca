@@ -9030,9 +9030,6 @@ html body #product-modal.product-modal .quickview-body {
 html body #product-modal.product-modal .quickview-visual {
   display: block !important;
   width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
   min-width: 0 !important;
   padding: 0 !important;
   background: transparent !important;
@@ -9059,129 +9056,13 @@ html body #product-modal.product-modal #modal-gallery-thumbnails.is-empty,
 html body #product-modal.product-modal #modal-gallery-thumbnails[hidden] {
   display: none !important;
 }
-/* Regla única unificada de imagen principal y miniaturas en Vista rápida (escritorio) */
-@media (min-width: 769px) {
-  html body #product-modal.product-modal .modal-image {
-    position: relative !important;
-    display: block !important;
-    width: 100% !important;
-    height: 440px !important;
-    min-height: 440px !important;
-    max-height: 440px !important;
-    aspect-ratio: unset !important;
-    border-radius: 18px !important;
-    overflow: hidden !important;
-    background: #FFFFFF !important;
-    margin: 0 0 12px 0 !important;
-    padding: 0 !important;
-    box-sizing: border-box !important;
-  }
-  html body #product-modal.product-modal .modal-image img,
-  html body #product-modal.product-modal #modal-product-image {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    object-fit: cover !important;
-    object-position: center center !important;
-    display: block !important;
-    border-radius: 18px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  html body #product-modal.product-modal #modal-gallery-thumbnails,
-  html body #product-modal.product-modal .gallery-thumbnails {
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-    width: 100% !important;
-    height: 92px !important;
-    min-height: 92px !important;
-    max-height: 92px !important;
-    margin: 0 0 12px 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-  }
-  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail,
-  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
-    display: block !important;
-    width: 100% !important;
-    height: 92px !important;
-    min-height: 92px !important;
-    max-height: 92px !important;
-    max-width: none !important;
-    aspect-ratio: unset !important;
-    object-fit: cover !important;
-    object-position: center center !important;
-    border-radius: 12px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-  }
-}
-/* Regla única unificada de imagen principal y miniaturas en Vista rápida (móvil) */
-@media (max-width: 768px) {
-  html body #product-modal.product-modal .modal-image {
-    position: relative !important;
-    display: block !important;
-    width: 100% !important;
-    height: 355px !important;
-    min-height: 355px !important;
-    max-height: 355px !important;
-    aspect-ratio: unset !important;
-    border-radius: 18px !important;
-    overflow: hidden !important;
-    background: #FFFFFF !important;
-    margin: 0 0 10px 0 !important;
-    padding: 0 !important;
-    box-sizing: border-box !important;
-  }
-  html body #product-modal.product-modal .modal-image img,
-  html body #product-modal.product-modal #modal-product-image {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    object-fit: cover !important;
-    object-position: center center !important;
-    display: block !important;
-    border-radius: 18px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  html body #product-modal.product-modal #modal-gallery-thumbnails,
-  html body #product-modal.product-modal .gallery-thumbnails {
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-    width: 100% !important;
-    height: 80px !important;
-    min-height: 80px !important;
-    max-height: 80px !important;
-    margin: 0 0 12px 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-  }
-  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail,
-  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
-    display: block !important;
-    width: 100% !important;
-    height: 80px !important;
-    min-height: 80px !important;
-    max-height: 80px !important;
-    max-width: none !important;
-    aspect-ratio: unset !important;
-    object-fit: cover !important;
-    object-position: center center !important;
-    border-radius: 12px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-  }
+html body #product-modal.product-modal .modal-image img,
+html body #product-modal.product-modal #modal-product-image,
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
+  object-fit: cover !important;
+  object-position: center center !important;
+  max-width: none !important;
+  max-height: none !important;
 }
 html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
   border: 1px solid #d1d5db !important;

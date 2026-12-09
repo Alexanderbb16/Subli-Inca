@@ -2357,12 +2357,31 @@ function marcarMiniaturaGaleriaActiva(indice, marcar = true) {
     });
 }
 
+function obtenerEstilosFijosGaleria() {
+    const esDesktop = window.matchMedia("(min-width: 769px)").matches;
+    const alturaPrincipal = esDesktop ? "420px" : "355px";
+    const alturaMiniatura = esDesktop ? "92px" : "80px";
+    return {
+        contenedorPrincipal: `display:block; width:100%; height:${alturaPrincipal}; min-height:${alturaPrincipal}; max-height:${alturaPrincipal}; aspect-ratio:unset; overflow:hidden; border-radius:18px; background:#FFFFFF; margin:0 0 10px 0; padding:0; box-sizing:border-box;`,
+        imagenPrincipal: "display:block; width:100%; height:100%; max-width:none; max-height:none; object-fit:cover; object-position:center center; border-radius:18px; margin:0; padding:0;",
+        contenedorMiniaturas: `display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; width:100%; height:${alturaMiniatura}; min-height:${alturaMiniatura}; max-height:${alturaMiniatura}; margin:0 0 12px 0; padding:0; overflow:hidden; box-sizing:border-box;`,
+        miniatura: `display:block; width:100%; height:${alturaMiniatura}; min-height:${alturaMiniatura}; max-height:${alturaMiniatura}; aspect-ratio:unset; object-fit:cover; border-radius:12px; margin:0; padding:0; overflow:hidden; box-sizing:border-box;`,
+        imagenMiniatura: "display:block; width:100%; height:100%; max-width:none; max-height:none; aspect-ratio:unset; object-fit:cover; object-position:center center; border-radius:12px; margin:0; padding:0;"
+    };
+}
+
 function mostrarImagenGaleria(indice, { marcarMiniatura = true } = {}) {
     const mainImg = modal?.querySelector("#modal-product-image") || modalImage;
     if (!modalGaleria.length || !mainImg || !productoActual) return;
     modalGaleriaIndice = (indice + modalGaleria.length) % modalGaleria.length;
     const imagen = modalGaleria[modalGaleriaIndice];
     const nuevaUrl = resolverUrlImagen({ ...productoActual, imagen: imagen.src });
+    const estilos = obtenerEstilosFijosGaleria();
+    const contenedorPrincipal = mainImg.closest(".modal-image");
+    if (contenedorPrincipal) {
+        contenedorPrincipal.setAttribute("style", estilos.contenedorPrincipal);
+    }
+    mainImg.setAttribute("style", estilos.imagenPrincipal);
     mainImg.src = nuevaUrl;
     mainImg.alt = `${productoActual.nombre || "Producto SUBLI-INCA"}, imagen ${modalGaleriaIndice + 1}`;
     marcarMiniaturaGaleriaActiva(modalGaleriaIndice, marcarMiniatura);
@@ -2378,22 +2397,23 @@ function renderizarGaleria(producto, { imagenInicialTarjeta = "" } = {}) {
     const quickviewVisual = modal?.querySelector(".quickview-visual");
     if (!quickviewVisual) return;
 
+    const estilos = obtenerEstilosFijosGaleria();
     const urlPrincipal = imagenInicialTarjeta
         || (modalGaleria.length ? resolverUrlImagen({ ...producto, imagen: modalGaleria[0].src }) : IMAGEN_PLACEHOLDER);
     const altPrincipal = `${producto.nombre || "Producto SUBLI-INCA"}, imagen 1`;
 
     const miniaturasHtml = modalGaleria.length > 1
-        ? `<div class="gallery-thumbnails" id="modal-gallery-thumbnails" role="group" aria-label="Elegir imagen del producto">${
+        ? `<div class="gallery-thumbnails" id="modal-gallery-thumbnails" role="group" aria-label="Elegir imagen del producto" style="${estilos.contenedorMiniaturas}">${
             modalGaleria.map((imagen, indice) => {
                 const urlThumb = resolverUrlImagen({ ...producto, imagen: imagen.src });
-                return `<button type="button" class="gallery-thumbnail${indice === 0 ? " is-active" : ""}" data-gallery-index="${indice}" aria-label="Ver imagen ${indice + 1}" aria-pressed="${indice === 0 ? "true" : "false"}"><img src="${window.escapeHTML(urlThumb)}" alt="" loading="lazy" decoding="async"></button>`;
+                return `<button type="button" class="gallery-thumbnail${indice === 0 ? " is-active" : ""}" data-gallery-index="${indice}" aria-label="Ver imagen ${indice + 1}" aria-pressed="${indice === 0 ? "true" : "false"}" style="${estilos.miniatura}"><img src="${window.escapeHTML(urlThumb)}" alt="" loading="lazy" decoding="async" style="${estilos.imagenMiniatura}"></button>`;
             }).join("")
         }</div>`
         : "";
 
     quickviewVisual.innerHTML = `
-        <figure class="modal-image">
-            <img id="modal-product-image" src="${window.escapeHTML(urlPrincipal)}" alt="${window.escapeHTML(altPrincipal)}" loading="eager" decoding="async">
+        <figure class="modal-image" style="${estilos.contenedorPrincipal}">
+            <img id="modal-product-image" src="${window.escapeHTML(urlPrincipal)}" alt="${window.escapeHTML(altPrincipal)}" loading="eager" decoding="async" style="${estilos.imagenPrincipal}">
         </figure>
         ${miniaturasHtml}
     `;
@@ -2480,6 +2500,7 @@ if (quickviewVisualContainer) {
     quickviewVisualContainer.addEventListener("pointerdown", event => {
         const boton = event.target.closest?.(".gallery-thumbnail");
         if (!boton) return;
+        event.preventDefault();
         mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true });
     });
 
