@@ -9203,7 +9203,7 @@ body > main,
 .product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
   width: 100% !important;
   height: 100% !important;
-  aspect-ratio: 4 / 5 !important;
+  aspect-ratio: auto !important;
   object-fit: cover !important;
   object-position: center center !important;
   background: #FFFFFF !important;
@@ -9226,13 +9226,11 @@ body > main,
 
 .product-modal #modal-gallery-thumbnails .gallery-thumbnail {
   width: 100% !important;
-  height: auto !important;
-  aspect-ratio: 4 / 5 !important;
+  height: 96px !important;
+  aspect-ratio: auto !important;
   padding: 0 !important;
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   background: #FFFFFF !important;
   border: 1.5px solid transparent !important;
   border-radius: 12px !important;
@@ -9297,11 +9295,13 @@ body > main,
   }
   .product-modal .modal-image,
   .product-modal.quick-view-navidad .modal-image {
+    display: block !important;
     width: 100% !important;
-    aspect-ratio: 4 / 5 !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
+    aspect-ratio: auto !important;
+    height: 74vw !important;
+    min-height: 280px !important;
+    max-height: 365px !important;
+    flex: 0 0 auto !important;
     max-width: 100%;
     margin: 0 0 10px 0 !important;
     padding: 0 !important;
@@ -9393,10 +9393,11 @@ html body #product-modal.product-modal .gallery-main {
 html body #product-modal.product-modal .modal-image {
   width: 100% !important;
   max-width: 100% !important;
-  aspect-ratio: 4 / 5 !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
+  aspect-ratio: auto !important;
+  height: 420px !important;
+  min-height: 420px !important;
+  max-height: 420px !important;
+  flex: 0 0 420px !important;
   margin: 0 0 10px 0 !important;
   padding: 0 !important;
   background: #FFFFFF !important;
@@ -9632,11 +9633,11 @@ html body #product-modal.product-modal.quick-view-navidad .modal-image {
   display: block !important;
   width: 100% !important;
   max-width: 100% !important;
-  aspect-ratio: 4 / 5 !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  flex-shrink: 0 !important;
+  aspect-ratio: auto !important;
+  height: 420px !important;
+  min-height: 420px !important;
+  max-height: 420px !important;
+  flex: 0 0 420px !important;
   border-radius: 18px !important;
   overflow: hidden !important;
   background: #FFFFFF !important;
@@ -9645,6 +9646,34 @@ html body #product-modal.product-modal.quick-view-navidad .modal-image {
   padding: 0 !important;
   border: none !important;
   box-shadow: none !important;
+}
+@media (min-width: 769px) {
+  html body #product-modal.product-modal .modal-image,
+  html body #product-modal.product-modal.quick-view-navidad .modal-image {
+    width: 100% !important;
+    height: 420px !important;
+    min-height: 420px !important;
+    max-height: 420px !important;
+    flex: 0 0 420px !important;
+  }
+}
+@media (max-width: 768px) {
+  html body #product-modal.product-modal .modal-image,
+  html body #product-modal.product-modal.quick-view-navidad .modal-image {
+    display: block !important;
+    width: 100% !important;
+    aspect-ratio: auto !important;
+    height: 74vw !important;
+    min-height: 280px !important;
+    max-height: 365px !important;
+    flex: 0 0 auto !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+  }
 }
 html body #product-modal.product-modal .modal-image .qv-track {
   position: absolute !important;
@@ -9660,8 +9689,8 @@ html body #product-modal.product-modal .modal-image > img {
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
   min-height: 0 !important;
   object-fit: cover !important;
   object-position: center center !important;
@@ -9675,8 +9704,8 @@ html body #product-modal.product-modal .modal-image .qv-slider-slide {
   min-width: 100% !important;
   width: 100% !important;
   height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
   min-height: 0 !important;
   object-fit: cover !important;
   object-position: center center !important;
@@ -9688,7 +9717,7 @@ html body #product-modal.product-modal .modal-image > img[hidden] {
   display: none !important;
 }
 
-/* 4) Vista rápida: miniaturas en cuadrícula exacta de 4 columnas iguales (4:5, sin scroll horizontal) */
+/* 4) Vista rápida: miniaturas en cuadrícula exacta de 4 columnas iguales (altura explícita sin reflow) */
 html body #product-modal.product-modal #modal-gallery-thumbnails:not(.is-empty) {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -9712,20 +9741,38 @@ html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbn
   flex: none !important;
   width: 100% !important;
   min-width: 0 !important;
-  aspect-ratio: 4 / 5 !important;
-  height: auto !important;
+  aspect-ratio: auto !important;
+  height: 96px !important;
+  min-height: 96px !important;
+  max-height: 96px !important;
   border-radius: 12px !important;
   overflow: hidden !important;
   padding: 0 !important;
   margin: 0 !important;
   box-sizing: border-box !important;
 }
+@media (max-width: 768px) {
+  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
+    width: 100% !important;
+    min-width: 0 !important;
+    aspect-ratio: auto !important;
+    height: 18vw !important;
+    min-height: 68px !important;
+    max-height: 86px !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
 html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
-  aspect-ratio: 4 / 5 !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
   object-fit: cover !important;
   object-position: center center !important;
   border-radius: 12px !important;
