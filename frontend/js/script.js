@@ -1365,7 +1365,7 @@ function actualizarControlesDockCategorias() {
     dock.addEventListener("scroll", () => actualizarEstadoBotonesDock(dock, btnPrev, btnNext), { passive: true });
 
     let peekCancelado = false;
-    let peekEjecutado = false;
+    let peekEnPantalla = false;
     let peekRafId = 0;
     let peekTimerId = 0;
 
@@ -1387,11 +1387,12 @@ function actualizarControlesDockCategorias() {
     dock.addEventListener("wheel", cancelarPeekDock, { passive: true });
 
     const ejecutarPeekDock = () => {
-        if (peekEjecutado || peekCancelado) return;
         if (window.innerWidth > 768) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (dock.scrollWidth <= dock.clientWidth + 10 || dock.scrollLeft > 2) return;
-        peekEjecutado = true;
+        if (dock.scrollWidth <= dock.clientWidth + 10 || dock.scrollLeft > 5) return;
+
+        cancelarPeekDock();
+        peekCancelado = false;
 
         const distancia = Math.min(55, dock.scrollWidth - dock.clientWidth);
         const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -1413,29 +1414,43 @@ function actualizarControlesDockCategorias() {
         };
 
         peekTimerId = window.setTimeout(() => {
-            if (peekCancelado || dock.scrollLeft > 2) return;
+            peekTimerId = 0;
+            if (peekCancelado || !peekEnPantalla || dock.scrollLeft > 5) return;
             dock.style.scrollSnapType = "none";
             animarScroll(0, distancia, 480, () => {
-                if (peekCancelado) return;
+                if (peekCancelado || !peekEnPantalla) return;
                 peekTimerId = window.setTimeout(() => {
-                    if (peekCancelado) return;
+                    peekTimerId = 0;
+                    if (peekCancelado || !peekEnPantalla) return;
                     animarScroll(distancia, 0, 480, () => {
                         dock.style.scrollSnapType = "";
                     });
                 }, 140);
             });
-        }, 450);
+        }, 420);
     };
 
     if ("IntersectionObserver" in window) {
         const dockObserver = new IntersectionObserver(entries => {
-            if (entries.some(entry => entry.isIntersecting)) {
-                dockObserver.disconnect();
-                ejecutarPeekDock();
-            }
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    if (!peekEnPantalla) {
+                        peekEnPantalla = true;
+                        peekCancelado = false;
+                        if (dock.scrollLeft <= 5) {
+                            ejecutarPeekDock();
+                        }
+                    }
+                } else {
+                    peekEnPantalla = false;
+                    cancelarPeekDock();
+                    peekCancelado = false;
+                }
+            });
         }, { threshold: 0.4 });
         dockObserver.observe(shell);
     } else {
+        peekEnPantalla = true;
         ejecutarPeekDock();
     }
     window.addEventListener("resize", () => {
