@@ -1323,11 +1323,15 @@ document.querySelector(".category-dock")?.addEventListener("click", event => {
 });
 
 function actualizarEstadoBotonesDock(dock, btnPrev, btnNext) {
-    if (!dock || !btnPrev || !btnNext) return;
+    if (!dock) return;
     const alInicio = dock.scrollLeft <= 2;
-    const alFinal = dock.scrollLeft + dock.clientWidth >= dock.scrollWidth - 2;
-    btnPrev.classList.toggle("is-disabled", alInicio);
-    btnNext.classList.toggle("is-disabled", alFinal);
+    const alFinal = dock.scrollLeft + dock.clientWidth >= dock.scrollWidth - 8;
+    dock.classList.toggle("at-end", alFinal);
+    dock.closest("#category-dock-shell")?.classList.toggle("at-end", alFinal);
+    if (btnPrev && btnNext) {
+        btnPrev.classList.toggle("is-disabled", alInicio);
+        btnNext.classList.toggle("is-disabled", alFinal);
+    }
 }
 
 function actualizarControlesDockCategorias() {
@@ -1342,9 +1346,7 @@ function actualizarControlesDockCategorias() {
     shell.classList.toggle("has-overflow", tieneOverflow);
     btnPrev.setAttribute("aria-hidden", String(!tieneOverflow));
     btnNext.setAttribute("aria-hidden", String(!tieneOverflow));
-    if (tieneOverflow) {
-        actualizarEstadoBotonesDock(dock, btnPrev, btnNext);
-    }
+    actualizarEstadoBotonesDock(dock, btnPrev, btnNext);
 }
 
 (() => {

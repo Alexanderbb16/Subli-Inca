@@ -9159,6 +9159,26 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
 
 /* Barra de categorías en móvil: una sola fila horizontal con deslizador táctil y degradado derecho sutil */
 @media (max-width: 768px) {
+  html body #category-dock-shell {
+    position: relative !important;
+  }
+  html body #category-dock-shell::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 1px !important;
+    bottom: 1px !important;
+    right: 10px !important;
+    width: 34px !important;
+    border-radius: 0 15px 15px 0 !important;
+    background: linear-gradient(to right, rgba(18, 20, 24, 0) 0%, rgba(18, 20, 24, 0.88) 100%) !important;
+    pointer-events: none !important;
+    z-index: 3 !important;
+    opacity: 1 !important;
+    transition: opacity 0.24s ease !important;
+  }
+  html body #category-dock-shell.at-end::after {
+    opacity: 0 !important;
+  }
   html body #category-dock-shell .category-dock {
     display: flex !important;
     flex-direction: row !important;
@@ -9171,8 +9191,8 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
     -webkit-overflow-scrolling: touch !important;
     scroll-snap-type: x proximity !important;
     scrollbar-width: none !important;
-    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, rgba(0, 0, 0, 0.2) 100%) !important;
-    mask-image: linear-gradient(to right, #000 0%, #000 88%, rgba(0, 0, 0, 0.2) 100%) !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
   }
   html body #category-dock-shell .category-dock::-webkit-scrollbar {
     display: none !important;
