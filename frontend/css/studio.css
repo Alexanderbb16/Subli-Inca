@@ -9298,9 +9298,9 @@ body > main,
     display: block !important;
     width: 100% !important;
     aspect-ratio: auto !important;
-    height: 74vw !important;
-    min-height: 280px !important;
-    max-height: 365px !important;
+    height: 96vw !important;
+    min-height: 320px !important;
+    max-height: 410px !important;
     flex: 0 0 auto !important;
     max-width: 100%;
     margin: 0 0 10px 0 !important;
@@ -9663,9 +9663,9 @@ html body #product-modal.product-modal.quick-view-navidad .modal-image {
     display: block !important;
     width: 100% !important;
     aspect-ratio: auto !important;
-    height: 74vw !important;
-    min-height: 280px !important;
-    max-height: 365px !important;
+    height: 96vw !important;
+    min-height: 320px !important;
+    max-height: 410px !important;
     flex: 0 0 auto !important;
     border-radius: 18px !important;
     overflow: hidden !important;
@@ -9756,9 +9756,9 @@ html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbn
     width: 100% !important;
     min-width: 0 !important;
     aspect-ratio: auto !important;
-    height: 18vw !important;
-    min-height: 68px !important;
-    max-height: 86px !important;
+    height: 23vw !important;
+    min-height: 76px !important;
+    max-height: 98px !important;
     border-radius: 12px !important;
     overflow: hidden !important;
     padding: 0 !important;
@@ -9781,23 +9781,28 @@ html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbn
 }
 
 /* 5) Vista rápida: precio activo completamente limpio (sin línea, borde ni pseudo-elementos) */
+html body #product-modal.product-modal .modal-product-summary,
 html body #product-modal.product-modal .modal-pricing,
 html body #product-modal.product-modal #modal-product-price,
 html body #product-modal.product-modal .modal-pricing .modal-price,
+html body #product-modal.product-modal.quick-view-navidad .modal-product-summary,
 html body #product-modal.product-modal.quick-view-navidad .modal-pricing,
 html body #product-modal.product-modal.quick-view-navidad #modal-product-price,
 html body #product-modal.product-modal.quick-view-navidad .modal-pricing .modal-price {
   text-decoration: none !important;
   text-decoration-line: none !important;
   -webkit-text-decoration-line: none !important;
-  border: none !important;
-  border-top: none !important;
-  border-bottom: none !important;
-  background: none !important;
+  text-decoration-color: transparent !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
   outline: none !important;
 }
+html body #product-modal.product-modal .modal-product-summary::before,
+html body #product-modal.product-modal .modal-product-summary::after,
 html body #product-modal.product-modal .modal-pricing::before,
 html body #product-modal.product-modal .modal-pricing::after,
 html body #product-modal.product-modal #modal-product-price::before,
@@ -9806,7 +9811,7 @@ html body #product-modal.product-modal .modal-pricing .modal-price::before,
 html body #product-modal.product-modal .modal-pricing .modal-price::after {
   content: none !important;
   display: none !important;
-  border: none !important;
+  border: 0 !important;
   background: none !important;
 }
 html body #product-modal.product-modal .modal-price-old[hidden],
