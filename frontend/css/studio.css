@@ -9192,18 +9192,29 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
   }
 }
 
-/* Eliminar destello celeste nativo en navegadores móviles manteniendo :hover y :active propios */
+/* Eliminar destello celeste y resaltados nativos en móviles sin afectar inputs, scroll ni visor 3D */
 * {
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent !important;
 }
 button,
 a,
+label,
+select,
 [role="button"],
+[onclick],
+img,
+svg,
+.product-card,
 .category-card,
-.cat-btn,
-[onclick] {
+.cat-btn {
   -webkit-tap-highlight-color: transparent !important;
   -webkit-touch-callout: none !important;
   user-select: none !important;
+  -webkit-user-select: none !important;
   outline: none !important;
+}
+input,
+textarea {
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
