@@ -1562,8 +1562,8 @@ const specialCustomizationLink = document.getElementById("special-customization-
 const specialCustomizationQuote = document.getElementById("special-customization-whatsapp");
 let specialCustomizationTrigger = null;
 
-const modalImage = document.getElementById("modal-product-image");
-const modalGalleryThumbnails = document.getElementById("modal-gallery-thumbnails");
+let modalImage = document.getElementById("modal-product-image");
+let modalGalleryThumbnails = document.getElementById("modal-gallery-thumbnails");
 
 const modalName = document.getElementById("modal-product-name");
 
@@ -2357,111 +2357,66 @@ function marcarMiniaturaGaleriaActiva(indice, marcar = true) {
     });
 }
 
-function mostrarImagenGaleria(indice, { marcarMiniatura = true, animar = false } = {}) {
-    if (!modalGaleria.length || !modalImage || !productoActual) return;
+function mostrarImagenGaleria(indice, { marcarMiniatura = true } = {}) {
+    const mainImg = modal?.querySelector("#modal-product-image") || modalImage;
+    if (!modalGaleria.length || !mainImg || !productoActual) return;
     modalGaleriaIndice = (indice + modalGaleria.length) % modalGaleria.length;
     const imagen = modalGaleria[modalGaleriaIndice];
-    const marco = modalImage.closest(".modal-image");
-    const track = marco?.querySelector(".qv-track");
-
-    if (track) {
-        if (!animar) {
-            track.style.transition = "none";
-            track.style.transform = `translate3d(-${modalGaleriaIndice * 100}%, 0, 0)`;
-            void track.offsetWidth;
-            track.style.transition = "";
-        } else {
-            track.style.transform = `translate3d(-${modalGaleriaIndice * 100}%, 0, 0)`;
-        }
-    } else {
-        modalImage.hidden = false;
-        configurarImagenProducto(modalImage, { ...productoActual, imagen: imagen.src });
-        modalImage.alt = `${productoActual.nombre || "Producto SUBLI-INCA"}, imagen ${modalGaleriaIndice + 1}`;
-    }
-
+    const nuevaUrl = resolverUrlImagen({ ...productoActual, imagen: imagen.src });
+    mainImg.src = nuevaUrl;
+    mainImg.alt = `${productoActual.nombre || "Producto SUBLI-INCA"}, imagen ${modalGaleriaIndice + 1}`;
     marcarMiniaturaGaleriaActiva(modalGaleriaIndice, marcarMiniatura);
 }
 
 let qvOpenToken = 0;
 
-function montarGaleriaExtendida(producto, openToken, { validarAbierto = true } = {}) {
-    if (openToken !== qvOpenToken || (validarAbierto && !modal?.classList.contains("is-open")) || !productoActual) return;
-    if (String(productoActual.id) !== String(producto?.id)) return;
-    const mostrarControles = modalGaleria.length > 1;
-    const marco = modalImage?.closest(".modal-image");
-    if (!mostrarControles || !marco || !modalImage) return;
-
-    marco.querySelector(".qv-track")?.remove();
-    modalGalleryThumbnails?.replaceChildren();
-
-    const track = document.createElement("div");
-    track.className = "qv-track";
-    modalGaleria.forEach((imagen, indice) => {
-        const slideImg = document.createElement("img");
-        slideImg.className = "qv-slider-slide";
-        slideImg.alt = `${producto.nombre || "Producto SUBLI-INCA"}, imagen ${indice + 1}`;
-        slideImg.loading = indice === 0 ? "eager" : "lazy";
-        slideImg.decoding = "async";
-        if (indice === 0 && modalImage.src && modalImage.complete && modalImage.naturalWidth > 0) {
-            slideImg.src = modalImage.currentSrc || modalImage.src;
-        } else {
-            configurarImagenProducto(slideImg, { ...producto, imagen: imagen.src });
-        }
-        track.appendChild(slideImg);
-    });
-    modalImage.hidden = true;
-    marco.appendChild(track);
-
-    modalGaleria.forEach((imagen, indice) => {
-        const boton = document.createElement("button");
-        boton.type = "button";
-        boton.className = "gallery-thumbnail";
-        boton.dataset.galleryIndex = String(indice);
-        boton.setAttribute("aria-label", `Ver imagen ${indice + 1}`);
-        boton.setAttribute("aria-pressed", "false");
-        const miniatura = document.createElement("img");
-        miniatura.alt = "";
-        miniatura.loading = "lazy";
-        miniatura.decoding = "async";
-        configurarImagenProducto(miniatura, { ...producto, imagen: imagen.src });
-        boton.appendChild(miniatura);
-        modalGalleryThumbnails?.appendChild(boton);
-    });
-
-    mostrarImagenGaleria(modalGaleriaIndice, { marcarMiniatura: true, animar: false });
-}
-
-function renderizarGaleria(producto, { imagenInicialTarjeta = "", diferirMiniaturas = false, openToken = qvOpenToken } = {}) {
+function renderizarGaleria(producto, { imagenInicialTarjeta = "" } = {}) {
     const fuentes = obtenerFuentesGaleria(producto);
-    modalGaleria = fuentes.map(src => ({ src, zoom: 1, position: "center" }));
+    modalGaleria = fuentes.map(src => ({ src }));
     modalGaleriaIndice = 0;
-    modalGalleryThumbnails?.replaceChildren();
-    const mostrarControles = modalGaleria.length > 1;
-    const marco = modalImage?.closest(".modal-image");
-    marco?.querySelector(".qv-track")?.remove();
 
-    if (modalGalleryThumbnails) {
-        modalGalleryThumbnails.hidden = false;
-        modalGalleryThumbnails.classList.toggle("is-empty", !mostrarControles);
-    }
+    const quickviewVisual = modal?.querySelector(".quickview-visual");
+    if (!quickviewVisual) return;
 
-    if (modalImage) {
-        modalImage.hidden = false;
-        modalImage.alt = `${producto.nombre || "Producto SUBLI-INCA"}, imagen 1`;
-        if (imagenInicialTarjeta) {
-            modalImage.src = imagenInicialTarjeta;
-        } else if (modalGaleria.length) {
-            configurarImagenProducto(modalImage, { ...producto, imagen: modalGaleria[0].src });
-        }
-    }
+    const esDesktop = window.matchMedia("(min-width: 769px)").matches;
+    const alturaPrincipal = esDesktop ? "420px" : "350px";
+    const urlPrincipal = imagenInicialTarjeta
+        || (modalGaleria.length ? resolverUrlImagen({ ...producto, imagen: modalGaleria[0].src }) : IMAGEN_PLACEHOLDER);
+    const altPrincipal = `${producto.nombre || "Producto SUBLI-INCA"}, imagen 1`;
 
-    if (mostrarControles) {
-        if (diferirMiniaturas) {
-            window.requestAnimationFrame(() => montarGaleriaExtendida(producto, openToken));
-        } else {
-            montarGaleriaExtendida(producto, openToken, { validarAbierto: false });
-        }
-    }
+    const miniaturasHtml = modalGaleria.length > 1
+        ? `<div class="gallery-thumbnails" id="modal-gallery-thumbnails" role="group" aria-label="Elegir imagen del producto" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; width:100%; height:76px; margin:0 0 12px 0; padding:0; overflow:hidden;">${
+            modalGaleria.map((imagen, indice) => {
+                const urlThumb = resolverUrlImagen({ ...producto, imagen: imagen.src });
+                return `<button type="button" class="gallery-thumbnail${indice === 0 ? " is-active" : ""}" data-gallery-index="${indice}" aria-label="Ver imagen ${indice + 1}" aria-pressed="${indice === 0 ? "true" : "false"}" style="display:block; width:100%; height:76px; object-fit:cover; border-radius:12px; margin:0; padding:0; overflow:hidden; border:0; background:#FFFFFF; cursor:pointer;"><img src="${window.escapeHTML(urlThumb)}" alt="" loading="lazy" decoding="async" style="display:block; width:100%; height:76px; object-fit:cover; border-radius:12px; margin:0; padding:0;"></button>`;
+            }).join("")
+        }</div>`
+        : "";
+
+    quickviewVisual.innerHTML = `
+        <figure class="modal-image" style="display:block; width:100%; height:${alturaPrincipal}; min-height:${alturaPrincipal}; max-height:${alturaPrincipal}; overflow:hidden; border-radius:18px; background:#FFFFFF; margin:0 0 10px 0; padding:0;">
+            <img id="modal-product-image" src="${window.escapeHTML(urlPrincipal)}" alt="${window.escapeHTML(altPrincipal)}" loading="eager" decoding="async" style="display:block; width:100%; height:100%; object-fit:cover; object-position:center center; border-radius:18px; margin:0; padding:0;">
+        </figure>
+        ${miniaturasHtml}
+    `;
+
+    modalImage = quickviewVisual.querySelector("#modal-product-image");
+    modalGalleryThumbnails = quickviewVisual.querySelector("#modal-gallery-thumbnails");
+
+    const aplicarRespaldoError = (imgEl) => {
+        if (!imgEl) return;
+        imgEl.onerror = () => {
+            if (imgEl.dataset.fallbackApplied !== "true") {
+                imgEl.dataset.fallbackApplied = "true";
+                imgEl.src = resolverImagenDeEstudio(producto);
+                return;
+            }
+            imgEl.onerror = null;
+            imgEl.src = IMAGEN_PLACEHOLDER;
+        };
+    };
+    aplicarRespaldoError(modalImage);
+    modalGalleryThumbnails?.querySelectorAll("img").forEach(aplicarRespaldoError);
 }
 
 function seleccionarVarianteModal(valor) {
@@ -2522,40 +2477,42 @@ modalCustomizationToggle?.addEventListener("click", () => {
     setModalCustomizationOpen(!modalCustomization.classList.contains("is-open"));
 });
 
-modalGalleryThumbnails?.addEventListener("pointerdown", event => {
-    const boton = event.target.closest?.(".gallery-thumbnail");
-    if (!boton) return;
-    mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true, animar: true });
-});
+const quickviewVisualContainer = modal?.querySelector(".quickview-visual");
+if (quickviewVisualContainer) {
+    quickviewVisualContainer.addEventListener("pointerdown", event => {
+        const boton = event.target.closest?.(".gallery-thumbnail");
+        if (!boton) return;
+        mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true });
+    });
 
-modalGalleryThumbnails?.addEventListener("click", event => {
-    const boton = event.target.closest?.(".gallery-thumbnail");
-    if (!boton) return;
-    if (event.detail > 0) {
-        event.preventDefault();
-        return;
-    }
-    mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true, animar: true });
-});
+    quickviewVisualContainer.addEventListener("click", event => {
+        const boton = event.target.closest?.(".gallery-thumbnail");
+        if (!boton) return;
+        if (event.detail > 0) {
+            event.preventDefault();
+            return;
+        }
+        mostrarImagenGaleria(Number(boton.dataset.galleryIndex), { marcarMiniatura: true });
+    });
 
-const modalImageFrame = modalImage?.closest(".modal-image");
-if (modalImageFrame) {
     let qvSwipeStartX = 0;
     let qvSwipeStartY = 0;
-    modalImageFrame.addEventListener("touchstart", event => {
+    quickviewVisualContainer.addEventListener("touchstart", event => {
+        if (!event.target.closest?.(".modal-image")) return;
         if (!event.touches || event.touches.length !== 1 || modalGaleria.length < 2) return;
         qvSwipeStartX = event.touches[0].clientX;
         qvSwipeStartY = event.touches[0].clientY;
     }, { passive: true });
-    modalImageFrame.addEventListener("touchend", event => {
+    quickviewVisualContainer.addEventListener("touchend", event => {
+        if (!event.target.closest?.(".modal-image")) return;
         if (!event.changedTouches || event.changedTouches.length !== 1 || modalGaleria.length < 2) return;
         const dx = event.changedTouches[0].clientX - qvSwipeStartX;
         const dy = event.changedTouches[0].clientY - qvSwipeStartY;
         if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
             if (dx < 0 && modalGaleriaIndice < modalGaleria.length - 1) {
-                mostrarImagenGaleria(modalGaleriaIndice + 1, { marcarMiniatura: true, animar: true });
+                mostrarImagenGaleria(modalGaleriaIndice + 1, { marcarMiniatura: true });
             } else if (dx > 0 && modalGaleriaIndice > 0) {
-                mostrarImagenGaleria(modalGaleriaIndice - 1, { marcarMiniatura: true, animar: true });
+                mostrarImagenGaleria(modalGaleriaIndice - 1, { marcarMiniatura: true });
             }
         }
     }, { passive: true });

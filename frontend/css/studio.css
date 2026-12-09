@@ -2811,24 +2811,19 @@ body.mug-is-dragging * {
 }
 .modal-image {
   position:relative;
+  display:block;
   width:100%;
-  height:auto;
-  max-height:390px;
-  aspect-ratio:1/1;
   margin:0;
   overflow:hidden;
-  border:1px solid #e5e7eb;
-  border-radius:16px;
-  background:#f9fafb
+  border-radius:18px;
+  background:#FFFFFF
 }
 .modal-image img {
   display:block;
   width:100%;
   height:100%;
   object-fit:cover;
-  object-position:var(--gallery-position,center);
-  transform:scale(var(--gallery-scale,1));
-  transition:transform .4s
+  object-position:center center
 }
 .gallery-arrow,.gallery-favorite {
   position:absolute;
@@ -2866,8 +2861,8 @@ body.mug-is-dragging * {
 }
 .gallery-thumbnails {
   display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:10px;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
   width:100%;
   margin:0
 }
@@ -2875,11 +2870,10 @@ body.mug-is-dragging * {
   display:block;
   overflow:hidden;
   width:100%;
-  aspect-ratio:1/1;
   padding:0;
   border:1px solid #d1d5db;
-  border-radius:10px;
-  background:#f9fafb
+  border-radius:12px;
+  background:#FFFFFF
 }
 .gallery-thumbnail.is-active {
   border:2px solid #f5b915
@@ -2888,8 +2882,7 @@ body.mug-is-dragging * {
   display:block;
   width:100%;
   height:100%;
-  object-fit:cover;
-  transition:transform .25s ease
+  object-fit:cover
 }
 .modal-info {
   display:flex;
@@ -4618,21 +4611,15 @@ body.mug-is-dragging * {
     max-height:95dvh
   }
 .quickview-body {
-    grid-template-columns:1fr;
-    gap:18px;
+    display:block;
     padding:18px;
     overflow-y:auto
   }
 .quickview-visual {
-    justify-content:flex-start;
-    gap:10px
+    display:block
   }
 #modal-gallery-thumbnails.is-empty {
     display:none
-  }
-.modal-image {
-    min-height:0;
-    max-height:none
   }
 .modal-info {
     gap:10px
@@ -4667,40 +4654,21 @@ body.mug-is-dragging * {
     box-sizing:border-box
   }
   .quickview-body {
-    flex:0 0 auto;
-    height:455px;
-    max-height:455px;
-    min-height:455px;
     align-items:start;
     grid-template-columns:1fr 1fr;
     gap:22px;
     padding:14px 22px;
-    overflow:hidden;
-    box-sizing:content-box
+    overflow-y:auto;
+    box-sizing:border-box
   }
   .quickview-visual {
-    height:100%;
-    min-width:0;
-    min-height:0;
-    display:flex;
-    flex-direction:column;
-    justify-content:flex-start;
-    gap:0
-  }
-  .gallery-main {
-    flex:0 0 auto;
-    width:100%;
-    height:365px;
-    max-height:365px
+    display:block;
+    min-width:0
   }
   .modal-image {
+    display:block;
     width:100%;
-    height:365px;
-    min-height:365px;
-    max-height:365px;
-    aspect-ratio:auto;
-    flex-shrink:0;
-    border-radius:16px;
+    border-radius:18px;
     box-sizing:border-box
   }
   .modal-image img {
@@ -7196,104 +7164,16 @@ body {
     color: #D4AF37;
   }
   .quickview-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    height: auto;
-    max-height: none;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: block;
     padding: 12px 16px 16px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     touch-action: pan-y;
-    contain: content;
   }
   .quickview-visual {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-  }
-  .gallery-main {
-    width: 232px;
-    height: 308px;
-    max-width: 100%;
-    margin: 0 auto 10px;
-    background: transparent;
-  }
-  .modal-image {
-    position: relative;
-    width: 232px;
-    height: 308px;
-    min-height: 308px;
-    max-height: 308px;
-    max-width: 100%;
-    aspect-ratio: 3 / 4;
-    margin: 0 auto;
-    padding: 0;
-    background: transparent;
-    border-radius: 16px;
-    box-shadow: none;
-    overflow: hidden;
     display: block;
-  }
-  .modal-image > img,
-  .modal-image .qv-slider-slide {
     width: 100%;
-    height: 100%;
-    max-height: 308px;
-    object-fit: contain;
-    object-position: center center;
-    border-radius: 16px;
-    display: block;
-    padding: 0;
-    background: transparent;
-  }
-  .modal-image > img[hidden] {
-    display: none !important;
-  }
-  #modal-gallery-thumbnails:not(.is-empty) {
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: center;
-    gap: 7px;
-    width: 232px;
-    max-width: 100%;
-    margin: 0 auto 12px;
-    height: auto;
-    min-height: 0;
-  }
-  #modal-gallery-thumbnails.is-empty {
-    display: none !important;
-  }
-  #modal-gallery-thumbnails .gallery-thumbnail {
-    width: 100%;
-    height: 54px;
-    flex: none;
-    padding: 0;
-    border: 2px solid #e5e7eb;
-    border-radius: 10px;
-    overflow: hidden;
-    cursor: pointer;
-    touch-action: manipulation;
-    background: transparent;
-    transition: all 0.22s ease;
-  }
-  #modal-gallery-thumbnails .gallery-thumbnail.is-active {
-    border: 2.5px solid #D4AF37;
-    transform: scale(1.03);
-    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.28);
-    transition: all 0.22s ease;
-  }
-  #modal-gallery-thumbnails .gallery-thumbnail img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 8px;
-    display: block;
   }
   .modal-info {
     display: flex;
@@ -7507,13 +7387,6 @@ body {
   }
   .quickview-body {
     padding: 10px 12px 14px;
-  }
-  .modal-image {
-    width: 232px;
-    height: 308px;
-    max-height: 308px;
-    max-width: 100%;
-    aspect-ratio: 3 / 4;
   }
 }
 
@@ -8852,20 +8725,6 @@ body.qv-open > .wishlist-floating-button {
   color: #B47B00;
 }
 
-@media (min-width: 768px) {
-  .product-modal .gallery-main,
-  .product-modal .modal-image {
-    height: 350px;
-    min-height: 350px;
-    max-height: 350px;
-  }
-  .product-modal #modal-gallery-thumbnails {
-    height: 66px;
-    min-height: 66px;
-    margin-top: 10px;
-  }
-}
-
 @media (max-width: 768px) {
   .product-modal,
   .cart-modal,
@@ -8896,38 +8755,8 @@ body.qv-open > .wishlist-floating-button {
   }
 }
 
-/* Corrección Vista rápida: imagen principal centrada a contenedor completo y precio activo sin tachado */
-.product-modal .modal-image,
-.product-modal .modal-image.is-cap-customizable {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.product-modal .modal-image .qv-track {
-  width: 100%;
-  height: 100%;
-  flex: 0 0 100%;
-}
-.product-modal .modal-image > img:not([hidden]),
-.product-modal .modal-image.is-cap-customizable > img.cap-design-overlay:not([hidden]),
-.product-modal .modal-image .qv-slider-slide {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: cover !important;
-  object-position: center center !important;
-  display: block;
-  margin: 0 auto;
-  transform: none !important;
-}
-.product-modal .modal-image > img[hidden] {
-  display: none !important;
-}
-.product-modal .modal-image:has(> img[src]:not([src=""])) .cap-base-layer,
-.product-modal .modal-image:has(.qv-slider-slide[src]:not([src=""])) .cap-base-layer {
+/* Corrección Vista rápida: precio activo sin tachado */
+.product-modal .modal-image:has(> img[src]:not([src=""])) .cap-base-layer {
   display: none !important;
 }
 .product-modal .modal-pricing,
@@ -9171,71 +9000,10 @@ body > main,
 
 .product-modal .quickview-visual,
 .product-modal.quick-view-navidad .quickview-visual {
-  background: #FFFFFF !important;
-  border: none !important;
-  box-shadow: none !important;
-  height: auto !important;
-  flex-shrink: 0;
-}
-
-.product-modal .modal-image,
-.product-modal.quick-view-navidad .modal-image {
-  background: #FFFFFF !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 18px !important;
-  overflow: hidden !important;
-}
-
-.product-modal .modal-image img,
-.product-modal .modal-image .qv-slider-slide,
-.product-modal.quick-view-navidad .modal-image img,
-.product-modal.quick-view-navidad .modal-image .qv-slider-slide {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-  background: #FFFFFF !important;
-  border-radius: 18px !important;
-  display: block;
-}
-
-.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
-  width: 100% !important;
-  height: 100% !important;
-  aspect-ratio: auto !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-  background: #FFFFFF !important;
-  border-radius: 12px !important;
   display: block !important;
-}
-
-.product-modal #modal-gallery-thumbnails:not(.is-empty) {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  width: 100% !important;
-  max-width: 100%;
-  height: auto !important;
-  min-height: 0 !important;
-  overflow: visible !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
-  width: 100% !important;
-  height: 96px !important;
-  aspect-ratio: auto !important;
-  padding: 0 !important;
-  box-sizing: border-box;
-  display: block;
   background: #FFFFFF !important;
-  border: 1.5px solid transparent !important;
-  border-radius: 12px !important;
-  overflow: hidden !important;
-  box-shadow: none;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .product-modal #modal-gallery-thumbnails .gallery-thumbnail:hover {
@@ -9259,82 +9027,11 @@ body > main,
   flex-shrink: 0;
 }
 
-.product-modal .quickview-body {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  height: auto !important;
-  max-height: none !important;
-  overflow-y: auto !important;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  box-sizing: border-box;
-}
-
 .product-modal .modal-info,
 .product-modal .modal-info.is-expanded {
-  height: auto !important;
-  max-height: none !important;
   overflow: visible !important;
   overflow-y: visible !important;
-  flex-shrink: 0;
   padding-bottom: 16px;
-}
-
-@media (max-width: 768px) {
-  .product-modal .quickview-body {
-    padding: 10px 10px 16px;
-  }
-  .product-modal .quickview-visual {
-    padding: 6px 6px 8px;
-  }
-  .product-modal .gallery-main {
-    width: 100% !important;
-    height: auto !important;
-    max-width: 100%;
-    margin: 0;
-  }
-  .product-modal .modal-image,
-  .product-modal.quick-view-navidad .modal-image {
-    display: block !important;
-    width: 100% !important;
-    aspect-ratio: auto !important;
-    height: 360px !important;
-    min-height: 360px !important;
-    max-height: 360px !important;
-    flex: 0 0 360px !important;
-    max-width: 100%;
-    margin: 0 0 10px 0 !important;
-    padding: 0 !important;
-    background: #FFFFFF !important;
-    border-radius: 18px !important;
-    overflow: hidden !important;
-  }
-  .product-modal .modal-image > img:not([hidden]),
-  .product-modal .modal-image .qv-slider-slide {
-    max-height: 100% !important;
-    border-radius: 18px !important;
-  }
-  .product-modal #modal-gallery-thumbnails:not(.is-empty) {
-    margin: 0 !important;
-  }
-}
-
-/* Esquinas redondeadas garantizadas en la imagen principal del modal Vista rápida */
-.product-modal .modal-image,
-.product-modal.quick-view-navidad .modal-image {
-  border-radius: 18px !important;
-  overflow: hidden !important;
-  clip-path: inset(0 round 18px);
-}
-.product-modal .modal-image #modal-product-image,
-.product-modal .modal-image > img,
-.product-modal .modal-image .qv-slider-slide,
-.product-modal.quick-view-navidad .modal-image #modal-product-image,
-.product-modal.quick-view-navidad .modal-image > img,
-.product-modal.quick-view-navidad .modal-image .qv-slider-slide {
-  border-radius: 18px !important;
-  overflow: hidden !important;
-  clip-path: inset(0 round 18px);
 }
 
 /* ==========================================================================
@@ -9342,7 +9039,7 @@ body > main,
    Selectores reales (script.js / index.html):
    Catálogo: #productos-container, #catalogo-container > article.product-card > .product-image > img
    Modal: #product-modal.product-modal > .product-modal-content > .quickview-body
-          > .quickview-visual > .gallery-main > figure.modal-image > #modal-product-image / .qv-slider-slide
+          > .quickview-visual > figure.modal-image > #modal-product-image
           > .modal-info > .modal-pricing > #modal-product-price.modal-price
    ========================================================================== */
 
@@ -9381,67 +9078,7 @@ html body .products-grid .product-card .product-image img {
   background: #FFFFFF !important;
 }
 
-/* 2) Vista rápida: contenedor e imagen principal 4:5 con esquinas de 18px siempre visibles */
-html body #product-modal.product-modal .gallery-main {
-  width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  display: flex;
-  justify-content: center;
-}
-html body #product-modal.product-modal .modal-image {
-  width: 100% !important;
-  max-width: 100% !important;
-  aspect-ratio: auto !important;
-  height: 420px !important;
-  min-height: 420px !important;
-  max-height: 420px !important;
-  flex: 0 0 420px !important;
-  margin: 0 0 10px 0 !important;
-  padding: 0 !important;
-  background: #FFFFFF !important;
-  border-radius: 18px !important;
-  overflow: hidden !important;
-}
-html body #product-modal.product-modal .modal-image #modal-product-image,
-html body #product-modal.product-modal .modal-image > img,
-html body #product-modal.product-modal .modal-image .qv-slider-slide {
-  width: 100% !important;
-  height: 100% !important;
-  max-height: none !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-  border-radius: 18px !important;
-  display: block !important;
-  overflow: hidden !important;
-}
-
-/* 3) Vista rápida (móvil): un único scroll en todo el cuerpo (galería + miniaturas + info) */
-@media (max-width: 768px) {
-  html body #product-modal.product-modal .quickview-body {
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    height: auto !important;
-    max-height: none !important;
-  }
-  html body #product-modal.product-modal .quickview-visual,
-  html body #product-modal.product-modal .modal-info,
-  html body #product-modal.product-modal .modal-info.is-expanded {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    overflow-y: visible !important;
-    flex-shrink: 0 !important;
-  }
-  html body #product-modal.product-modal .modal-info {
-    padding-bottom: 16px;
-  }
-}
-
-/* 4) Precio actual limpio (sin raya, pseudo-elementos ni bordes) */
+/* 2) Precio actual limpio en Vista rápida (sin raya, pseudo-elementos ni bordes) */
 html body #product-modal.product-modal #modal-product-price,
 html body #product-modal.product-modal .modal-pricing .modal-price {
   text-decoration: none !important;
@@ -9589,14 +9226,13 @@ html body .navidad-theme-active .product-card .product-image > .navidad-edition-
   display: inline-flex !important;
 }
 
-/* 3) Vista rápida: layout bloqueado sin transiciones y caja rígida 4:5 en cada apertura */
+/* 3) Vista rápida: estructura limpia bloqueada sin transiciones ni flex vertical */
 html body #product-modal.product-modal,
 html body #product-modal.product-modal.is-open,
 html body #product-modal.product-modal .product-modal-content,
 html body #product-modal.product-modal.is-open .product-modal-content,
 html body #product-modal.product-modal .quickview-body,
 html body #product-modal.product-modal .quickview-visual,
-html body #product-modal.product-modal .gallery-main,
 html body #product-modal.product-modal .modal-image,
 html body #product-modal.product-modal .modal-image img,
 html body #product-modal.product-modal #modal-gallery-thumbnails,
@@ -9610,173 +9246,37 @@ html body #product-modal.product-modal.is-open .product-modal-content {
   will-change: auto !important;
 }
 html body #product-modal.product-modal .quickview-body {
+  display: block !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
   contain: none !important;
-}
-html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail.is-active {
-  transform: none !important;
-}
-html body #product-modal.product-modal .gallery-main {
-  display: block !important;
-  width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  flex-shrink: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: visible !important;
-  clip-path: none !important;
-}
-html body #product-modal.product-modal .modal-image,
-html body #product-modal.product-modal.quick-view-navidad .modal-image {
-  position: relative !important;
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  aspect-ratio: auto !important;
-  height: 420px !important;
-  min-height: 420px !important;
-  max-height: 420px !important;
-  flex: 0 0 420px !important;
-  border-radius: 18px !important;
-  overflow: hidden !important;
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  margin: 0 0 10px 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
+  box-sizing: border-box !important;
 }
 @media (min-width: 769px) {
-  html body #product-modal.product-modal .modal-image,
-  html body #product-modal.product-modal.quick-view-navidad .modal-image {
-    width: 100% !important;
-    height: 420px !important;
-    min-height: 420px !important;
-    max-height: 420px !important;
-    flex: 0 0 420px !important;
+  html body #product-modal.product-modal .quickview-body {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    align-items: start !important;
+    gap: 22px !important;
+    overflow-y: auto !important;
   }
 }
-@media (max-width: 768px) {
-  html body #product-modal.product-modal .modal-image,
-  html body #product-modal.product-modal.quick-view-navidad .modal-image {
-    display: block !important;
-    width: 100% !important;
-    aspect-ratio: auto !important;
-    height: 360px !important;
-    min-height: 360px !important;
-    max-height: 360px !important;
-    flex: 0 0 360px !important;
-    border-radius: 18px !important;
-    overflow: hidden !important;
-    background: #FFFFFF !important;
-    background-color: #FFFFFF !important;
-    margin: 0 0 10px 0 !important;
-    padding: 0 !important;
-  }
-}
-html body #product-modal.product-modal .modal-image .qv-track {
-  position: absolute !important;
-  inset: 0 !important;
-  display: flex !important;
-  width: 100% !important;
-  height: 100% !important;
-  flex: 0 0 100% !important;
-}
-html body #product-modal.product-modal .modal-image #modal-product-image,
-html body #product-modal.product-modal .modal-image > img {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  min-height: 0 !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-  border-radius: 18px !important;
+html body #product-modal.product-modal .quickview-visual {
   display: block !important;
-  transform: none !important;
-}
-html body #product-modal.product-modal .modal-image .qv-slider-slide {
-  position: static !important;
-  flex: 0 0 100% !important;
-  min-width: 100% !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  min-height: 0 !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-  border-radius: 18px !important;
-  display: block !important;
-  transform: none !important;
-}
-html body #product-modal.product-modal .modal-image > img[hidden] {
-  display: none !important;
-}
-
-/* 4) Vista rápida: miniaturas en cuadrícula exacta de 4 columnas iguales (altura explícita sin reflow) */
-html body #product-modal.product-modal #modal-gallery-thumbnails:not(.is-empty) {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  flex-shrink: 0 !important;
-  overflow: visible !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-}
-html body #product-modal.product-modal #modal-gallery-thumbnails.is-empty {
-  display: none !important;
-}
-html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
-  position: relative !important;
-  display: block !important;
-  flex: none !important;
   width: 100% !important;
   min-width: 0 !important;
-  aspect-ratio: auto !important;
-  height: 96px !important;
-  min-height: 96px !important;
-  max-height: 96px !important;
-  border-radius: 12px !important;
-  overflow: hidden !important;
-  padding: 0 !important;
-  margin: 0 !important;
   box-sizing: border-box !important;
 }
-@media (max-width: 768px) {
-  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
-    width: 100% !important;
-    min-width: 0 !important;
-    aspect-ratio: auto !important;
-    height: 78px !important;
-    min-height: 78px !important;
-    max-height: 78px !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-}
+html body #product-modal.product-modal .modal-image img,
 html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  aspect-ratio: auto !important;
   object-fit: cover !important;
   object-position: center center !important;
-  border-radius: 12px !important;
-  display: block !important;
+  transform: none !important;
+}
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail.is-active {
+  border: 2px solid #D99B16 !important;
+  box-shadow: 0 0 0 2px rgba(217, 155, 22, 0.22) !important;
   transform: none !important;
 }
 
