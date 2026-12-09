@@ -9588,7 +9588,32 @@ html body .navidad-theme-active .product-card .product-image > .navidad-edition-
   display: inline-flex !important;
 }
 
-/* 3) Vista rápida: tamaño único y proporción exacta 4:5 estable en todas las aperturas */
+/* 3) Vista rápida: layout bloqueado sin transiciones y caja rígida 4:5 en cada apertura */
+html body #product-modal.product-modal,
+html body #product-modal.product-modal.is-open,
+html body #product-modal.product-modal .product-modal-content,
+html body #product-modal.product-modal.is-open .product-modal-content,
+html body #product-modal.product-modal .quickview-body,
+html body #product-modal.product-modal .quickview-visual,
+html body #product-modal.product-modal .gallery-main,
+html body #product-modal.product-modal .modal-image,
+html body #product-modal.product-modal .modal-image img,
+html body #product-modal.product-modal #modal-gallery-thumbnails,
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail,
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
+  transition: none !important;
+}
+html body #product-modal.product-modal .product-modal-content,
+html body #product-modal.product-modal.is-open .product-modal-content {
+  transform: none !important;
+  will-change: auto !important;
+}
+html body #product-modal.product-modal .quickview-body {
+  contain: none !important;
+}
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail.is-active {
+  transform: none !important;
+}
 html body #product-modal.product-modal .gallery-main {
   display: block !important;
   width: 100% !important;
@@ -9672,6 +9697,7 @@ html body #product-modal.product-modal #modal-gallery-thumbnails:not(.is-empty) 
   max-width: 100% !important;
   height: auto !important;
   min-height: 0 !important;
+  flex-shrink: 0 !important;
   overflow: visible !important;
   margin: 0 !important;
   padding: 0 !important;

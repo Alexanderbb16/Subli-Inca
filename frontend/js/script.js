@@ -2852,11 +2852,44 @@ function refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoBase, op
         });
 }
 
+function resetearEstadoVisualModal() {
+    if (!modal) return;
+    const modalContent = modal.querySelector(".product-modal-content");
+    const modalBody = modal.querySelector(".quickview-body");
+    const quickviewVisual = modal.querySelector(".quickview-visual");
+    const galleryMain = modal.querySelector(".gallery-main");
+    const marcoModal = modalImage?.closest(".modal-image");
+
+    [
+        modal,
+        modalContent,
+        modalBody,
+        quickviewVisual,
+        galleryMain,
+        marcoModal,
+        modalImage,
+        modalGalleryThumbnails,
+        modalInfo
+    ].forEach(el => el?.removeAttribute("style"));
+
+    modal.classList.remove("quick-view-navidad");
+    marcoModal?.classList.remove("is-cap-customizable");
+    marcoModal?.querySelector(".qv-track")?.remove();
+    marcoModal?.querySelector(".cap-base-layer")?.remove();
+    modalImage?.classList.remove("cap-design-overlay");
+    modalGalleryThumbnails?.replaceChildren();
+    modalInfo?.classList.remove("is-open", "is-expanded");
+    modalAgregarCarrito?.classList.remove("is-added");
+    if (modalBody) modalBody.scrollTop = 0;
+    if (modalInfo) modalInfo.scrollTop = 0;
+}
+
 async function abrirVistaProducto(idProducto, elementoOrigen) {
     try {
         if (!modal) throw new Error("No se encontró el contenedor del modal de Vista Rápida.");
         const openToken = ++qvOpenToken;
         elementoEnfoqueAnterior = elementoOrigen;
+        resetearEstadoVisualModal();
 
         const imgTarjeta = elementoOrigen?.closest?.(".product-card")?.querySelector?.(".product-image img");
         const imagenInicialTarjeta = (imgTarjeta && imgTarjeta.complete && imgTarjeta.naturalWidth > 0)
@@ -2875,9 +2908,9 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
             document.body.classList.add("qv-open");
             document.documentElement.style.overflow = "hidden";
             document.body.style.overflow = "hidden";
+            const modalBody = modal.querySelector(".quickview-body");
+            if (modalBody) modalBody.scrollTop = 0;
             if (modalInfo) modalInfo.scrollTop = 0;
-            const quickviewBody = modal.querySelector(".quickview-body");
-            if (quickviewBody) quickviewBody.scrollTop = 0;
             window.dispatchEvent(new CustomEvent("subli:qv-change"));
             modalClose?.focus({ preventScroll: true });
             refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoEnMemoria, openToken);
@@ -2886,6 +2919,7 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
 
         const producto = await obtenerProductoVistaRapida(idProducto);
         if (openToken !== qvOpenToken) return;
+        resetearEstadoVisualModal();
         renderizarContenidoVistaRapida(producto, {
             imagenInicialTarjeta,
             diferirMiniaturas: false,
@@ -2896,9 +2930,9 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
         document.body.classList.add("qv-open");
         document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
+        const modalBody = modal.querySelector(".quickview-body");
+        if (modalBody) modalBody.scrollTop = 0;
         if (modalInfo) modalInfo.scrollTop = 0;
-        const quickviewBody = modal.querySelector(".quickview-body");
-        if (quickviewBody) quickviewBody.scrollTop = 0;
         window.dispatchEvent(new CustomEvent("subli:qv-change"));
         modalClose?.focus({ preventScroll: true });
     } catch (error) {
@@ -3026,17 +3060,10 @@ function cerrarModalProducto() {
     document.body.classList.remove("qv-open");
     document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
-    const marcoModal = modalImage?.closest(".modal-image");
-    if (marcoModal) {
-        marcoModal.style.removeProperty("--gallery-scale");
-        marcoModal.style.removeProperty("--gallery-position");
-    }
-    if (modalInfo) modalInfo.scrollTop = 0;
-    const quickviewBody = modal.querySelector(".quickview-body");
-    if (quickviewBody) quickviewBody.scrollTop = 0;
-    window.dispatchEvent(new CustomEvent("subli:qv-change"));
     setModalCustomizationOpen(false);
     limpiarDisenoModal();
+    resetearEstadoVisualModal();
+    window.dispatchEvent(new CustomEvent("subli:qv-change"));
     if (elementoEnfoqueAnterior?.isConnected) elementoEnfoqueAnterior.focus();
 }
 
