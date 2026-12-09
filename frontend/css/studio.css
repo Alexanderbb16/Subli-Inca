@@ -9158,6 +9158,17 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
 }
 
 /* Barra de categorías en móvil: una sola fila horizontal con deslizador táctil */
+.category-swipe-hint {
+  display: none;
+}
+@keyframes nudgeRight {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
 @media (max-width: 768px) {
   html body #category-dock-shell .category-dock {
     display: flex !important;
@@ -9166,7 +9177,8 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
     overflow-x: auto !important;
     overflow-y: hidden !important;
     gap: 8px !important;
-    padding: 10px !important;
+    padding: 12px !important;
+    scroll-padding-left: 12px !important;
     -webkit-overflow-scrolling: touch !important;
     scroll-snap-type: x proximity !important;
     scrollbar-width: none !important;
@@ -9175,9 +9187,9 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
     display: none !important;
   }
   html body #category-dock-shell .category-dock .category-card {
-    flex: 0 0 80px !important;
-    width: 80px !important;
-    min-width: 80px !important;
+    flex: 0 0 78px !important;
+    width: 78px !important;
+    min-width: 78px !important;
     height: 88px !important;
     min-height: 88px !important;
     display: flex !important;
@@ -9186,5 +9198,35 @@ html body #product-modal.product-modal #modal-product-old-price[hidden] {
     justify-content: center !important;
     padding: 8px 4px !important;
     scroll-snap-align: start !important;
+  }
+  html body #category-dock-shell .category-swipe-hint {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+    padding: 2px 0 4px !important;
+    color: rgba(253, 230, 138, 0.88) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.2 !important;
+    user-select: none !important;
+    pointer-events: none !important;
+    max-height: 24px !important;
+    opacity: 1 !important;
+    transition: opacity 0.28s ease, max-height 0.28s ease, margin-top 0.28s ease !important;
+  }
+  html body #category-dock-shell .category-swipe-hint .category-swipe-arrow {
+    display: inline-block !important;
+    color: #F5C451 !important;
+    animation: nudgeRight 1.5s ease-in-out infinite !important;
+  }
+  html body #category-dock-shell .category-swipe-hint.is-hidden {
+    opacity: 0 !important;
+    max-height: 0 !important;
+    margin-top: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
   }
 }

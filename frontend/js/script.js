@@ -1360,9 +1360,16 @@ function actualizarControlesDockCategorias() {
         dock.scrollBy({ left: direccion * paso, behavior: "smooth" });
     };
 
+    const swipeHint = document.getElementById("category-swipe-hint");
+
     btnPrev.addEventListener("click", () => desplazarDock(-1));
     btnNext.addEventListener("click", () => desplazarDock(1));
-    dock.addEventListener("scroll", () => actualizarEstadoBotonesDock(dock, btnPrev, btnNext), { passive: true });
+    dock.addEventListener("scroll", () => {
+        actualizarEstadoBotonesDock(dock, btnPrev, btnNext);
+        if (swipeHint && dock.scrollLeft > 15) {
+            swipeHint.classList.add("is-hidden");
+        }
+    }, { passive: true });
     window.addEventListener("resize", () => {
         if (document.activeElement && (document.activeElement.id === "mobileSearchInput" || document.activeElement.id === "buscador")) return;
         actualizarControlesDockCategorias();
