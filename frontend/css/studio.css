@@ -2767,22 +2767,6 @@ body.mug-is-dragging * {
   position:relative;
   width:100%
 }
-.modal-image {
-  position:relative;
-  display:block;
-  width:100%;
-  margin:0;
-  overflow:hidden;
-  border-radius:18px;
-  background:#FFFFFF
-}
-.modal-image img {
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  object-position:center center
-}
 .gallery-arrow,.gallery-favorite {
   position:absolute;
   z-index:1;
@@ -2816,31 +2800,6 @@ body.mug-is-dragging * {
 }
 .gallery-favorite[aria-pressed="true"],.favorite-secondary[aria-pressed="true"] {
   color:#dc2626
-}
-.gallery-thumbnails {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:8px;
-  width:100%;
-  margin:0
-}
-.gallery-thumbnail {
-  display:block;
-  overflow:hidden;
-  width:100%;
-  padding:0;
-  border:1px solid #d1d5db;
-  border-radius:12px;
-  background:#FFFFFF
-}
-.gallery-thumbnail.is-active {
-  border:2px solid #f5b915
-}
-.gallery-thumbnail img {
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover
 }
 .modal-info {
   display:flex;
@@ -4576,9 +4535,6 @@ body.mug-is-dragging * {
 .quickview-visual {
     display:block
   }
-#modal-gallery-thumbnails.is-empty {
-    display:none
-  }
 .modal-info {
     gap:10px
   }
@@ -4622,18 +4578,6 @@ body.mug-is-dragging * {
   .quickview-visual {
     display:block;
     min-width:0
-  }
-  .modal-image {
-    display:block;
-    width:100%;
-    border-radius:18px;
-    box-sizing:border-box
-  }
-  .modal-image img {
-    display:block;
-    width:100%;
-    height:100%;
-    object-fit:cover
   }
   .modal-info {
     display:flex;
@@ -5376,25 +5320,6 @@ body.mug-is-dragging * {
 .quick-view-navidad .product-highlight-badge {
   background:#7F1D1D;
   color:#FDE68A
-}
-.quick-view-navidad .modal-image {
-  border:1.5px solid rgba(217,155,22,.55);
-  box-shadow:0 10px 26px rgba(74,14,23,.14)
-}
-.quick-view-navidad .modal-image::after {
-  content:"❄ ✦";
-  position:absolute;
-  top:10px;
-  right:10px;
-  z-index:2;
-  padding:3px 8px;
-  border:1px solid rgba(245,197,66,.5);
-  border-radius:999px;
-  background:rgba(74,14,23,.78);
-  color:#FDE68A;
-  font-size:11px;
-  line-height:1;
-  pointer-events:none
 }
 .quick-view-navidad .modal-add-button {
   border-color:#D99B16;
@@ -8691,50 +8616,18 @@ body.qv-open > .wishlist-floating-button {
   display: none !important;
 }
 
-/* Preservar colores, brillo y calidad 100% originales en imágenes de catálogo y Vista rápida (incl. Edición Navidad y Safari iOS) */
+/* Preservar colores, brillo y calidad 100% originales en imágenes de catálogo */
 .product-image,
-.product-image img,
-.product-modal .modal-image,
-.product-modal .modal-image img,
-.product-modal .modal-image .qv-slider-slide,
-.product-modal #modal-gallery-thumbnails .gallery-thumbnail,
-.product-modal #modal-gallery-thumbnails .gallery-thumbnail img,
-.quick-view-navidad .modal-image,
-.quick-view-navidad .modal-image img,
-.quick-view-navidad .modal-image .qv-slider-slide {
+.product-image img {
   mix-blend-mode: normal !important;
   filter: none !important;
   -webkit-filter: none !important;
   opacity: 1 !important;
 }
 .product-image::before,
-.product-image::after,
-.product-modal .modal-image::before,
-.product-modal .modal-image::after,
-.quick-view-navidad .modal-image::before,
-.quick-view-navidad .modal-image::after {
+.product-image::after {
   content: none !important;
   display: none !important;
-}
-.product-modal .modal-image,
-.product-modal .modal-image.is-cap-customizable,
-.quick-view-navidad .modal-image,
-.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
-  background-color: #ffffff !important;
-  background-image: none !important;
-  isolation: isolate;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-}
-.product-modal .modal-image img,
-.product-modal .modal-image .qv-slider-slide,
-.quick-view-navidad .modal-image img,
-.quick-view-navidad .modal-image .qv-slider-slide {
-  background: transparent !important;
-  mix-blend-mode: normal !important;
-  filter: none !important;
-  -webkit-filter: none !important;
-  opacity: 1 !important;
 }
 
 /* Optimización de respuesta táctil y apertura instantánea del modal Vista rápida */
@@ -9147,13 +9040,153 @@ html body #product-modal.product-modal .quickview-visual {
   box-shadow: none !important;
   box-sizing: border-box !important;
 }
+html body #product-modal.product-modal .modal-image::before,
+html body #product-modal.product-modal .modal-image::after {
+  content: none !important;
+  display: none !important;
+}
+html body #product-modal.product-modal .modal-image,
 html body #product-modal.product-modal .modal-image img,
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail,
 html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
-  max-width: none !important;
-  max-height: none !important;
-  object-fit: cover !important;
-  object-position: center center !important;
+  mix-blend-mode: normal !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  opacity: 1 !important;
   transform: none !important;
+}
+html body #product-modal.product-modal #modal-gallery-thumbnails.is-empty,
+html body #product-modal.product-modal #modal-gallery-thumbnails[hidden] {
+  display: none !important;
+}
+/* Regla única unificada de imagen principal y miniaturas en Vista rápida (escritorio) */
+@media (min-width: 769px) {
+  html body #product-modal.product-modal .modal-image {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 440px !important;
+    min-height: 440px !important;
+    max-height: 440px !important;
+    aspect-ratio: unset !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    background: #FFFFFF !important;
+    margin: 0 0 12px 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body #product-modal.product-modal .modal-image img,
+  html body #product-modal.product-modal #modal-product-image {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    display: block !important;
+    border-radius: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html body #product-modal.product-modal #modal-gallery-thumbnails,
+  html body #product-modal.product-modal .gallery-thumbnails {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: 92px !important;
+    min-height: 92px !important;
+    max-height: 92px !important;
+    margin: 0 0 12px 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail,
+  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
+    display: block !important;
+    width: 100% !important;
+    height: 92px !important;
+    min-height: 92px !important;
+    max-height: 92px !important;
+    max-width: none !important;
+    aspect-ratio: unset !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    border-radius: 12px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+}
+/* Regla única unificada de imagen principal y miniaturas en Vista rápida (móvil) */
+@media (max-width: 768px) {
+  html body #product-modal.product-modal .modal-image {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 355px !important;
+    min-height: 355px !important;
+    max-height: 355px !important;
+    aspect-ratio: unset !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    background: #FFFFFF !important;
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body #product-modal.product-modal .modal-image img,
+  html body #product-modal.product-modal #modal-product-image {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    display: block !important;
+    border-radius: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html body #product-modal.product-modal #modal-gallery-thumbnails,
+  html body #product-modal.product-modal .gallery-thumbnails {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: 80px !important;
+    min-height: 80px !important;
+    max-height: 80px !important;
+    margin: 0 0 12px 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail,
+  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
+    display: block !important;
+    width: 100% !important;
+    height: 80px !important;
+    min-height: 80px !important;
+    max-height: 80px !important;
+    max-width: none !important;
+    aspect-ratio: unset !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    border-radius: 12px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+}
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
+  border: 1px solid #d1d5db !important;
+  background: #FFFFFF !important;
+  cursor: pointer !important;
 }
 html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail:hover {
   border-color: rgba(217, 155, 22, 0.55) !important;

@@ -2378,25 +2378,22 @@ function renderizarGaleria(producto, { imagenInicialTarjeta = "" } = {}) {
     const quickviewVisual = modal?.querySelector(".quickview-visual");
     if (!quickviewVisual) return;
 
-    const esDesktop = window.matchMedia("(min-width: 769px)").matches;
-    const alturaPrincipal = esDesktop ? "460px" : "415px";
-    const alturaMiniatura = esDesktop ? "96px" : "90px";
     const urlPrincipal = imagenInicialTarjeta
         || (modalGaleria.length ? resolverUrlImagen({ ...producto, imagen: modalGaleria[0].src }) : IMAGEN_PLACEHOLDER);
     const altPrincipal = `${producto.nombre || "Producto SUBLI-INCA"}, imagen 1`;
 
     const miniaturasHtml = modalGaleria.length > 1
-        ? `<div class="gallery-thumbnails" id="modal-gallery-thumbnails" role="group" aria-label="Elegir imagen del producto" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; width:100%; height:${alturaMiniatura}; margin:0 0 12px 0; padding:0; overflow:hidden;">${
+        ? `<div class="gallery-thumbnails" id="modal-gallery-thumbnails" role="group" aria-label="Elegir imagen del producto">${
             modalGaleria.map((imagen, indice) => {
                 const urlThumb = resolverUrlImagen({ ...producto, imagen: imagen.src });
-                return `<button type="button" class="gallery-thumbnail${indice === 0 ? " is-active" : ""}" data-gallery-index="${indice}" aria-label="Ver imagen ${indice + 1}" aria-pressed="${indice === 0 ? "true" : "false"}" style="display:block; width:100%; height:${alturaMiniatura}; object-fit:cover; border-radius:12px; margin:0; padding:0; overflow:hidden; border:0; background:#FFFFFF; cursor:pointer;"><img src="${window.escapeHTML(urlThumb)}" alt="" loading="lazy" decoding="async" style="display:block; width:100%; height:${alturaMiniatura}; max-width:none; max-height:none; object-fit:cover; border-radius:12px; margin:0; padding:0;"></button>`;
+                return `<button type="button" class="gallery-thumbnail${indice === 0 ? " is-active" : ""}" data-gallery-index="${indice}" aria-label="Ver imagen ${indice + 1}" aria-pressed="${indice === 0 ? "true" : "false"}"><img src="${window.escapeHTML(urlThumb)}" alt="" loading="lazy" decoding="async"></button>`;
             }).join("")
         }</div>`
         : "";
 
     quickviewVisual.innerHTML = `
-        <figure class="modal-image" style="display:block; width:100%; height:${alturaPrincipal}; min-height:${alturaPrincipal}; max-height:${alturaPrincipal}; overflow:hidden; border-radius:18px; background:#FFFFFF; margin:0 0 10px 0; padding:0;">
-            <img id="modal-product-image" src="${window.escapeHTML(urlPrincipal)}" alt="${window.escapeHTML(altPrincipal)}" loading="eager" decoding="async" style="display:block; width:100%; height:100%; max-width:none; max-height:none; object-fit:cover; object-position:center center; border-radius:18px; margin:0; padding:0;">
+        <figure class="modal-image">
+            <img id="modal-product-image" src="${window.escapeHTML(urlPrincipal)}" alt="${window.escapeHTML(altPrincipal)}" loading="eager" decoding="async">
         </figure>
         ${miniaturasHtml}
     `;
