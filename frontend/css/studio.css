@@ -9472,3 +9472,105 @@ html body .featured-products .featured-dark-cta.products-more:active {
     box-shadow: 0 0 0 14px rgba(168, 112, 0, 0), 0 0 0 16px rgba(24, 20, 14, 0);
   }
 }
+
+/* Vista rápida · Edición Navidad: guirnalda simétrica, nítida y con centelleo sobre fondo crema */
+html body #product-modal.product-modal.quick-view-navidad .quickview-body {
+  position: relative !important;
+  padding-top: 28px !important;
+}
+html body #product-modal.product-modal.quick-view-navidad .quickview-visual {
+  padding-top: 12px !important;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-garland {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 36px !important;
+  margin: 0 auto !important;
+  display: block !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+  overflow: visible !important;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-garland .qv-navidad-wire {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 28px !important;
+  display: block !important;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulbs-row {
+  position: relative !important;
+  width: 100% !important;
+  padding: 0 44px !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  box-sizing: border-box !important;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item {
+  display: inline-flex !important;
+  margin-top: var(--bulb-top, 10px) !important;
+  filter: drop-shadow(0 2px 5px rgba(245, 184, 0, 0.55));
+  animation: xmasTwinkle 2.1s ease-in-out infinite alternate;
+  animation-delay: var(--bulb-delay, 0s);
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item svg {
+  display: block !important;
+  width: 14px !important;
+  height: 20px !important;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-baubles {
+  position: absolute !important;
+  top: 0 !important;
+  width: 48px !important;
+  height: auto !important;
+  display: block !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+  opacity: 0.96 !important;
+  filter: drop-shadow(0 2px 4px rgba(74, 37, 24, 0.22));
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-baubles.is-left {
+  left: 8px !important;
+  right: auto !important;
+  transform: scaleX(-1);
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-baubles.is-right {
+  right: 8px !important;
+  left: auto !important;
+}
+@media (max-width: 640px) {
+  html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulbs-row {
+    padding: 0 34px !important;
+  }
+  html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item svg {
+    width: 12px !important;
+    height: 17px !important;
+  }
+  html body #product-modal.product-modal.quick-view-navidad .qv-navidad-baubles {
+    width: 38px !important;
+  }
+  html body #product-modal.product-modal.quick-view-navidad .qv-navidad-baubles.is-left {
+    left: 4px !important;
+  }
+  html body #product-modal.product-modal.quick-view-navidad .qv-navidad-baubles.is-right {
+    right: 4px !important;
+  }
+}
+
+@keyframes xmasTwinkle {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.95);
+    filter: drop-shadow(0 1px 3px rgba(245, 184, 0, 0.35));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.06);
+    filter: drop-shadow(0 2px 6px rgba(245, 184, 0, 0.75));
+  }
+}

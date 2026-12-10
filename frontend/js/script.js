@@ -3043,25 +3043,47 @@ function sincronizarAdornosNavidadModal(activar) {
     const body = modal?.querySelector(".quickview-body");
     if (!body) return;
     const existenteGuirnalda = body.querySelector(".qv-navidad-garland");
-    const existenteEsferas = body.querySelector(".qv-navidad-baubles");
+    const existentesEsferas = body.querySelectorAll(".qv-navidad-baubles");
     if (!activar) {
         existenteGuirnalda?.remove();
-        existenteEsferas?.remove();
+        existentesEsferas.forEach(el => el.remove());
         return;
     }
     if (!existenteGuirnalda) {
         const guirnalda = document.createElement("div");
         guirnalda.className = "qv-navidad-garland";
         guirnalda.setAttribute("aria-hidden", "true");
-        guirnalda.innerHTML = `<svg viewBox="0 0 780 20" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 3 Q65 14 130 4 T260 4 T390 4 T520 4 T650 4 T780 3" stroke="#3c2415" stroke-width="1.4" stroke-opacity=".55"/><circle class="qv-navidad-bulb" cx="42" cy="9" r="3" fill="#FACC15"/><circle class="qv-navidad-bulb" cx="102" cy="7" r="2.8" fill="#EF4444"/><circle class="qv-navidad-bulb" cx="165" cy="9" r="3" fill="#FEF3C7"/><circle class="qv-navidad-bulb" cx="228" cy="7" r="2.8" fill="#FACC15"/><circle class="qv-navidad-bulb" cx="295" cy="9" r="3" fill="#EF4444"/><circle class="qv-navidad-bulb" cx="358" cy="7" r="2.8" fill="#FEF3C7"/><circle class="qv-navidad-bulb" cx="422" cy="9" r="3" fill="#FACC15"/><circle class="qv-navidad-bulb" cx="488" cy="7" r="2.8" fill="#EF4444"/><circle class="qv-navidad-bulb" cx="552" cy="9" r="3" fill="#FEF3C7"/><circle class="qv-navidad-bulb" cx="618" cy="7" r="2.8" fill="#FACC15"/><circle class="qv-navidad-bulb" cx="682" cy="9" r="3" fill="#EF4444"/><circle class="qv-navidad-bulb" cx="742" cy="7" r="2.8" fill="#FEF3C7"/></svg>`;
+        const colores = ["#F5B800", "#D62828", "#1B7A43", "#F5B800", "#D62828", "#1B7A43", "#F5B800", "#D62828", "#1B7A43"];
+        const alturas = [11, 16, 11, 7, 15, 7, 11, 16, 11];
+        const foquitosHtml = colores.map((color, idx) => `
+          <span class="qv-navidad-bulb-item" style="--bulb-top:${alturas[idx]}px; --bulb-delay:${(idx % 3) * 0.45}s">
+            <svg viewBox="0 0 14 20" width="14" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4.2" y="1" width="5.6" height="4.2" rx="1.2" fill="#2D241E" stroke="#6B5344" stroke-width="0.7"/>
+              <path d="M7 5.2C4.2 5.2 2.4 8 2.4 11.4C2.4 15.2 4.4 18.2 7 18.2C9.6 18.2 11.6 15.2 11.6 11.4C11.6 8 9.8 5.2 7 5.2Z" fill="${color}" stroke="#3A1D12" stroke-opacity="0.32" stroke-width="0.7"/>
+              <ellipse cx="5.4" cy="9.6" rx="1.2" ry="2.2" fill="#FFFFFF" fill-opacity="0.58"/>
+            </svg>
+          </span>
+        `).join("");
+        guirnalda.innerHTML = `
+          <svg class="qv-navidad-wire" viewBox="0 0 600 28" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 3 Q75 21 150 6 Q225 21 300 6 Q375 21 450 6 Q525 21 600 3" stroke="#4A2518" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="qv-navidad-bulbs-row">${foquitosHtml}</div>
+        `;
         body.prepend(guirnalda);
     }
-    if (!existenteEsferas) {
-        const esferas = document.createElement("div");
-        esferas.className = "qv-navidad-baubles";
-        esferas.setAttribute("aria-hidden", "true");
-        esferas.innerHTML = `<svg viewBox="0 0 68 82" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="qvGoldBauble" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="45%" stop-color="#FACC15"/><stop offset="100%" stop-color="#B47810"/></radialGradient><radialGradient id="qvRubyBauble" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FCA5A5"/><stop offset="42%" stop-color="#DC2626"/><stop offset="100%" stop-color="#7F1D1D"/></radialGradient></defs><line x1="22" y1="0" x2="22" y2="38" stroke="#D99B16" stroke-width="1.2"/><rect x="18.5" y="37" width="7" height="4" rx="1.2" fill="#D99B16"/><circle cx="22" cy="54" r="14" fill="url(#qvRubyBauble)" stroke="#F5C451" stroke-width="1"/><path d="M16 49c1.8-2.2 4.2-3.4 6.8-3.4" stroke="#FFF8E7" stroke-opacity=".65" stroke-width="1.4" stroke-linecap="round"/><line x1="50" y1="0" x2="50" y2="22" stroke="#D99B16" stroke-width="1.2"/><rect x="47" y="21" width="6" height="3.5" rx="1" fill="#B47810"/><circle cx="50" cy="35" r="11.5" fill="url(#qvGoldBauble)" stroke="#9A670E" stroke-width=".9"/><path d="M45 31c1.4-1.8 3.2-2.6 5.2-2.6" stroke="#FFFFFF" stroke-opacity=".72" stroke-width="1.3" stroke-linecap="round"/><path d="M37 16l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#FACC15" fill-opacity=".85"/></svg>`;
-        body.prepend(esferas);
+    if (existentesEsferas.length < 2) {
+        existentesEsferas.forEach(el => el.remove());
+        const crearEsquina = lado => {
+            const esferas = document.createElement("div");
+            esferas.className = `qv-navidad-baubles is-${lado}`;
+            esferas.setAttribute("aria-hidden", "true");
+            const suf = lado;
+            esferas.innerHTML = `<svg viewBox="0 0 56 58" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="qvGoldBauble-${suf}" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="48%" stop-color="#F5B800"/><stop offset="100%" stop-color="#9A670E"/></radialGradient><radialGradient id="qvRubyBauble-${suf}" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FCA5A5"/><stop offset="45%" stop-color="#D62828"/><stop offset="100%" stop-color="#7F1D1D"/></radialGradient></defs><path d="M8 2 C16 6 26 8 38 4 M10 4 C14 10 20 13 28 11" stroke="#1B7A43" stroke-width="2" stroke-linecap="round"/><line x1="18" y1="2" x2="18" y2="23" stroke="#6B1D24" stroke-width="1.3"/><rect x="15" y="22" width="6" height="3.2" rx="1" fill="#2D241E"/><circle cx="18" cy="34" r="9.5" fill="url(#qvRubyBauble-${suf})" stroke="#F5B800" stroke-width="1"/><path d="M14 31c1.2-1.4 2.8-2.2 4.6-2.2" stroke="#FFF8E7" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/><line x1="38" y1="2" x2="38" y2="15" stroke="#6B1D24" stroke-width="1.3"/><rect x="35.5" y="14" width="5" height="3" rx="0.9" fill="#2D241E"/><circle cx="38" cy="24.5" r="7.8" fill="url(#qvGoldBauble-${suf})" stroke="#7A4F08" stroke-width="0.9"/><path d="M35 22c1-1.2 2.2-1.8 3.6-1.8" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+            return esferas;
+        };
+        body.prepend(crearEsquina("right"));
+        body.prepend(crearEsquina("left"));
     }
 }
 
