@@ -9358,7 +9358,7 @@ html body #product-modal.product-modal #modal-product-description {
 @keyframes subPillSlideIn {
   from {
     opacity: 0;
-    transform: translateX(28px);
+    transform: translateX(24px);
   }
   to {
     opacity: 1;

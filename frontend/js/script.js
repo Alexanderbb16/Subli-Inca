@@ -908,7 +908,7 @@ function animarEntradaSubcategorias(subEl) {
 
     window.requestAnimationFrame(() => {
         if (subPeekCancelado || subEl.hidden) return;
-        if (subEl.scrollWidth <= subEl.clientWidth + 8) return;
+        if (subEl.scrollWidth <= subEl.clientWidth) return;
 
         const pills = subEl.querySelectorAll(".subcategory-pill");
         pills.forEach((pill, idx) => {
@@ -922,7 +922,7 @@ function animarEntradaSubcategorias(subEl) {
             subTimerPulso = 0;
             if (subPeekCancelado || subEl.hidden || subEl.scrollLeft > 5) return;
             subEl.style.scrollSnapType = "none";
-            subEl.scrollTo({ left: Math.min(48, subEl.scrollWidth - subEl.clientWidth), behavior: "smooth" });
+            subEl.scrollTo({ left: Math.min(45, subEl.scrollWidth - subEl.clientWidth), behavior: "smooth" });
             subTimerRegreso = window.setTimeout(() => {
                 subTimerRegreso = 0;
                 if (subPeekCancelado || subEl.hidden) return;
@@ -1357,7 +1357,7 @@ function seleccionarCategoriaDesdeDock(categoriaSeleccionada, { scroll = true } 
         boton.classList.toggle("is-active", activa);
         boton.setAttribute("aria-pressed", String(activa));
     });
-    renderizarBarraSubcategorias(categoriaSeleccionada, { animar: true });
+    renderizarBarraSubcategorias(categoriaSeleccionada);
 
     if (productosCatalogoCargado && !productosCatalogoError) {
         categoriaPendienteDock = null;
