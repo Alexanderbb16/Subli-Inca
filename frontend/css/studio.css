@@ -2021,13 +2021,13 @@ body.mug-is-dragging * {
 .catalog-filter .filter-count:empty {
   display:none
 }
-.catalog-filter:hover {
+.catalog-filters:not(.is-peeking) .catalog-filter:hover {
   border-color:#D4A843;
   color:#181410;
   transform:translateY(-1px);
   box-shadow:0 6px 14px rgba(212,168,67,.18)
 }
-.catalog-filter.active {
+.catalog-filters:not(.is-peeking) .catalog-filter.active {
   border-color:#E5A922;
   background:#E5A922;
   color:#181410;
@@ -4913,8 +4913,8 @@ body.mug-is-dragging * {
   transform:skewX(-18deg);
   animation:navidadPillShimmer 3.5s ease-in-out infinite
 }
-.catalog-filter.is-festive:not(.active):hover,
-.catalog-filter[data-categoria="Especial Navidad"]:not(.active):hover {
+.catalog-filters:not(.is-peeking) .catalog-filter.is-festive:not(.active):hover,
+.catalog-filters:not(.is-peeking) .catalog-filter[data-categoria="Especial Navidad"]:not(.active):hover {
   transform:translateY(-2px);
   border-color:rgba(185,28,28,.8)!important;
   box-shadow:0 6px 18px rgba(185,28,28,.22)!important
@@ -9358,9 +9358,11 @@ html body #product-modal.product-modal #modal-product-description {
     scroll-snap-type: none !important;
     scroll-behavior: auto !important;
   }
-  html body #catalogo-completo .catalog-filters.is-peeking > button {
-    animation: catalogMainPeek 1.1s ease-in-out both !important;
-    will-change: transform;
+  html body #catalogo-completo .catalog-filters.is-peeking > button,
+  body #catalogo-completo .catalog-filters.is-peeking > button {
+    animation: catalogMainPeek 1.15s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    will-change: transform !important;
+    transition: none !important;
   }
   html body #catalogo-completo #subcategory-filters .subcategory-pill.is-stagger-enter {
     animation: subPillSlideIn 420ms cubic-bezier(0.22, 1.25, 0.36, 1) calc(var(--sub-idx, 0) * 45ms) both;

@@ -1614,15 +1614,14 @@ let reconectarPeekFiltrosCatalogo = null;
                 timerFinMain = 0;
                 barraActual.classList.remove("is-peeking");
                 actualizarEstadoFinFiltros();
-            }, 1150);
-        }, 240);
+            }, 1200);
+        }, 200);
     };
 
     let catalogObserver = null;
     const conectarObserverCatalogo = () => {
         catalogObserver?.disconnect();
-        const objetivo = shell || obtenerContenedorCategoriasPrincipales();
-        if (!objetivo) return;
+        if (!seccionCatalogo) return;
 
         if (!("IntersectionObserver" in window)) {
             enPantalla = true;
@@ -1647,23 +1646,26 @@ let reconectarPeekFiltrosCatalogo = null;
                     canceladoMain = false;
                 }
             });
-        }, { threshold: 0.15 });
-        catalogObserver.observe(objetivo);
+        }, { threshold: 0.05, rootMargin: "0px" });
+        catalogObserver.observe(seccionCatalogo);
     };
 
     conectarObserverCatalogo();
 
     reconectarPeekFiltrosCatalogo = () => {
         window.requestAnimationFrame(() => {
-            actualizarEstadoFinFiltros();
-            const barra = obtenerContenedorCategoriasPrincipales();
-            if (estaVisibleEnViewport(barra) && !animadoEnEstaVista) {
-                enPantalla = true;
-                canceladoMain = false;
-                animarAsomoCategoriasPrincipales();
-            } else {
-                conectarObserverCatalogo();
-            }
+            window.requestAnimationFrame(() => {
+                actualizarEstadoFinFiltros();
+                const rectSeccion = seccionCatalogo.getBoundingClientRect();
+                const seccionVisible = rectSeccion.height > 0 && rectSeccion.top < window.innerHeight && rectSeccion.bottom > 0;
+                if (seccionVisible && !animadoEnEstaVista) {
+                    enPantalla = true;
+                    canceladoMain = false;
+                    animarAsomoCategoriasPrincipales();
+                } else {
+                    conectarObserverCatalogo();
+                }
+            });
         });
     };
 
