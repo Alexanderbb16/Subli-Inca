@@ -9372,60 +9372,62 @@ html body #product-modal.product-modal #modal-product-description {
   }
 }
 
-/* Rediseño premium CTA "Ver todos los productos →" en Productos destacados */
+/* Rediseño oscuro con letras doradas y onda radar (estilo "Sistema listo") en CTA "Ver todos los productos →" */
 html body .featured-products .featured-dark-cta.products-more {
   position: relative;
-  overflow: hidden !important;
+  overflow: visible !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  padding: 13px 26px !important;
+  padding: 13px 28px !important;
   border-radius: 999px !important;
-  border: 1.5px solid rgba(255, 232, 145, 0.85) !important;
-  background: linear-gradient(135deg, #F5B800 0%, #E09F00 50%, #F7C933 100%) !important;
-  color: #1A1408 !important;
+  border: 1.5px solid rgba(245, 184, 0, 0.7) !important;
+  background: linear-gradient(180deg, #1E1B16 0%, #12100C 100%) !important;
+  color: #F5B800 !important;
   font-weight: 700 !important;
   font-size: 13.5px !important;
   letter-spacing: 0.01em !important;
-  box-shadow: 0 8px 22px rgba(245, 184, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.14) !important;
-  animation: ctaAttentionPulse 3.2s ease-in-out infinite !important;
-  will-change: transform, box-shadow;
-  transition: filter 0.2s ease, transform 0.14s ease !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22) !important;
+  animation: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease !important;
+}
+html body .featured-products .featured-dark-cta.products-more::before {
+  content: none !important;
+  display: none !important;
+}
+html body .featured-products .featured-dark-cta.products-more::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -1.5px !important;
+  border-radius: 999px !important;
+  pointer-events: none !important;
+  box-shadow: 0 0 0 0 rgba(245, 184, 0, 0.55);
+  animation: ctaGoldRadar 2.4s ease-out infinite !important;
 }
 html body .featured-products .featured-dark-cta.products-more > span,
 html body .featured-products .featured-dark-cta.products-more > b {
   position: relative;
   z-index: 1;
-  color: #1A1408 !important;
+  color: #F5B800 !important;
 }
 html body .featured-products .featured-dark-cta.products-more > b {
   display: inline-block !important;
   font-weight: 800 !important;
-  animation: ctaArrowNudge 3.2s ease-in-out infinite !important;
-}
-html body .featured-products .featured-dark-cta.products-more::before {
-  content: "" !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: -120% !important;
-  width: 65% !important;
-  height: 100% !important;
-  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%) !important;
-  pointer-events: none !important;
-  z-index: 0 !important;
-  animation: ctaShimmerSweep 3.2s ease-in-out infinite !important;
+  animation: none !important;
+  transition: transform 0.2s ease !important;
 }
 html body .featured-products .featured-dark-cta.products-more:hover {
-  background: linear-gradient(135deg, #F7C21A 0%, #E6A600 50%, #F9D24B 100%) !important;
-  border-color: rgba(255, 238, 170, 0.95) !important;
-  color: #1A1408 !important;
-  filter: brightness(1.04);
+  background: linear-gradient(180deg, #27221B 0%, #16130E 100%) !important;
+  border-color: rgba(245, 184, 0, 0.95) !important;
+  color: #F5B800 !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), 0 0 14px rgba(245, 184, 0, 0.18) !important;
+}
+html body .featured-products .featured-dark-cta.products-more:hover > b {
+  transform: translateX(3px) !important;
 }
 html body .featured-products .featured-dark-cta.products-more:active {
-  animation: none !important;
-  transform: scale(0.96) !important;
-  box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3), 0 1px 4px rgba(0, 0, 0, 0.14) !important;
+  transform: scale(0.97) !important;
 }
 @media (min-width: 992px) {
   html body .featured-products .featured-dark-cta.products-more {
@@ -9433,11 +9435,13 @@ html body .featured-products .featured-dark-cta.products-more:active {
     right: 0 !important;
     top: 50% !important;
     margin-top: 0 !important;
-    animation: ctaAttentionPulseDesktop 3.2s ease-in-out infinite !important;
+    transform: translateY(-50%) !important;
+  }
+  html body .featured-products .featured-dark-cta.products-more:hover {
+    transform: translateY(calc(-50% - 1px)) !important;
   }
   html body .featured-products .featured-dark-cta.products-more:active {
-    animation: none !important;
-    transform: translateY(-50%) scale(0.96) !important;
+    transform: translateY(-50%) scale(0.97) !important;
   }
 }
 @media (max-width: 991px) {
@@ -9447,78 +9451,14 @@ html body .featured-products .featured-dark-cta.products-more:active {
   }
 }
 
-@keyframes ctaShimmerSweep {
-  0%, 56% {
-    left: -120%;
-    opacity: 0;
+@keyframes ctaGoldRadar {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 184, 0, 0.55);
   }
-  62% {
-    opacity: 1;
+  70% {
+    box-shadow: 0 0 0 12px rgba(245, 184, 0, 0);
   }
-  86% {
-    left: 140%;
-    opacity: 1;
-  }
-  92%, 100% {
-    left: 140%;
-    opacity: 0;
-  }
-}
-
-@keyframes ctaAttentionPulse {
-  0%, 60%, 100% {
-    transform: scale(1) rotate(0deg);
-    box-shadow: 0 8px 22px rgba(245, 184, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.14);
-  }
-  67% {
-    transform: scale(1.045) rotate(-1.2deg);
-    box-shadow: 0 10px 26px rgba(245, 184, 0, 0.48), 0 0 0 0 rgba(245, 184, 0, 0.45);
-  }
-  73% {
-    transform: scale(1.05) rotate(1.2deg);
-    box-shadow: 0 10px 26px rgba(245, 184, 0, 0.46), 0 0 0 5px rgba(245, 184, 0, 0.18);
-  }
-  79% {
-    transform: scale(1.04) rotate(-0.8deg);
-    box-shadow: 0 10px 24px rgba(245, 184, 0, 0.4), 0 0 0 8px rgba(245, 184, 0, 0);
-  }
-  86% {
-    transform: scale(1) rotate(0deg);
-    box-shadow: 0 8px 22px rgba(245, 184, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.14);
-  }
-}
-
-@keyframes ctaAttentionPulseDesktop {
-  0%, 60%, 100% {
-    transform: translateY(-50%) scale(1) rotate(0deg);
-    box-shadow: 0 8px 22px rgba(245, 184, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.14);
-  }
-  67% {
-    transform: translateY(-50%) scale(1.045) rotate(-1.2deg);
-    box-shadow: 0 10px 26px rgba(245, 184, 0, 0.48), 0 0 0 0 rgba(245, 184, 0, 0.45);
-  }
-  73% {
-    transform: translateY(-50%) scale(1.05) rotate(1.2deg);
-    box-shadow: 0 10px 26px rgba(245, 184, 0, 0.46), 0 0 0 5px rgba(245, 184, 0, 0.18);
-  }
-  79% {
-    transform: translateY(-50%) scale(1.04) rotate(-0.8deg);
-    box-shadow: 0 10px 24px rgba(245, 184, 0, 0.4), 0 0 0 8px rgba(245, 184, 0, 0);
-  }
-  86% {
-    transform: translateY(-50%) scale(1) rotate(0deg);
-    box-shadow: 0 8px 22px rgba(245, 184, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.14);
-  }
-}
-
-@keyframes ctaArrowNudge {
-  0%, 62%, 88%, 100% {
-    transform: translateX(0);
-  }
-  73% {
-    transform: translateX(4px);
-  }
-  80% {
-    transform: translateX(3px);
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 184, 0, 0);
   }
 }
