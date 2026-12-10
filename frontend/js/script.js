@@ -1044,9 +1044,9 @@ function renderizarNieveNavidad(activar) {
         span.textContent = tipo.glyph;
         const leftPct = 3 + ((i * 37) % 94);
         const sizePx = 12 + ((i * 3) % 9);
-        const durNum = 7 + ((i * 1.13) % 6);
+        const durNum = 28 + ((i * 3.17) % 18);
         const durSec = durNum.toFixed(1);
-        const delaySec = -((i / total) * durNum).toFixed(2);
+        const delaySec = -(2 + ((i / (total - 1)) * 33)).toFixed(2);
         const swayPx = i % 2 === 0 ? 18 : -18;
         const driftPx = i % 2 === 0 ? -14 : 16;
         span.style.left = `${leftPct.toFixed(1)}%`;

@@ -9604,7 +9604,17 @@ html body #catalogo-completo.navidad-theme-active #navidad-snow-particles {
   height: 100% !important;
   overflow: hidden !important;
   pointer-events: none !important;
-  z-index: 4 !important;
+  z-index: 0 !important;
+}
+html body #catalogo-completo.navidad-theme-active > .section-title-row,
+html body #catalogo-completo.navidad-theme-active > .catalog-filters-shell,
+html body #catalogo-completo.navidad-theme-active > .catalog-filters,
+html body #catalogo-completo.navidad-theme-active > .subcategory-filters,
+html body #catalogo-completo.navidad-theme-active > .navidad-banner,
+html body #catalogo-completo.navidad-theme-active > .products-grid,
+html body #catalogo-completo.navidad-theme-active > .catalog-load-more-wrap {
+  position: relative !important;
+  z-index: 2 !important;
 }
 html body #catalogo-completo.navidad-theme-active #navidad-snow-particles .navidad-particle {
   display: block !important;
@@ -9612,7 +9622,7 @@ html body #catalogo-completo.navidad-theme-active #navidad-snow-particles .navid
   top: -20px;
   pointer-events: none !important;
   user-select: none !important;
-  animation: navidadSnowFallFull var(--fall-dur, 10s) linear var(--fall-delay, 0s) infinite !important;
+  animation: navidadSnowFallFull var(--fall-dur, 36s) linear var(--fall-delay, 0s) infinite !important;
 }
 
 @keyframes navidadSnowFallFull {
