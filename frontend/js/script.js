@@ -1981,7 +1981,7 @@ const modalBotonesFavoritos = Array.from(modal?.querySelectorAll("[data-modal-fa
 const modalCantidad = document.getElementById("modal-cantidad");
 
 function parsearPreciosBloqueTallas(producto) {
-    const vacio = { ninos: null, adultosBase: null, xl: null, xxl: null };
+    const vacio = { ninos: null, adultosBase: null, xl: null, xxl: null, oz11: null, oz15: null };
     const raw = producto?.preciosTallasJson;
     if (!raw) return vacio;
     let obj = raw;
@@ -2004,13 +2004,34 @@ function parsearPreciosBloqueTallas(producto) {
         ninos: leerPrecio(obj.ninos),
         adultosBase: leerPrecio(obj.adultosBase),
         xl: leerPrecio(obj.xl),
-        xxl: leerPrecio(obj.xxl)
+        xxl: leerPrecio(obj.xxl),
+        oz11: leerPrecio(obj.oz11),
+        oz15: leerPrecio(obj.oz15)
+    };
+}
+
+function construirVariantesPorCapacidadTaza(producto) {
+    const bloques = parsearPreciosBloqueTallas(producto);
+    const opciones = [];
+    if (bloques.oz11 !== null) {
+        opciones.push({ valor: "11 oz", etiqueta: "11 oz", precioUnitario: bloques.oz11, incremento: 0 });
+    }
+    if (bloques.oz15 !== null) {
+        opciones.push({ valor: "15 oz", etiqueta: "15 oz", precioUnitario: bloques.oz15, incremento: 0 });
+    }
+    if (!opciones.length) return null;
+    const seleccionada = opciones.some(op => op.valor === "11 oz") ? "11 oz" : opciones[0].valor;
+    return {
+        opciones,
+        grupos: null,
+        etiqueta: "Capacidad",
+        seleccionada
     };
 }
 
 function construirVariantesPorBloques(producto) {
     const bloques = parsearPreciosBloqueTallas(producto);
-    const tieneBloques = Object.values(bloques).some(v => v !== null);
+    const tieneBloques = [bloques.ninos, bloques.adultosBase, bloques.xl, bloques.xxl].some(v => v !== null);
     if (!tieneBloques) return null;
 
     const grupos = [];
@@ -2091,6 +2112,8 @@ function formatearEtiquetaVarianteCarrito(variante) {
 }
 
 function obtenerVariantesProducto(producto) {
+    const porCapacidadTaza = construirVariantesPorCapacidadTaza(producto);
+    if (porCapacidadTaza) return porCapacidadTaza;
     const porBloques = construirVariantesPorBloques(producto);
     if (porBloques) return porBloques;
     const fuentes = [
@@ -2555,6 +2578,8 @@ function reiniciarConfirmacionLimpiarFavoritos() {
 }
 
 function obtenerVariantePorDefectoFavorito(producto) {
+    const porCapacidadTaza = construirVariantesPorCapacidadTaza(producto);
+    if (porCapacidadTaza?.seleccionada) return porCapacidadTaza.seleccionada;
     const porBloques = construirVariantesPorBloques(producto);
     if (porBloques?.seleccionada) return porBloques.seleccionada;
     const catClave = normalizarCategoriaCatalogo(producto?.categoria);
@@ -2564,6 +2589,11 @@ function obtenerVariantePorDefectoFavorito(producto) {
 }
 
 function obtenerPrecioPorDefectoFavorito(producto) {
+    const porCapacidadTaza = construirVariantesPorCapacidadTaza(producto);
+    if (porCapacidadTaza?.seleccionada) {
+        const op = porCapacidadTaza.opciones.find(item => item.valor === porCapacidadTaza.seleccionada);
+        if (op && Number.isFinite(op.precioUnitario)) return op.precioUnitario;
+    }
     const porBloques = construirVariantesPorBloques(producto);
     if (porBloques?.seleccionada) {
         const op = porBloques.opciones.find(item => item.valor === porBloques.seleccionada);
@@ -3482,12 +3512,24 @@ document.addEventListener("click", event => {
         const producto = productosDisponibles.find(item => String(item.id) === String(id));
         if (producto) {
             const catClave = normalizarCategoriaCatalogo(producto.categoria);
-            const variantePorDefecto = catClave === "tomatodos"
+            const porCapacidadTaza = construirVariantesPorCapacidadTaza(producto);
+            const porBloques = construirVariantesPorBloques(producto);
+            let variantePorDefecto = catClave === "tomatodos"
                 ? "500 ml"
                 : catClave === "gorros"
                     ? "Color: Negro"
                     : "Estándar";
-            agregarProductoAlCarrito(producto, 1, variantePorDefecto, "", "", Number(producto.precio || 0));
+            let precioPorDefecto = Number(producto.precio || 0);
+            if (porCapacidadTaza?.seleccionada) {
+                variantePorDefecto = porCapacidadTaza.seleccionada;
+                const op = porCapacidadTaza.opciones.find(item => item.valor === porCapacidadTaza.seleccionada);
+                if (op && Number.isFinite(op.precioUnitario)) precioPorDefecto = op.precioUnitario;
+            } else if (porBloques?.seleccionada) {
+                variantePorDefecto = porBloques.seleccionada;
+                const op = porBloques.opciones.find(item => item.valor === porBloques.seleccionada);
+                if (op && Number.isFinite(op.precioUnitario)) precioPorDefecto = op.precioUnitario;
+            }
+            agregarProductoAlCarrito(producto, 1, variantePorDefecto, "", "", precioPorDefecto);
             if (agregar._addedTimer) window.clearTimeout(agregar._addedTimer);
             agregar.textContent = "✓ Agregado";
             agregar._addedTimer = window.setTimeout(() => {

@@ -5640,8 +5640,13 @@ function categorySupportsSizeBlockPricing(category) {
     return key === "polos" || key === "poleras" || key === "bodies" || key.includes("polo");
 }
 
+function categorySupportsMugCapacityPricing(category) {
+    const key = String(category || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+    return key === "tazas" || key.includes("taza");
+}
+
 function parseSizeBlockPrices(raw) {
-    const empty = { ninos: null, adultosBase: null, xl: null, xxl: null };
+    const empty = { ninos: null, adultosBase: null, xl: null, xxl: null, oz11: null, oz15: null };
     if (!raw) return empty;
     let obj = raw;
     if (typeof raw === "string") {
@@ -5663,41 +5668,64 @@ function parseSizeBlockPrices(raw) {
         ninos: toPrice(obj.ninos),
         adultosBase: toPrice(obj.adultosBase),
         xl: toPrice(obj.xl),
-        xxl: toPrice(obj.xxl)
+        xxl: toPrice(obj.xxl),
+        oz11: toPrice(obj.oz11),
+        oz15: toPrice(obj.oz15)
     };
 }
 
 function renderProductSizeBlockPrices(category, rawPrices = null) {
     const group = document.getElementById("product-size-prices-group");
+    const mugGroup = document.getElementById("product-mug-prices-group");
     const inputNinos = document.getElementById("product-price-ninos");
     const inputAdultos = document.getElementById("product-price-adultos-base");
     const inputXl = document.getElementById("product-price-xl");
     const inputXxl = document.getElementById("product-price-xxl");
-    if (!group) return;
+    const inputMug11 = document.getElementById("product-price-mug-11oz");
+    const inputMug15 = document.getElementById("product-price-mug-15oz");
 
     const parsed = parseSizeBlockPrices(rawPrices);
-    const hasSavedPrices = Object.values(parsed).some(v => v !== null);
-    const hasVariantsChecked = document.querySelectorAll("#product-variants-checks input[type='checkbox']:checked").length > 0;
-    const shouldShow = categorySupportsSizeBlockPricing(category) || hasSavedPrices || hasVariantsChecked;
-    group.hidden = !shouldShow;
+    const hasSavedSizePrices = [parsed.ninos, parsed.adultosBase, parsed.xl, parsed.xxl].some(v => v !== null);
+    const hasSavedMugPrices = [parsed.oz11, parsed.oz15].some(v => v !== null);
+    const isMugCat = categorySupportsMugCapacityPricing(category);
+
+    if (mugGroup) {
+        mugGroup.hidden = !(isMugCat || hasSavedMugPrices);
+    }
+    if (group) {
+        const hasVariantsChecked = document.querySelectorAll("#product-variants-checks input[type='checkbox']:checked").length > 0;
+        const shouldShowSizes = !isMugCat && (categorySupportsSizeBlockPricing(category) || hasSavedSizePrices || hasVariantsChecked);
+        group.hidden = !shouldShowSizes;
+    }
 
     if (rawPrices !== undefined) {
         if (inputNinos) inputNinos.value = parsed.ninos != null ? String(parsed.ninos) : "";
         if (inputAdultos) inputAdultos.value = parsed.adultosBase != null ? String(parsed.adultosBase) : "";
         if (inputXl) inputXl.value = parsed.xl != null ? String(parsed.xl) : "";
         if (inputXxl) inputXxl.value = parsed.xxl != null ? String(parsed.xxl) : "";
+        if (inputMug11) inputMug11.value = parsed.oz11 != null ? String(parsed.oz11) : "";
+        if (inputMug15) inputMug15.value = parsed.oz15 != null ? String(parsed.oz15) : "";
     }
 }
 
 function readProductSizeBlockPricesFromForm() {
-    const group = document.getElementById("product-size-prices-group");
-    if (!group || group.hidden) return "{}";
     const readPositive = id => {
         const raw = document.getElementById(id)?.value;
         if (raw === null || raw === undefined || String(raw).trim() === "") return null;
         const num = Number(raw);
         return Number.isFinite(num) && num > 0 ? Number(num.toFixed(2)) : null;
     };
+    const mugGroup = document.getElementById("product-mug-prices-group");
+    if (mugGroup && !mugGroup.hidden) {
+        const result = {};
+        const oz11 = readPositive("product-price-mug-11oz");
+        const oz15 = readPositive("product-price-mug-15oz");
+        if (oz11 !== null) result.oz11 = oz11;
+        if (oz15 !== null) result.oz15 = oz15;
+        return JSON.stringify(result);
+    }
+    const group = document.getElementById("product-size-prices-group");
+    if (!group || group.hidden) return "{}";
     const result = {};
     const ninos = readPositive("product-price-ninos");
     const adultosBase = readPositive("product-price-adultos-base");

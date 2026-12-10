@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/admin.css?v=20261210-size-block-prices">
+  <link rel="stylesheet" href="css/admin.css?v=20261210-mug-capacity-prices">
   <link rel="stylesheet" href="css/responsive.css?v=20261207-qv-square">
 </head>
 <body>
@@ -777,6 +777,20 @@
               </div>
             </div>
           </div>
+          <div class="form-span-2 admin-config-group size-block-pricing-box" id="product-mug-prices-group" hidden>
+            <div class="size-block-pricing-head">
+              <span class="admin-config-label">Precios por capacidad de taza <small>(Opcional · deja en blanco la capacidad que no aplique)</small></span>
+            </div>
+            <div class="size-block-pricing-sections">
+              <div class="size-block-pricing-card">
+                <span class="size-block-group-title"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> Capacidades disponibles</span>
+                <div class="mug-capacity-grid">
+                  <label>Precio 11 oz — Estándar (S/)<input id="product-price-mug-11oz" type="number" min="0" step="0.01" placeholder="Ej. 20.00"></label>
+                  <label>Precio 15 oz — Grande (S/)<input id="product-price-mug-15oz" type="number" min="0" step="0.01" placeholder="Ej. 26.00"></label>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="form-span-2 admin-config-group">
             <span class="admin-config-label">Colores disponibles</span>
             <div class="admin-check-pills" id="product-colors-checks"></div>
@@ -1034,6 +1048,6 @@
   <script src="js/config.js?v=20261205-14" defer></script>
   <script src="js/auth.js?v=20261205-17" defer></script>
   <script src="js/proteger-admin.js?v=20261205-5" defer></script>
-  <script src="js/admin.js?v=20261210-size-block-prices" defer></script>
+  <script src="js/admin.js?v=20261210-mug-capacity-prices" defer></script>
 </body>
 </html>
