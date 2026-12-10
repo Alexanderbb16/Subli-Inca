@@ -9514,9 +9514,24 @@ html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulbs-row 
 html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item {
   display: inline-flex !important;
   margin-top: var(--bulb-top, 10px) !important;
-  filter: drop-shadow(0 2px 5px rgba(245, 184, 0, 0.55));
-  animation: xmasTwinkle 2.1s ease-in-out infinite alternate;
-  animation-delay: var(--bulb-delay, 0s);
+  opacity: 1 !important;
+  filter: brightness(0.95);
+  animation: xmasBlink 1.6s linear infinite !important;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item:nth-child(3n + 1) {
+  color: #F5B800;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item:nth-child(3n + 2) {
+  color: #D62828;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item:nth-child(3n) {
+  color: #1B7A43;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item:nth-child(odd) {
+  animation-delay: 0s !important;
+}
+html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item:nth-child(even) {
+  animation-delay: 0.8s !important;
 }
 html body #product-modal.product-modal.quick-view-navidad .qv-navidad-bulb-item svg {
   display: block !important;
@@ -9562,15 +9577,13 @@ html body #product-modal.product-modal.quick-view-navidad .qv-navidad-baubles.is
   }
 }
 
-@keyframes xmasTwinkle {
-  0% {
-    opacity: 0.72;
-    transform: scale(0.95);
-    filter: drop-shadow(0 1px 3px rgba(245, 184, 0, 0.35));
-  }
-  100% {
+@keyframes xmasBlink {
+  0%, 45%, 100% {
     opacity: 1;
-    transform: scale(1.06);
-    filter: drop-shadow(0 2px 6px rgba(245, 184, 0, 0.75));
+    filter: brightness(1.32) drop-shadow(0 0 7px currentColor) drop-shadow(0 2px 5px rgba(245, 184, 0, 0.75));
+  }
+  50%, 95% {
+    opacity: 1;
+    filter: brightness(0.95);
   }
 }
