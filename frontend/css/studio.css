@@ -9324,6 +9324,8 @@ html body #product-modal.product-modal #modal-product-description {
 @media (max-width: 768px) {
   html body #catalogo-completo .catalog-filters-shell {
     position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   html body #catalogo-completo .catalog-filters-shell::after {
     content: "" !important;
@@ -9345,6 +9347,8 @@ html body #product-modal.product-modal #modal-product-description {
     display: flex !important;
     flex-wrap: nowrap !important;
     justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: 100% !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch !important;

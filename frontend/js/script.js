@@ -1533,20 +1533,33 @@ let reconectarPeekFiltrosCatalogo = null;
 /* Animación 1 (solo al bajar a "Todo el catálogo"): asomo únicamente en la fila de categorías principales */
 (() => {
     const seccionCatalogo = document.getElementById("catalogo-completo");
+    if (!seccionCatalogo) return;
+
+    const obtenerContenedorCategoriasPrincipales = () => {
+        const porClase = seccionCatalogo.querySelector(".catalog-filters");
+        if (porClase) return porClase;
+        const botonRef = seccionCatalogo.querySelector(
+            'button[data-offers-filter="true"], button[data-categoria="Especial Navidad"], button[data-categoria]'
+        );
+        return botonRef?.parentElement || null;
+    };
+
     const shell = document.getElementById("catalog-filters-shell");
-    const filters = shell?.querySelector(".catalog-filters") || document.querySelector("#catalogo-completo .catalog-filters");
-    if (!filters || !seccionCatalogo) return;
+    const filters = obtenerContenedorCategoriasPrincipales();
+    if (!filters) return;
 
     const actualizarEstadoFinFiltros = () => {
-        if (filters.clientWidth === 0) return;
-        const alFinal = filters.scrollLeft + filters.clientWidth >= filters.scrollWidth - 8;
-        filters.classList.toggle("at-end", alFinal);
+        const barra = obtenerContenedorCategoriasPrincipales();
+        if (!barra || barra.clientWidth === 0) return;
+        const alFinal = barra.scrollLeft + barra.clientWidth >= barra.scrollWidth - 8;
+        barra.classList.toggle("at-end", alFinal);
         shell?.classList.toggle("at-end", alFinal);
     };
 
     filters.addEventListener("scroll", actualizarEstadoFinFiltros, { passive: true });
 
     let enPantalla = false;
+    let animadoEnEstaVista = false;
     let canceladoMain = false;
     let timerInicioMain = 0;
     let timerRegresoMain = 0;
@@ -1557,72 +1570,103 @@ let reconectarPeekFiltrosCatalogo = null;
         if (timerInicioMain) { window.clearTimeout(timerInicioMain); timerInicioMain = 0; }
         if (timerRegresoMain) { window.clearTimeout(timerRegresoMain); timerRegresoMain = 0; }
         if (timerSnapMain) { window.clearTimeout(timerSnapMain); timerSnapMain = 0; }
-        filters.style.scrollSnapType = "";
+        const barra = obtenerContenedorCategoriasPrincipales();
+        if (barra) barra.style.scrollSnapType = "";
     };
 
     filters.addEventListener("touchstart", cancelarRegresoMain, { passive: true });
     filters.addEventListener("pointerdown", cancelarRegresoMain, { passive: true });
     filters.addEventListener("wheel", cancelarRegresoMain, { passive: true });
 
+    const estaVisibleEnViewport = el => {
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.height > 0 && rect.width > 0 && rect.top < window.innerHeight && rect.bottom > 0;
+    };
+
     const animarAsomoCategoriasPrincipales = () => {
         if (window.innerWidth > 768) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (filters.scrollWidth <= filters.clientWidth + 10 || filters.scrollLeft > 5) return;
+
+        const barra = obtenerContenedorCategoriasPrincipales();
+        if (!barra || barra.scrollWidth <= barra.clientWidth + 10 || barra.scrollLeft > 5) return;
 
         cancelarRegresoMain();
         canceladoMain = false;
+        animadoEnEstaVista = true;
 
         timerInicioMain = window.setTimeout(() => {
             timerInicioMain = 0;
-            if (canceladoMain || !enPantalla || filters.scrollLeft > 5) return;
-            filters.style.scrollSnapType = "none";
-            filters.scrollTo({ left: Math.min(85, filters.scrollWidth - filters.clientWidth), behavior: "smooth" });
+            const barraActual = obtenerContenedorCategoriasPrincipales();
+            if (canceladoMain || !barraActual || barraActual.scrollLeft > 5) return;
+            if (barraActual.scrollWidth <= barraActual.clientWidth + 10) return;
+
+            barraActual.style.scrollSnapType = "none";
+            barraActual.scrollTo({
+                left: Math.min(90, barraActual.scrollWidth - barraActual.clientWidth),
+                behavior: "smooth"
+            });
+
             timerRegresoMain = window.setTimeout(() => {
                 timerRegresoMain = 0;
-                if (canceladoMain || !enPantalla) return;
-                filters.scrollTo({ left: 0, behavior: "smooth" });
+                if (canceladoMain) return;
+                barraActual.scrollTo({ left: 0, behavior: "smooth" });
                 timerSnapMain = window.setTimeout(() => {
                     timerSnapMain = 0;
-                    filters.style.scrollSnapType = "";
+                    barraActual.style.scrollSnapType = "";
                     actualizarEstadoFinFiltros();
                 }, 520);
             }, 650);
-        }, 320);
+        }, 280);
     };
 
     let catalogObserver = null;
     const conectarObserverCatalogo = () => {
         catalogObserver?.disconnect();
+        const objetivo = shell || obtenerContenedorCategoriasPrincipales();
+        if (!objetivo) return;
+
         if (!("IntersectionObserver" in window)) {
             enPantalla = true;
             actualizarEstadoFinFiltros();
-            animarAsomoCategoriasPrincipales();
+            if (!animadoEnEstaVista) animarAsomoCategoriasPrincipales();
             return;
         }
+
         catalogObserver = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
+                    enPantalla = true;
                     actualizarEstadoFinFiltros();
-                    if (!enPantalla) {
-                        enPantalla = true;
+                    if (!animadoEnEstaVista) {
                         canceladoMain = false;
                         animarAsomoCategoriasPrincipales();
                     }
                 } else {
                     enPantalla = false;
+                    animadoEnEstaVista = false;
                     cancelarRegresoMain();
                     canceladoMain = false;
                 }
             });
-        }, { threshold: 0.2 });
-        catalogObserver.observe(shell || filters);
+        }, { threshold: 0.15 });
+        catalogObserver.observe(objetivo);
     };
 
     conectarObserverCatalogo();
 
     reconectarPeekFiltrosCatalogo = () => {
-        actualizarEstadoFinFiltros();
-        conectarObserverCatalogo();
+        window.requestAnimationFrame(() => {
+            actualizarEstadoFinFiltros();
+            const barra = obtenerContenedorCategoriasPrincipales();
+            if (estaVisibleEnViewport(barra) && !animadoEnEstaVista) {
+                enPantalla = true;
+                canceladoMain = false;
+                animarAsomoCategoriasPrincipales();
+            } else {
+                conectarObserverCatalogo();
+            }
+        });
     };
 
     window.addEventListener("resize", () => {
