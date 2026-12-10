@@ -9779,3 +9779,230 @@ html body #catalogo-completo .custom-order-cta:active {
 .mug-comparison .mug-handle {
   will-change: left, transform;
 }
+
+/* Rediseño del drawer "Carrito de compras" idéntico en estética luminosa a "Mis Favoritos" */
+html body #cart-modal.cart-modal .cart-modal-content {
+  background: #FAF7F0 !important;
+  color: #1A1712 !important;
+  border-left: 1px solid #E8E0CE !important;
+}
+html body #cart-modal.cart-modal .cart-header {
+  background: #FAF7F0 !important;
+  border-bottom: 1px solid #E8E0CE !important;
+}
+html body #cart-modal.cart-modal .cart-header .eyebrow {
+  color: #B8860B !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+}
+html body #cart-modal.cart-modal .cart-modal-content h2 {
+  color: #1A1712 !important;
+  font-size: clamp(22px, 5.2vw, 26px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+html body #cart-modal.cart-modal #cart-close {
+  background: #FFFFFF !important;
+  border: 1px solid #E5DEC9 !important;
+  color: #1A1712 !important;
+  box-shadow: 0 2px 8px rgba(26, 23, 18, 0.06) !important;
+}
+html body #cart-modal.cart-modal #cart-close:hover {
+  background: #F5EEDB !important;
+  border-color: #C48E00 !important;
+  color: #1A1712 !important;
+}
+html body #cart-modal.cart-modal .cart-units-chip {
+  background: #F5EEDB !important;
+  border: 1px solid rgba(184, 134, 11, 0.32) !important;
+  color: #8A6508 !important;
+  font-weight: 600 !important;
+}
+html body #cart-modal.cart-modal .cart-units-chip strong,
+html body #cart-modal.cart-modal #carrito-unidades-header {
+  color: #7A5400 !important;
+  font-weight: 800 !important;
+}
+html body #cart-modal.cart-modal .cart-clear-button {
+  background: #FFFFFF !important;
+  border: 1px solid #E5DEC9 !important;
+  color: #3D362B !important;
+  font-weight: 600 !important;
+}
+html body #cart-modal.cart-modal .cart-clear-button:hover {
+  background: #FEF2F2 !important;
+  border-color: #FCA5A5 !important;
+  color: #B91C1C !important;
+}
+html body #cart-modal.cart-modal .cart-clear-button.is-confirming {
+  background: #FEF2F2 !important;
+  border-color: #DC2626 !important;
+  color: #B91C1C !important;
+}
+html body #cart-modal.cart-modal .cart-body-scroll {
+  background: #FAF7F0 !important;
+}
+html body #cart-modal.cart-modal .cart-items {
+  gap: 12px !important;
+}
+html body #cart-modal.cart-modal .cart-item {
+  display: grid !important;
+  grid-template-columns: 74px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 13px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #EAE3D2 !important;
+  border-radius: 16px !important;
+  padding: 14px !important;
+  box-shadow: 0 4px 14px rgba(26, 23, 18, 0.05) !important;
+}
+html body #cart-modal.cart-modal .cart-item-thumb {
+  width: 74px !important;
+  height: 74px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 12px !important;
+  object-fit: cover !important;
+  background: #F4EDE2 !important;
+  border: 1px solid #EFE8DA !important;
+}
+html body #cart-modal.cart-modal .cart-item-info {
+  position: relative !important;
+  min-width: 0 !important;
+}
+html body #cart-modal.cart-modal .cart-item-info h3 {
+  color: #1A1712 !important;
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  padding-right: 28px !important;
+}
+html body #cart-modal.cart-modal .cart-variant-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  background: #F5EEDB !important;
+  color: #8A6508 !important;
+  border: 1px solid rgba(184, 134, 11, 0.28) !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
+}
+html body #cart-modal.cart-modal .cart-item-note,
+html body #cart-modal.cart-modal .cart-item-design,
+html body #cart-modal.cart-modal .cart-item-design-hint,
+html body #cart-modal.cart-modal .cart-item-unit {
+  color: #6B6256 !important;
+}
+html body #cart-modal.cart-modal .cart-item-subtotal {
+  color: #7A5400 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+html body #cart-modal.cart-modal .cart-item-subtotal-old {
+  color: #9A9082 !important;
+}
+html body #cart-modal.cart-modal .cart-remove {
+  position: absolute !important;
+  top: -2px !important;
+  right: -2px !important;
+  color: #7A7267 !important;
+  background: transparent !important;
+  border-radius: 8px !important;
+}
+html body #cart-modal.cart-modal .cart-remove:hover {
+  color: #B91C1C !important;
+  background: #FEF2F2 !important;
+}
+html body #cart-modal.cart-modal .cart-quantity-btn {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E2D9C5 !important;
+  color: #1A1712 !important;
+  font-weight: 700 !important;
+}
+html body #cart-modal.cart-modal .cart-quantity-btn:hover {
+  background: #F5EEDB !important;
+  border-color: #C48E00 !important;
+}
+html body #cart-modal.cart-modal .cart-quantity-btn:active {
+  background: #F5B800 !important;
+  border-color: #E09F00 !important;
+  color: #1A1408 !important;
+}
+html body #cart-modal.cart-modal .cart-quantity-number {
+  color: #1A1712 !important;
+  font-weight: 700 !important;
+}
+html body #cart-modal.cart-modal .cart-empty-state,
+html body #cart-modal.cart-modal .cart-empty-state p {
+  color: #3D362B !important;
+}
+html body #cart-modal.cart-modal .cart-form-fields {
+  border-top: 1px solid #E8E0CE !important;
+}
+html body #cart-modal.cart-modal .checkout-field label,
+html body #cart-modal.cart-modal .cart-delivery-field > span,
+html body #cart-modal.cart-modal .cart-payment-label {
+  color: #2A251D !important;
+  font-weight: 700 !important;
+}
+html body #cart-modal.cart-modal .checkout-field input,
+html body #cart-modal.cart-modal .cart-delivery-field select,
+html body #cart-modal.cart-modal .cart-delivery-address-field input {
+  background: #FFFFFF !important;
+  border: 1.5px solid #DFD6C3 !important;
+  color: #1A1712 !important;
+  -webkit-text-fill-color: #1A1712 !important;
+  border-radius: 12px !important;
+}
+html body #cart-modal.cart-modal .checkout-field input::placeholder,
+html body #cart-modal.cart-modal .cart-delivery-address-field input::placeholder {
+  color: #8E8475 !important;
+  -webkit-text-fill-color: #8E8475 !important;
+}
+html body #cart-modal.cart-modal .checkout-field input:focus,
+html body #cart-modal.cart-modal .cart-delivery-field select:focus,
+html body #cart-modal.cart-modal .cart-delivery-address-field input:focus {
+  border-color: #C48E00 !important;
+  box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.16) !important;
+  outline: none !important;
+}
+html body #cart-modal.cart-modal .cart-payment-pill {
+  background: #FFFFFF !important;
+  border: 1px solid #DFD6C3 !important;
+  color: #2A251D !important;
+  font-weight: 600 !important;
+}
+html body #cart-modal.cart-modal .cart-payment-pill.is-active {
+  background: #F5EEDB !important;
+  border-color: #C48E00 !important;
+  color: #7A5400 !important;
+  font-weight: 700 !important;
+}
+html body #cart-modal.cart-modal .cart-footer,
+html body #cart-modal.cart-modal .cart-footer.cart-sticky-cta {
+  background: #FAF7F0 !important;
+  border-top: 1px solid #E8E0CE !important;
+  box-shadow: 0 -8px 20px rgba(26, 23, 18, 0.06) !important;
+}
+html body #cart-modal.cart-modal .cart-summary p {
+  color: #4A4338 !important;
+  font-weight: 600 !important;
+}
+html body #cart-modal.cart-modal .cart-summary strong,
+html body #cart-modal.cart-modal #carrito-unidades {
+  color: #1A1712 !important;
+  font-weight: 800 !important;
+}
+html body #cart-modal.cart-modal #carrito-total {
+  color: #1A1712 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+}
+html body #cart-modal.cart-modal #btn-finalizar-pedido {
+  background: linear-gradient(135deg, #F5B800 0%, #E09F00 55%, #F7C933 100%) !important;
+  border: 1.5px solid rgba(255, 235, 158, 0.85) !important;
+  color: #1A1408 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 20px rgba(245, 184, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+}
