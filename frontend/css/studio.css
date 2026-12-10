@@ -9587,3 +9587,54 @@ html body #product-modal.product-modal.quick-view-navidad .qv-navidad-baubles.is
     filter: brightness(0.95);
   }
 }
+
+/* Especial Navidad: nieve continua desde la cabecera hasta el final de la última tarjeta de producto */
+html body #catalogo-completo.navidad-theme-active {
+  position: relative !important;
+}
+html body #catalogo-completo #navidad-snow-particles {
+  display: none !important;
+  pointer-events: none !important;
+}
+html body #catalogo-completo.navidad-theme-active #navidad-snow-particles {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+html body #catalogo-completo.navidad-theme-active #navidad-snow-particles .navidad-particle {
+  display: block !important;
+  position: absolute !important;
+  top: -20px;
+  pointer-events: none !important;
+  user-select: none !important;
+  animation: navidadSnowFallFull var(--fall-dur, 10s) linear var(--fall-delay, 0s) infinite !important;
+}
+
+@keyframes navidadSnowFallFull {
+  0% {
+    top: -20px;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.72;
+  }
+  50% {
+    top: 50%;
+    transform: translate3d(var(--sway-x, 18px), 0, 0) rotate(110deg);
+    opacity: 0.72;
+  }
+  92% {
+    opacity: 0.65;
+  }
+  100% {
+    top: 100%;
+    transform: translate3d(var(--drift-x, -14px), 0, 0) rotate(220deg);
+    opacity: 0;
+  }
+}

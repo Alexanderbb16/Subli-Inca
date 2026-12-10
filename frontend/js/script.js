@@ -1036,18 +1036,19 @@ function renderizarNieveNavidad(activar) {
         { glyph: "❄", cls: "is-ice" },
         { glyph: "✦", cls: "is-gold-star" }
     ];
-    const total = 22;
+    const total = 26;
     for (let i = 0; i < total; i += 1) {
         const tipo = tipos[i % tipos.length];
         const span = document.createElement("span");
         span.className = `navidad-particle ${tipo.cls}`;
         span.textContent = tipo.glyph;
-        const leftPct = 3 + (i * (93 / (total - 1)));
+        const leftPct = 3 + ((i * 37) % 94);
         const sizePx = 12 + ((i * 3) % 9);
-        const durSec = (7.2 + ((i * 1.15) % 4.8)).toFixed(1);
-        const delaySec = -((i * 1.05) % Number(durSec)).toFixed(2);
-        const swayPx = i % 2 === 0 ? 16 : -16;
-        const driftPx = i % 2 === 0 ? -12 : 14;
+        const durNum = 7 + ((i * 1.13) % 6);
+        const durSec = durNum.toFixed(1);
+        const delaySec = -((i / total) * durNum).toFixed(2);
+        const swayPx = i % 2 === 0 ? 18 : -18;
+        const driftPx = i % 2 === 0 ? -14 : 16;
         span.style.left = `${leftPct.toFixed(1)}%`;
         span.style.fontSize = `${sizePx}px`;
         span.style.setProperty("--fall-dur", `${durSec}s`);
