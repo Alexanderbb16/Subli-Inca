@@ -9973,10 +9973,12 @@ html body #cart-modal.cart-modal .cart-payment-pill {
   color: #2A251D !important;
   font-weight: 600 !important;
 }
-html body #cart-modal.cart-modal .cart-payment-pill.is-active {
-  background: #F5EEDB !important;
-  border-color: #C48E00 !important;
-  color: #7A5400 !important;
+html body #cart-modal.cart-modal .cart-payment-pill.is-active,
+html body #cart-modal.cart-modal .cart-payment-pill.active,
+html body #cart-modal.cart-modal .cart-payment-pill[aria-pressed="true"] {
+  background: #1A1712 !important;
+  border: 1.5px solid #D99B00 !important;
+  color: #F5B800 !important;
   font-weight: 700 !important;
 }
 html body #cart-modal.cart-modal .cart-footer,
@@ -10004,5 +10006,9 @@ html body #cart-modal.cart-modal #btn-finalizar-pedido {
   border: 1.5px solid rgba(255, 235, 158, 0.85) !important;
   color: #1A1408 !important;
   font-weight: 800 !important;
-  box-shadow: 0 8px 20px rgba(245, 184, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 6px 18px rgba(245, 184, 0, 0.36) !important;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+html body #cart-modal.cart-modal #btn-finalizar-pedido:active {
+  transform: scale(0.98) !important;
 }
