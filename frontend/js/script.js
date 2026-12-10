@@ -652,7 +652,10 @@ if (mugComparison && mugRange && !prefersReducedMotion && "IntersectionObserver"
             if (mugComparisonTouched) return;
             const startValue = Number(mugRange.value) || 50;
             const peakValue = 68;
-            const duration = 1350;
+            const outDuration = 900;
+            const pauseDuration = 180;
+            const backDuration = 900;
+            const totalDuration = outDuration + pauseDuration + backDuration;
             let startTime = 0;
             mugComparison.classList.add("is-demoing");
 
@@ -663,19 +666,21 @@ if (mugComparison && mugRange && !prefersReducedMotion && "IntersectionObserver"
                     return;
                 }
                 if (!startTime) startTime = now;
-                const progress = Math.min((now - startTime) / duration, 1);
+                const elapsed = Math.min(now - startTime, totalDuration);
                 let value = startValue;
-                if (progress < 0.45) {
-                    value = startValue + (peakValue - startValue) * easeInOutCubic(progress / 0.45);
-                } else if (progress < 0.55) {
+                if (elapsed < outDuration) {
+                    value = startValue + (peakValue - startValue) * easeInOutCubic(elapsed / outDuration);
+                } else if (elapsed < outDuration + pauseDuration) {
                     value = peakValue;
                 } else {
-                    value = peakValue + (startValue - peakValue) * easeInOutCubic((progress - 0.55) / 0.45);
+                    const backProgress = Math.min((elapsed - outDuration - pauseDuration) / backDuration, 1);
+                    value = peakValue + (startValue - peakValue) * easeInOutCubic(backProgress);
                 }
-                mugRange.value = value.toFixed(1);
-                syncMugComparison();
 
-                if (progress < 1) {
+                mugComparison.style.setProperty("--compare-position", `${value.toFixed(3)}%`);
+                mugRange.value = String(Math.round(value));
+
+                if (elapsed < totalDuration) {
                     mugDemoRaf = window.requestAnimationFrame(step);
                 } else {
                     mugRange.value = String(startValue);

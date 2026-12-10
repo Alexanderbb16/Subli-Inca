@@ -9769,3 +9769,13 @@ html body #catalogo-completo .custom-order-cta:active {
     white-space: normal;
   }
 }
+
+/* Fluidez GPU 60fps para el deslizador Antes / Después */
+.mug-comparison .mug-before,
+.mug-comparison .mug-after {
+  will-change: clip-path;
+}
+.mug-comparison .mug-divider,
+.mug-comparison .mug-handle {
+  will-change: left, transform;
+}
