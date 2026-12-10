@@ -9314,3 +9314,31 @@ html body #product-modal.product-modal #modal-product-description {
   max-height: none !important;
   text-overflow: unset !important;
 }
+
+/* Barra horizontal de píldoras en "Todo el catálogo": degradado crema derecho que desaparece al llegar al final */
+.navidad-theme-active > .catalog-filters-shell,
+.ofertas-theme-active > .catalog-filters-shell {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  html body #catalogo-completo .catalog-filters-shell {
+    position: relative !important;
+  }
+  html body #catalogo-completo .catalog-filters-shell::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    width: 42px !important;
+    background: linear-gradient(to right, rgba(247, 243, 234, 0) 0%, rgba(247, 243, 234, 0.94) 100%) !important;
+    pointer-events: none !important;
+    z-index: 3 !important;
+    opacity: 1 !important;
+    transition: opacity 0.24s ease !important;
+  }
+  html body #catalogo-completo .catalog-filters-shell.at-end::after {
+    opacity: 0 !important;
+  }
+}

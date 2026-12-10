@@ -1462,6 +1462,121 @@ function actualizarControlesDockCategorias() {
     actualizarControlesDockCategorias();
 })();
 
+/* Barra de píldoras de categorías en "Todo el catálogo": animación peek reutilizable + degradado derecho .at-end */
+(() => {
+    const shell = document.getElementById("catalog-filters-shell");
+    const filters = shell?.querySelector(".catalog-filters") || document.querySelector("#catalogo-completo .catalog-filters");
+    if (!filters) return;
+
+    const actualizarEstadoFinFiltros = () => {
+        if (filters.clientWidth === 0) return;
+        const alFinal = filters.scrollLeft + filters.clientWidth >= filters.scrollWidth - 8;
+        filters.classList.toggle("at-end", alFinal);
+        shell?.classList.toggle("at-end", alFinal);
+    };
+
+    filters.addEventListener("scroll", actualizarEstadoFinFiltros, { passive: true });
+
+    let peekCancelado = false;
+    let peekEnPantalla = false;
+    let peekRafId = 0;
+    let peekTimerId = 0;
+
+    const cancelarPeekFiltros = () => {
+        peekCancelado = true;
+        if (peekTimerId) {
+            window.clearTimeout(peekTimerId);
+            peekTimerId = 0;
+        }
+        if (peekRafId) {
+            window.cancelAnimationFrame(peekRafId);
+            peekRafId = 0;
+        }
+        filters.style.scrollSnapType = "";
+    };
+
+    filters.addEventListener("touchstart", cancelarPeekFiltros, { passive: true });
+    filters.addEventListener("pointerdown", cancelarPeekFiltros, { passive: true });
+    filters.addEventListener("wheel", cancelarPeekFiltros, { passive: true });
+
+    const ejecutarPeekFiltros = () => {
+        if (window.innerWidth > 768) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (filters.scrollWidth <= filters.clientWidth + 10 || filters.scrollLeft > 5) return;
+
+        cancelarPeekFiltros();
+        peekCancelado = false;
+
+        const distancia = Math.min(65, filters.scrollWidth - filters.clientWidth);
+        const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+        const animarScroll = (desde, hasta, duracion, alTerminar) => {
+            const inicio = performance.now();
+            const paso = ahora => {
+                if (peekCancelado) return;
+                const progreso = Math.min(1, (ahora - inicio) / duracion);
+                filters.scrollLeft = desde + (hasta - desde) * easeInOut(progreso);
+                if (progreso < 1) {
+                    peekRafId = window.requestAnimationFrame(paso);
+                } else {
+                    peekRafId = 0;
+                    alTerminar?.();
+                }
+            };
+            peekRafId = window.requestAnimationFrame(paso);
+        };
+
+        peekTimerId = window.setTimeout(() => {
+            peekTimerId = 0;
+            if (peekCancelado || !peekEnPantalla || filters.scrollLeft > 5) return;
+            filters.style.scrollSnapType = "none";
+            animarScroll(0, distancia, 480, () => {
+                if (peekCancelado || !peekEnPantalla) return;
+                peekTimerId = window.setTimeout(() => {
+                    peekTimerId = 0;
+                    if (peekCancelado || !peekEnPantalla) return;
+                    animarScroll(distancia, 0, 480, () => {
+                        filters.style.scrollSnapType = "";
+                        actualizarEstadoFinFiltros();
+                    });
+                }, 140);
+            });
+        }, 420);
+    };
+
+    if ("IntersectionObserver" in window) {
+        const filtersObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    actualizarEstadoFinFiltros();
+                    if (!peekEnPantalla) {
+                        peekEnPantalla = true;
+                        peekCancelado = false;
+                        if (filters.scrollLeft <= 5) {
+                            ejecutarPeekFiltros();
+                        }
+                    }
+                } else {
+                    peekEnPantalla = false;
+                    cancelarPeekFiltros();
+                    peekCancelado = false;
+                }
+            });
+        }, { threshold: 0.4 });
+        filtersObserver.observe(shell || filters);
+    } else {
+        peekEnPantalla = true;
+        actualizarEstadoFinFiltros();
+        ejecutarPeekFiltros();
+    }
+
+    window.addEventListener("resize", () => {
+        if (document.activeElement && (document.activeElement.id === "mobileSearchInput" || document.activeElement.id === "buscador")) return;
+        actualizarEstadoFinFiltros();
+    });
+    actualizarEstadoFinFiltros();
+})();
+
 document.querySelectorAll("[data-featured-filter]").forEach(link => link.addEventListener("click", event => {
     event.preventDefault();
     activarVistaOfertas({ scroll: true });
