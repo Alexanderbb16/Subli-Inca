@@ -9358,29 +9358,12 @@ html body #product-modal.product-modal #modal-product-description {
     scroll-snap-type: none !important;
     scroll-behavior: auto !important;
   }
-  html body #catalogo-completo .catalog-filters.is-peeking > button,
-  body #catalogo-completo .catalog-filters.is-peeking > button {
-    animation: catalogMainPeek 1.15s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-    will-change: transform !important;
+  html body #catalogo-completo .catalog-filters.is-peeking > * {
     transition: none !important;
+    animation: none !important;
   }
   html body #catalogo-completo #subcategory-filters .subcategory-pill.is-stagger-enter {
     animation: subPillSlideIn 420ms cubic-bezier(0.22, 1.25, 0.36, 1) calc(var(--sub-idx, 0) * 45ms) both;
-  }
-}
-
-@keyframes catalogMainPeek {
-  0% {
-    transform: translateX(0);
-  }
-  45% {
-    transform: translateX(-58px);
-  }
-  55% {
-    transform: translateX(-58px);
-  }
-  100% {
-    transform: translateX(0);
   }
 }
 

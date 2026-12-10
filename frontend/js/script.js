@@ -1562,59 +1562,85 @@ let reconectarPeekFiltrosCatalogo = null;
     let animadoEnEstaVista = false;
     let canceladoMain = false;
     let timerInicioMain = 0;
-    let timerFinMain = 0;
+    let rafPeekMain = 0;
+
+    const limpiarTransformHijos = barra => {
+        if (!barra) return;
+        barra.classList.remove("is-peeking");
+        Array.from(barra.children).forEach(child => {
+            child.style.transform = "";
+            child.style.willChange = "";
+        });
+    };
 
     const cancelarRegresoMain = () => {
         canceladoMain = true;
         if (timerInicioMain) { window.clearTimeout(timerInicioMain); timerInicioMain = 0; }
-        if (timerFinMain) { window.clearTimeout(timerFinMain); timerFinMain = 0; }
-        const barra = obtenerContenedorCategoriasPrincipales();
-        if (barra) barra.classList.remove("is-peeking");
+        if (rafPeekMain) { window.cancelAnimationFrame(rafPeekMain); rafPeekMain = 0; }
+        limpiarTransformHijos(obtenerContenedorCategoriasPrincipales());
     };
 
     filters.addEventListener("touchstart", cancelarRegresoMain, { passive: true });
     filters.addEventListener("pointerdown", cancelarRegresoMain, { passive: true });
     filters.addEventListener("wheel", cancelarRegresoMain, { passive: true });
-    filters.addEventListener("animationend", event => {
-        if (event.animationName !== "catalogMainPeek") return;
-        if (timerFinMain) { window.clearTimeout(timerFinMain); timerFinMain = 0; }
-        const barra = obtenerContenedorCategoriasPrincipales();
-        if (barra) barra.classList.remove("is-peeking");
-        actualizarEstadoFinFiltros();
-    });
-
-    const estaVisibleEnViewport = el => {
-        if (!el) return false;
-        const rect = el.getBoundingClientRect();
-        return rect.height > 0 && rect.width > 0 && rect.top < window.innerHeight && rect.bottom > 0;
-    };
 
     const animarAsomoCategoriasPrincipales = () => {
         if (window.innerWidth > 768) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         const barra = obtenerContenedorCategoriasPrincipales();
-        if (!barra || barra.scrollWidth <= barra.clientWidth + 10 || barra.scrollLeft > 5) return;
+        if (!barra || barra.scrollLeft > 5) return;
+        const hijosIniciales = Array.from(barra.children);
+        if (!hijosIniciales.length) return;
 
         cancelarRegresoMain();
         canceladoMain = false;
         animadoEnEstaVista = true;
 
+        const easeInOut = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
         timerInicioMain = window.setTimeout(() => {
             timerInicioMain = 0;
             const barraActual = obtenerContenedorCategoriasPrincipales();
             if (canceladoMain || !barraActual || barraActual.scrollLeft > 5) return;
-            if (barraActual.scrollWidth <= barraActual.clientWidth + 10) return;
+            const hijos = Array.from(barraActual.children);
+            if (!hijos.length) return;
 
-            barraActual.classList.remove("is-peeking");
-            void barraActual.offsetWidth;
             barraActual.classList.add("is-peeking");
+            hijos.forEach(child => {
+                child.style.willChange = "transform";
+            });
 
-            timerFinMain = window.setTimeout(() => {
-                timerFinMain = 0;
-                barraActual.classList.remove("is-peeking");
-                actualizarEstadoFinFiltros();
-            }, 1200);
+            const duracionTotal = 1100;
+            const inicio = performance.now();
+
+            const paso = ahora => {
+                if (canceladoMain) {
+                    limpiarTransformHijos(barraActual);
+                    return;
+                }
+                const progreso = Math.min(1, (ahora - inicio) / duracionTotal);
+                let offsetX = 0;
+                if (progreso < 0.5) {
+                    offsetX = -58 * easeInOut(progreso * 2);
+                } else {
+                    offsetX = -58 * (1 - easeInOut((progreso - 0.5) * 2));
+                }
+
+                const transformValor = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
+                hijos.forEach(child => {
+                    child.style.transform = transformValor;
+                });
+
+                if (progreso < 1) {
+                    rafPeekMain = window.requestAnimationFrame(paso);
+                } else {
+                    rafPeekMain = 0;
+                    limpiarTransformHijos(barraActual);
+                    actualizarEstadoFinFiltros();
+                }
+            };
+
+            rafPeekMain = window.requestAnimationFrame(paso);
         }, 200);
     };
 
