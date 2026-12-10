@@ -8810,3 +8810,44 @@ body {
     height: 40px;
   }
 }
+
+/* Precios por bloque de tallas (Niños vs. Adultos) en formulario de producto */
+.size-block-pricing-box {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(229, 169, 26, 0.28);
+  background: rgba(229, 169, 26, 0.05);
+}
+.size-block-pricing-sections {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.size-block-pricing-card {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(20, 18, 15, 0.45);
+  display: grid;
+  gap: 10px;
+}
+.size-block-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #F5B800;
+}
+.size-block-adults-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 680px) {
+  .size-block-adults-grid {
+    grid-template-columns: 1fr;
+  }
+}

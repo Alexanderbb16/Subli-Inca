@@ -67,6 +67,10 @@ public class Producto {
     @JsonAlias("colores")
     private String coloresJson;
 
+    @Lob
+    @Column(name = "precios_tallas_json", columnDefinition = "LONGTEXT")
+    private String preciosTallasJson;
+
     @Column(name = "personalizable")
     private Boolean personalizable = Boolean.TRUE;
 
@@ -172,6 +176,14 @@ public class Producto {
 
     public void setColoresJson(String coloresJson) {
         this.coloresJson = coloresJson;
+    }
+
+    public String getPreciosTallasJson() {
+        return preciosTallasJson;
+    }
+
+    public void setPreciosTallasJson(String preciosTallasJson) {
+        this.preciosTallasJson = preciosTallasJson;
     }
 
     public Boolean getPersonalizable() {

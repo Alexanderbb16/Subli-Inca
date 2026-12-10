@@ -164,6 +164,12 @@ public class ProductoController {
                 : payload.get("colores");
         destino.setColoresJson(serializarListaFlexible(rawColores));
 
+        if (payload.containsKey("preciosTallasJson")) {
+            destino.setPreciosTallasJson(serializarObjetoFlexible(payload.get("preciosTallasJson")));
+        } else if (esNuevo) {
+            destino.setPreciosTallasJson("{}");
+        }
+
         Boolean personalizable = leerBooleano(payload.get("personalizable"), Boolean.TRUE);
         destino.setPersonalizable(personalizable);
 
@@ -209,6 +215,15 @@ public class ProductoController {
         if (valor instanceof String texto) {
             String trimmed = texto.trim();
             return trimmed.isEmpty() ? "[]" : trimmed;
+        }
+        return objectMapper.writeValueAsString(valor);
+    }
+
+    private String serializarObjetoFlexible(Object valor) {
+        if (valor == null) return "{}";
+        if (valor instanceof String texto) {
+            String trimmed = texto.trim();
+            return trimmed.isEmpty() ? "{}" : trimmed;
         }
         return objectMapper.writeValueAsString(valor);
     }

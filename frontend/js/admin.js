@@ -5635,6 +5635,81 @@ function getVariantPresetsForCategory(category) {
     return [];
 }
 
+function categorySupportsSizeBlockPricing(category) {
+    const key = String(category || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+    return key === "polos" || key === "poleras" || key === "bodies" || key.includes("polo");
+}
+
+function parseSizeBlockPrices(raw) {
+    const empty = { ninos: null, adultosBase: null, xl: null, xxl: null };
+    if (!raw) return empty;
+    let obj = raw;
+    if (typeof raw === "string") {
+        const trimmed = raw.trim();
+        if (!trimmed || trimmed === "{}") return empty;
+        try {
+            obj = JSON.parse(trimmed);
+        } catch {
+            return empty;
+        }
+    }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return empty;
+    const toPrice = val => {
+        if (val === null || val === undefined || String(val).trim() === "") return null;
+        const num = Number(val);
+        return Number.isFinite(num) && num > 0 ? Number(num.toFixed(2)) : null;
+    };
+    return {
+        ninos: toPrice(obj.ninos),
+        adultosBase: toPrice(obj.adultosBase),
+        xl: toPrice(obj.xl),
+        xxl: toPrice(obj.xxl)
+    };
+}
+
+function renderProductSizeBlockPrices(category, rawPrices = null) {
+    const group = document.getElementById("product-size-prices-group");
+    const inputNinos = document.getElementById("product-price-ninos");
+    const inputAdultos = document.getElementById("product-price-adultos-base");
+    const inputXl = document.getElementById("product-price-xl");
+    const inputXxl = document.getElementById("product-price-xxl");
+    if (!group) return;
+
+    const parsed = parseSizeBlockPrices(rawPrices);
+    const hasSavedPrices = Object.values(parsed).some(v => v !== null);
+    const hasVariantsChecked = document.querySelectorAll("#product-variants-checks input[type='checkbox']:checked").length > 0;
+    const shouldShow = categorySupportsSizeBlockPricing(category) || hasSavedPrices || hasVariantsChecked;
+    group.hidden = !shouldShow;
+
+    if (rawPrices !== undefined) {
+        if (inputNinos) inputNinos.value = parsed.ninos != null ? String(parsed.ninos) : "";
+        if (inputAdultos) inputAdultos.value = parsed.adultosBase != null ? String(parsed.adultosBase) : "";
+        if (inputXl) inputXl.value = parsed.xl != null ? String(parsed.xl) : "";
+        if (inputXxl) inputXxl.value = parsed.xxl != null ? String(parsed.xxl) : "";
+    }
+}
+
+function readProductSizeBlockPricesFromForm() {
+    const group = document.getElementById("product-size-prices-group");
+    if (!group || group.hidden) return "{}";
+    const readPositive = id => {
+        const raw = document.getElementById(id)?.value;
+        if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+        const num = Number(raw);
+        return Number.isFinite(num) && num > 0 ? Number(num.toFixed(2)) : null;
+    };
+    const result = {};
+    const ninos = readPositive("product-price-ninos");
+    const adultosBase = readPositive("product-price-adultos-base");
+    const xl = readPositive("product-price-xl");
+    const xxl = readPositive("product-price-xxl");
+    if (ninos !== null) result.ninos = ninos;
+    if (adultosBase !== null) result.adultosBase = adultosBase;
+    if (xl !== null) result.xl = xl;
+    if (xxl !== null) result.xxl = xxl;
+    return JSON.stringify(result);
+}
+
 function renderProductVariantCheckboxes(category, selectedList = null) {
     const group = document.getElementById("product-variants-group");
     const container = document.getElementById("product-variants-checks");
@@ -5808,6 +5883,7 @@ function openProductForm(product = null) {
     resetProductGallerySlots(product?.imagen || "", parseProductJsonList(product?.imagenesAdicionales || product?.galeriaJson));
     const hasSavedVariants = typeof product?.variantesJson === "string" && product.variantesJson.trim().length > 0;
     renderProductVariantCheckboxes(product?.categoria || "", hasSavedVariants ? parseProductJsonList(product.variantesJson) : null);
+    renderProductSizeBlockPrices(product?.categoria || "", product?.preciosTallasJson || "{}");
     renderProductColorCheckboxes(parseProductJsonList(product?.coloresJson));
     const personalizableCheck = document.getElementById("product-personalizable");
     if (personalizableCheck) personalizableCheck.checked = product ? product.personalizable !== false : true;
@@ -6456,6 +6532,7 @@ function normalizeProductPayload(raw, { managedCategories = [], allowNewCategory
             imagenesAdicionales: String(raw?.imagenesAdicionales || raw?.galeriaJson || "[]"),
             variantesJson: String(raw?.variantesJson || "[]"),
             coloresJson: String(raw?.coloresJson || "[]"),
+            preciosTallasJson: String(raw?.preciosTallasJson || "{}"),
             personalizable: raw?.personalizable !== false,
             descripcion: String(raw?.descripcion || "").trim(),
             precio,
@@ -6516,6 +6593,7 @@ async function submitProduct(event) {
             imagenesAdicionales: galeriaSerializada,
             variantesJson: JSON.stringify(selectedVariants),
             coloresJson: JSON.stringify(selectedColors),
+            preciosTallasJson: readProductSizeBlockPricesFromForm(),
             personalizable,
             descripcion: document.getElementById("product-description").value,
             precio: document.getElementById("product-price").value,
@@ -6659,6 +6737,7 @@ async function toggleProductFeatured(product) {
             imagenesAdicionales: product.imagenesAdicionales || product.galeriaJson || "[]",
             variantesJson: product.variantesJson || "[]",
             coloresJson: product.coloresJson || "[]",
+            preciosTallasJson: product.preciosTallasJson || "{}",
             personalizable: product.personalizable !== false,
             activo: product.activo === true,
             destacado: nextFeatured
@@ -8831,6 +8910,7 @@ document.getElementById("product-category").addEventListener("change", () => {
     const categoria = document.getElementById("product-category").value;
     populateProductSubcategories(categoria, "");
     renderProductVariantCheckboxes(categoria, null);
+    renderProductSizeBlockPrices(categoria, undefined);
     const recipe = getDefaultRecipe({
         nombre: document.getElementById("product-name").value,
         categoria

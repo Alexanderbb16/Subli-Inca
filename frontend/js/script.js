@@ -1980,7 +1980,119 @@ const modalAgregarEtiqueta = document.getElementById("modal-add-label");
 const modalBotonesFavoritos = Array.from(modal?.querySelectorAll("[data-modal-favorite]") || []);
 const modalCantidad = document.getElementById("modal-cantidad");
 
+function parsearPreciosBloqueTallas(producto) {
+    const vacio = { ninos: null, adultosBase: null, xl: null, xxl: null };
+    const raw = producto?.preciosTallasJson;
+    if (!raw) return vacio;
+    let obj = raw;
+    if (typeof raw === "string") {
+        const trimmed = raw.trim();
+        if (!trimmed || trimmed === "{}") return vacio;
+        try {
+            obj = JSON.parse(trimmed);
+        } catch {
+            return vacio;
+        }
+    }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return vacio;
+    const leerPrecio = val => {
+        if (val === null || val === undefined || String(val).trim() === "") return null;
+        const num = Number(val);
+        return Number.isFinite(num) && num > 0 ? Number(num.toFixed(2)) : null;
+    };
+    return {
+        ninos: leerPrecio(obj.ninos),
+        adultosBase: leerPrecio(obj.adultosBase),
+        xl: leerPrecio(obj.xl),
+        xxl: leerPrecio(obj.xxl)
+    };
+}
+
+function construirVariantesPorBloques(producto) {
+    const bloques = parsearPreciosBloqueTallas(producto);
+    const tieneBloques = Object.values(bloques).some(v => v !== null);
+    if (!tieneBloques) return null;
+
+    const grupos = [];
+    const opciones = [];
+
+    if (bloques.ninos !== null) {
+        const tallasNinos = ["2", "4", "6", "8", "14"].map(talla => ({
+            valor: talla,
+            etiqueta: talla,
+            precioUnitario: bloques.ninos,
+            incremento: 0,
+            grupo: "Niños"
+        }));
+        grupos.push({ nombre: "Niños", opciones: tallasNinos });
+        opciones.push(...tallasNinos);
+    }
+
+    const tallasAdultos = [];
+    if (bloques.adultosBase !== null) {
+        ["16", "S", "M", "L"].forEach(talla => {
+            tallasAdultos.push({
+                valor: talla,
+                etiqueta: talla,
+                precioUnitario: bloques.adultosBase,
+                incremento: 0,
+                grupo: "Adultos"
+            });
+        });
+    }
+    if (bloques.xl !== null) {
+        tallasAdultos.push({
+            valor: "XL",
+            etiqueta: "XL",
+            precioUnitario: bloques.xl,
+            incremento: 0,
+            grupo: "Adultos"
+        });
+    }
+    if (bloques.xxl !== null) {
+        tallasAdultos.push({
+            valor: "XXL",
+            etiqueta: "XXL",
+            precioUnitario: bloques.xxl,
+            incremento: 0,
+            grupo: "Adultos"
+        });
+    }
+    if (tallasAdultos.length) {
+        grupos.push({ nombre: "Adultos", opciones: tallasAdultos });
+        opciones.push(...tallasAdultos);
+    }
+
+    if (!opciones.length) return null;
+    const seleccionada = opciones.some(op => op.valor === "S")
+        ? "S"
+        : opciones[0].valor;
+
+    return {
+        opciones,
+        grupos,
+        etiqueta: "Talla",
+        seleccionada
+    };
+}
+
+function formatearEtiquetaVarianteCarrito(variante) {
+    const texto = String(variante || "Estándar").trim();
+    const regexTalla = /^(2|4|6|8|14|16|s|m|l|xl|xxl)$/i;
+    if (regexTalla.test(texto)) {
+        return `Talla ${texto.toUpperCase()}`;
+    }
+    const partes = texto.split(" · ");
+    if (partes.length > 1 && regexTalla.test(partes[0].trim())) {
+        partes[0] = `Talla ${partes[0].trim().toUpperCase()}`;
+        return partes.join(" · ");
+    }
+    return texto;
+}
+
 function obtenerVariantesProducto(producto) {
+    const porBloques = construirVariantesPorBloques(producto);
+    if (porBloques) return porBloques;
     const fuentes = [
         producto?.variantes,
         producto?.tallas,
@@ -2270,7 +2382,7 @@ function renderizarVariantesProducto(producto) {
     modalVariantField.hidden = false;
     modalVarianteEtiqueta.textContent = variantes.etiqueta;
 
-    variantes.opciones.forEach(opcion => {
+    const crearBotonVariante = opcion => {
         const boton = document.createElement("button");
         boton.type = "button";
         boton.className = "variant-pill";
@@ -2283,8 +2395,27 @@ function renderizarVariantesProducto(producto) {
         check.setAttribute("aria-hidden", "true");
         check.textContent = "✓";
         boton.append(texto, check);
-        modalVariantes.appendChild(boton);
-    });
+        return boton;
+    };
+
+    if (Array.isArray(variantes.grupos) && variantes.grupos.length) {
+        modalVariantes.classList.add("has-size-groups");
+        variantes.grupos.forEach(grupo => {
+            const bloque = document.createElement("div");
+            bloque.className = "variant-size-group";
+            const titulo = document.createElement("span");
+            titulo.className = "variant-group-heading";
+            titulo.textContent = grupo.nombre;
+            const fila = document.createElement("div");
+            fila.className = "variant-group-pills";
+            grupo.opciones.forEach(opcion => fila.appendChild(crearBotonVariante(opcion)));
+            bloque.append(titulo, fila);
+            modalVariantes.appendChild(bloque);
+        });
+    } else {
+        modalVariantes.classList.remove("has-size-groups");
+        variantes.opciones.forEach(opcion => modalVariantes.appendChild(crearBotonVariante(opcion)));
+    }
 
     seleccionarVarianteModal(variantes.seleccionada);
 }
@@ -2424,10 +2555,21 @@ function reiniciarConfirmacionLimpiarFavoritos() {
 }
 
 function obtenerVariantePorDefectoFavorito(producto) {
+    const porBloques = construirVariantesPorBloques(producto);
+    if (porBloques?.seleccionada) return porBloques.seleccionada;
     const catClave = normalizarCategoriaCatalogo(producto?.categoria);
     if (catClave === "tomatodos") return "500 ml";
     if (["polos", "poleras", "bodies"].includes(catClave)) return "M";
     return "Estándar";
+}
+
+function obtenerPrecioPorDefectoFavorito(producto) {
+    const porBloques = construirVariantesPorBloques(producto);
+    if (porBloques?.seleccionada) {
+        const op = porBloques.opciones.find(item => item.valor === porBloques.seleccionada);
+        if (op && Number.isFinite(op.precioUnitario)) return op.precioUnitario;
+    }
+    return Number(producto?.precio || 0);
 }
 
 function crearElementoFavorito(id) {
@@ -2493,7 +2635,7 @@ function crearElementoFavorito(id) {
     agregarCarrito.addEventListener("click", () => {
         if (!producto) return;
         const varianteDefecto = obtenerVariantePorDefectoFavorito(producto);
-        agregarProductoAlCarrito(producto, 1, varianteDefecto, "", "", Number(producto.precio || 0));
+        agregarProductoAlCarrito(producto, 1, varianteDefecto, "", "", obtenerPrecioPorDefectoFavorito(producto));
         agregarCarrito.classList.add("is-added");
         agregarCarrito.textContent = "✓ Agregado";
         window.setTimeout(() => {
@@ -2633,7 +2775,7 @@ wishlistAddAllButton?.addEventListener("click", () => {
             (item.variante || "Estándar") === varianteDefecto
         );
         if (!yaEnCarrito) {
-            agregarProductoAlCarrito(producto, 1, varianteDefecto, "", "", Number(producto.precio || 0));
+            agregarProductoAlCarrito(producto, 1, varianteDefecto, "", "", obtenerPrecioPorDefectoFavorito(producto));
         }
     });
     if (encontrados > 0) {
@@ -3414,7 +3556,15 @@ function actualizarTotalModal() {
     const precio = obtenerPrecioUnitarioModal();
     if (!Number.isSafeInteger(cantidad) || cantidad < 1 || !Number.isFinite(precio)) return;
 
-    if (modalPrice) modalPrice.textContent = formatearPrecioModal(precio);
+    if (modalPrice) {
+        const nuevoTexto = formatearPrecioModal(precio);
+        if (modalPrice.textContent !== nuevoTexto) {
+            modalPrice.textContent = nuevoTexto;
+            modalPrice.classList.remove("is-price-pop");
+            void modalPrice.offsetWidth;
+            modalPrice.classList.add("is-price-pop");
+        }
+    }
     const botonDisminuir = modalCantidad.parentElement?.querySelector('[data-modal-quantity-step="-1"]');
     if (botonDisminuir) botonDisminuir.disabled = cantidad <= 1;
 }
@@ -4129,9 +4279,7 @@ function mostrarCarrito() {
         const subtotalAnterior = tieneOferta ? precioAnteriorUnitario * producto.cantidad : 0;
         const nota = String(producto.notaPedido || producto.personalizacion || "").trim();
         const variante = String(producto.variante || "Estándar").trim();
-        const etiquetaVariante = /^(s|m|l|xl)$/i.test(variante)
-            ? `Talla ${variante.toUpperCase()}`
-            : variante;
+        const etiquetaVariante = formatearEtiquetaVarianteCarrito(variante);
 
         totalUnidades += producto.cantidad;
 
@@ -4437,9 +4585,7 @@ btnFinalizarPedido?.addEventListener("click", async function (event) {
         const subtotal = precioUnitario * producto.cantidad;
         const subtotalAnterior = tieneOferta ? precioAnteriorUnitario * producto.cantidad : 0;
         const variante = String(producto.variante || "Estándar").trim();
-        const etiquetaVariante = /^(s|m|l|xl)$/i.test(variante)
-            ? `Talla ${variante.toUpperCase()}`
-            : variante;
+        const etiquetaVariante = formatearEtiquetaVarianteCarrito(variante);
         const nota = String(producto.notaPedido || producto.personalizacion || "").trim();
         const tieneReferencia = Boolean(producto.disenoNombre || producto.referenceImage);
         if (tieneReferencia) tieneImagenAdjunta = true;

@@ -18,7 +18,8 @@ public class ProductoSchemaMigration implements CommandLineRunner {
             "variantes_json",
             "tallas",
             "colores_json",
-            "colores");
+            "colores",
+            "precios_tallas_json");
 
     private final ObjectProvider<JdbcTemplate> jdbcTemplateProvider;
 
@@ -41,6 +42,11 @@ public class ProductoSchemaMigration implements CommandLineRunner {
         }
         try {
             jdbcTemplate.execute("ALTER TABLE productos ADD COLUMN precio_anterior DOUBLE NULL");
+        } catch (Exception ignored) {
+            // Ignora si la columna ya existe.
+        }
+        try {
+            jdbcTemplate.execute("ALTER TABLE productos ADD COLUMN precios_tallas_json LONGTEXT NULL");
         } catch (Exception ignored) {
             // Ignora si la columna ya existe.
         }

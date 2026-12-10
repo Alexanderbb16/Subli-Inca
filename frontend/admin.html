@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/admin.css?v=20261205-13">
+  <link rel="stylesheet" href="css/admin.css?v=20261210-size-block-prices">
   <link rel="stylesheet" href="css/responsive.css?v=20261207-qv-square">
 </head>
 <body>
@@ -758,6 +758,25 @@
             <span class="admin-config-label">Tallas / Capacidades disponibles en Vista rápida</span>
             <div class="admin-check-pills" id="product-variants-checks"></div>
           </div>
+          <div class="form-span-2 admin-config-group size-block-pricing-box" id="product-size-prices-group" hidden>
+            <div class="size-block-pricing-head">
+              <span class="admin-config-label">Precios por bloque de tallas <small>(Opcional · deja en blanco los bloques que no apliquen)</small></span>
+            </div>
+            <div class="size-block-pricing-sections">
+              <div class="size-block-pricing-card">
+                <span class="size-block-group-title"><i class="fa-solid fa-child" aria-hidden="true"></i> Niños (2, 4, 6, 8, 14)</span>
+                <label>Precio Niños (2, 4, 6, 8, 14) (S/)<input id="product-price-ninos" type="number" min="0" step="0.01" placeholder="Ej. 28.00"></label>
+              </div>
+              <div class="size-block-pricing-card">
+                <span class="size-block-group-title"><i class="fa-solid fa-shirt" aria-hidden="true"></i> Adultos</span>
+                <div class="size-block-adults-grid">
+                  <label>Precio Adultos (16, S, M, L) (S/)<input id="product-price-adultos-base" type="number" min="0" step="0.01" placeholder="Ej. 35.00"></label>
+                  <label>Precio Talla XL (S/)<input id="product-price-xl" type="number" min="0" step="0.01" placeholder="Ej. 40.00"></label>
+                  <label>Precio Talla XXL (S/)<input id="product-price-xxl" type="number" min="0" step="0.01" placeholder="Ej. 45.00"></label>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="form-span-2 admin-config-group">
             <span class="admin-config-label">Colores disponibles</span>
             <div class="admin-check-pills" id="product-colors-checks"></div>
@@ -1015,6 +1034,6 @@
   <script src="js/config.js?v=20261205-14" defer></script>
   <script src="js/auth.js?v=20261205-17" defer></script>
   <script src="js/proteger-admin.js?v=20261205-5" defer></script>
-  <script src="js/admin.js?v=20261207-square-1000" defer></script>
+  <script src="js/admin.js?v=20261210-size-block-prices" defer></script>
 </body>
 </html>
