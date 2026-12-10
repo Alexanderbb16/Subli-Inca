@@ -10012,3 +10012,41 @@ html body #cart-modal.cart-modal #btn-finalizar-pedido {
 html body #cart-modal.cart-modal #btn-finalizar-pedido:active {
   transform: scale(0.98) !important;
 }
+
+/* Evitar menú contextual (long-press) y selección en logo, hero e imágenes/SVG decorativos sin afectar productos ni botones */
+.brand-lockup img,
+.footer-brand img,
+.hero img,
+.hero svg,
+.hero-vitrina,
+.hero-light-trails,
+.banner-products img,
+.mug-before img,
+.mug-after img,
+.spin-arrows,
+header.site-header svg,
+.category-icon svg,
+.featured-andina-wing svg,
+.navidad-corner-ornament svg,
+.ofertas-corner-ornament svg,
+.qv-navidad-garland svg,
+.qv-navidad-baubles svg,
+.payment-svg {
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none;
+}
+.brand-lockup,
+.footer-brand {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hero a,
+.hero button,
+.hero .hero-cta-primary,
+.hero .hero-cta-secondary {
+  pointer-events: auto;
+}
