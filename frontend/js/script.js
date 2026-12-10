@@ -1352,160 +1352,6 @@ function actualizarControlesDockCategorias() {
     actualizarEstadoBotonesDock(dock, btnPrev, btnNext);
 }
 
-function crearControladorPeekHorizontal({
-    scrollEl,
-    observeEl,
-    sectionEl = null,
-    distancia = 65,
-    threshold = 0.2,
-    onEnter = null,
-    onFinish = null
-}) {
-    if (!scrollEl) return null;
-    const targetObserve = observeEl || scrollEl;
-
-    let peekCancelado = false;
-    let peekEnPantalla = false;
-    let peekRafId = 0;
-    let peekTimerId = 0;
-    let observerPrincipal = null;
-    let observerSeccion = null;
-
-    const cancelarPeek = () => {
-        peekCancelado = true;
-        if (peekTimerId) {
-            window.clearTimeout(peekTimerId);
-            peekTimerId = 0;
-        }
-        if (peekRafId) {
-            window.cancelAnimationFrame(peekRafId);
-            peekRafId = 0;
-        }
-        scrollEl.style.scrollSnapType = "";
-        scrollEl.style.scrollBehavior = "";
-    };
-
-    scrollEl.addEventListener("touchstart", cancelarPeek, { passive: true });
-    scrollEl.addEventListener("pointerdown", cancelarPeek, { passive: true });
-    scrollEl.addEventListener("wheel", cancelarPeek, { passive: true });
-
-    const ejecutarPeek = () => {
-        if (window.innerWidth > 768) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (scrollEl.scrollWidth <= scrollEl.clientWidth + 10 || scrollEl.scrollLeft > 5) return;
-
-        cancelarPeek();
-        peekCancelado = false;
-
-        const desplazamiento = Math.min(distancia, scrollEl.scrollWidth - scrollEl.clientWidth);
-        const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-        const animarScroll = (desde, hasta, duracion, alTerminar) => {
-            const inicio = performance.now();
-            const paso = ahora => {
-                if (peekCancelado) return;
-                const progreso = Math.min(1, (ahora - inicio) / duracion);
-                scrollEl.scrollLeft = desde + (hasta - desde) * easeInOut(progreso);
-                if (progreso < 1) {
-                    peekRafId = window.requestAnimationFrame(paso);
-                } else {
-                    peekRafId = 0;
-                    alTerminar?.();
-                }
-            };
-            peekRafId = window.requestAnimationFrame(paso);
-        };
-
-        peekTimerId = window.setTimeout(() => {
-            peekTimerId = 0;
-            if (peekCancelado || !peekEnPantalla || scrollEl.scrollLeft > 5) return;
-            scrollEl.style.scrollBehavior = "auto";
-            scrollEl.style.scrollSnapType = "none";
-            animarScroll(0, desplazamiento, 480, () => {
-                if (peekCancelado || !peekEnPantalla) return;
-                peekTimerId = window.setTimeout(() => {
-                    peekTimerId = 0;
-                    if (peekCancelado || !peekEnPantalla) return;
-                    animarScroll(desplazamiento, 0, 480, () => {
-                        scrollEl.style.scrollSnapType = "";
-                        scrollEl.style.scrollBehavior = "";
-                        onFinish?.();
-                    });
-                }, 140);
-            });
-        }, 420);
-    };
-
-    const marcarEntrada = () => {
-        onEnter?.();
-        if (!peekEnPantalla) {
-            peekEnPantalla = true;
-            peekCancelado = false;
-            if (scrollEl.scrollLeft <= 5) {
-                ejecutarPeek();
-            }
-        }
-    };
-
-    const marcarSalida = () => {
-        peekEnPantalla = false;
-        cancelarPeek();
-        peekCancelado = false;
-    };
-
-    const conectarObservers = () => {
-        observerPrincipal?.disconnect();
-        observerSeccion?.disconnect();
-        observerPrincipal = null;
-        observerSeccion = null;
-
-        if ("IntersectionObserver" in window) {
-            observerPrincipal = new IntersectionObserver(entries => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        marcarEntrada();
-                    } else {
-                        marcarSalida();
-                    }
-                });
-            }, { threshold });
-            observerPrincipal.observe(targetObserve);
-
-            if (sectionEl && sectionEl !== targetObserve) {
-                observerSeccion = new IntersectionObserver(entries => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            onEnter?.();
-                            const rect = scrollEl.getBoundingClientRect();
-                            const visibleEnViewport = rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0;
-                            if (visibleEnViewport && !peekEnPantalla) {
-                                marcarEntrada();
-                            }
-                        } else {
-                            marcarSalida();
-                        }
-                    });
-                }, { threshold: 0.05 });
-                observerSeccion.observe(sectionEl);
-            }
-        } else {
-            marcarEntrada();
-        }
-    };
-
-    conectarObservers();
-
-    return {
-        reconectar: () => {
-            onEnter?.();
-            conectarObservers();
-        },
-        cancelar: cancelarPeek
-    };
-}
-
-let reconectarPeekFiltrosCatalogo = null;
-
 (() => {
     const shell = document.getElementById("category-dock-shell");
     const dock = shell?.querySelector(".category-dock");
@@ -1523,14 +1369,95 @@ let reconectarPeekFiltrosCatalogo = null;
     btnNext.addEventListener("click", () => desplazarDock(1));
     dock.addEventListener("scroll", () => actualizarEstadoBotonesDock(dock, btnPrev, btnNext), { passive: true });
 
-    crearControladorPeekHorizontal({
-        scrollEl: dock,
-        observeEl: shell,
-        distancia: 55,
-        threshold: 0.4,
-        onFinish: () => actualizarEstadoBotonesDock(dock, btnPrev, btnNext)
-    });
+    let peekCancelado = false;
+    let peekEnPantalla = false;
+    let peekRafId = 0;
+    let peekTimerId = 0;
 
+    const cancelarPeekDock = () => {
+        peekCancelado = true;
+        if (peekTimerId) {
+            window.clearTimeout(peekTimerId);
+            peekTimerId = 0;
+        }
+        if (peekRafId) {
+            window.cancelAnimationFrame(peekRafId);
+            peekRafId = 0;
+        }
+        dock.style.scrollSnapType = "";
+    };
+
+    dock.addEventListener("touchstart", cancelarPeekDock, { passive: true });
+    dock.addEventListener("pointerdown", cancelarPeekDock, { passive: true });
+    dock.addEventListener("wheel", cancelarPeekDock, { passive: true });
+
+    const ejecutarPeekDock = () => {
+        if (window.innerWidth > 768) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (dock.scrollWidth <= dock.clientWidth + 10 || dock.scrollLeft > 5) return;
+
+        cancelarPeekDock();
+        peekCancelado = false;
+
+        const distancia = Math.min(55, dock.scrollWidth - dock.clientWidth);
+        const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+        const animarScroll = (desde, hasta, duracion, alTerminar) => {
+            const inicio = performance.now();
+            const paso = ahora => {
+                if (peekCancelado) return;
+                const progreso = Math.min(1, (ahora - inicio) / duracion);
+                dock.scrollLeft = desde + (hasta - desde) * easeInOut(progreso);
+                if (progreso < 1) {
+                    peekRafId = window.requestAnimationFrame(paso);
+                } else {
+                    peekRafId = 0;
+                    alTerminar?.();
+                }
+            };
+            peekRafId = window.requestAnimationFrame(paso);
+        };
+
+        peekTimerId = window.setTimeout(() => {
+            peekTimerId = 0;
+            if (peekCancelado || !peekEnPantalla || dock.scrollLeft > 5) return;
+            dock.style.scrollSnapType = "none";
+            animarScroll(0, distancia, 480, () => {
+                if (peekCancelado || !peekEnPantalla) return;
+                peekTimerId = window.setTimeout(() => {
+                    peekTimerId = 0;
+                    if (peekCancelado || !peekEnPantalla) return;
+                    animarScroll(distancia, 0, 480, () => {
+                        dock.style.scrollSnapType = "";
+                    });
+                }, 140);
+            });
+        }, 420);
+    };
+
+    if ("IntersectionObserver" in window) {
+        const dockObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    if (!peekEnPantalla) {
+                        peekEnPantalla = true;
+                        peekCancelado = false;
+                        if (dock.scrollLeft <= 5) {
+                            ejecutarPeekDock();
+                        }
+                    }
+                } else {
+                    peekEnPantalla = false;
+                    cancelarPeekDock();
+                    peekCancelado = false;
+                }
+            });
+        }, { threshold: 0.4 });
+        dockObserver.observe(shell);
+    } else {
+        peekEnPantalla = true;
+        ejecutarPeekDock();
+    }
     window.addEventListener("resize", () => {
         if (document.activeElement && (document.activeElement.id === "mobileSearchInput" || document.activeElement.id === "buscador")) return;
         actualizarControlesDockCategorias();
@@ -1538,12 +1465,15 @@ let reconectarPeekFiltrosCatalogo = null;
     actualizarControlesDockCategorias();
 })();
 
-/* Barra de píldoras de categorías en "Todo el catálogo": misma animación peek reutilizable + degradado derecho .at-end */
+let reconectarPeekFiltrosCatalogo = null;
+
+/* Animación independiente de asomo (peek) para categorías y subcategorías de "Todo el catálogo" */
 (() => {
     const seccionCatalogo = document.getElementById("catalogo-completo");
     const shell = document.getElementById("catalog-filters-shell");
     const filters = shell?.querySelector(".catalog-filters") || document.querySelector("#catalogo-completo .catalog-filters");
-    if (!filters) return;
+    const subFilters = document.getElementById("subcategory-filters");
+    if (!filters || !seccionCatalogo) return;
 
     const actualizarEstadoFinFiltros = () => {
         if (filters.clientWidth === 0) return;
@@ -1554,19 +1484,125 @@ let reconectarPeekFiltrosCatalogo = null;
 
     filters.addEventListener("scroll", actualizarEstadoFinFiltros, { passive: true });
 
-    const controlador = crearControladorPeekHorizontal({
-        scrollEl: filters,
-        observeEl: shell || filters,
-        sectionEl: seccionCatalogo,
-        distancia: 75,
-        threshold: 0.2,
-        onEnter: actualizarEstadoFinFiltros,
-        onFinish: actualizarEstadoFinFiltros
-    });
+    let enPantalla = false;
+    let canceladoMain = false;
+    let canceladoSub = false;
+    let timerInicioMain = 0;
+    let timerRegresoMain = 0;
+    let timerSnapMain = 0;
+    let timerInicioSub = 0;
+    let timerRegresoSub = 0;
+    let timerSnapSub = 0;
+
+    const cancelarRegresoMain = () => {
+        canceladoMain = true;
+        if (timerInicioMain) { window.clearTimeout(timerInicioMain); timerInicioMain = 0; }
+        if (timerRegresoMain) { window.clearTimeout(timerRegresoMain); timerRegresoMain = 0; }
+        if (timerSnapMain) { window.clearTimeout(timerSnapMain); timerSnapMain = 0; }
+        filters.style.scrollSnapType = "";
+    };
+
+    const cancelarRegresoSub = () => {
+        canceladoSub = true;
+        if (timerInicioSub) { window.clearTimeout(timerInicioSub); timerInicioSub = 0; }
+        if (timerRegresoSub) { window.clearTimeout(timerRegresoSub); timerRegresoSub = 0; }
+        if (timerSnapSub) { window.clearTimeout(timerSnapSub); timerSnapSub = 0; }
+        if (subFilters) subFilters.style.scrollSnapType = "";
+    };
+
+    filters.addEventListener("touchstart", cancelarRegresoMain, { passive: true });
+    filters.addEventListener("pointerdown", cancelarRegresoMain, { passive: true });
+    filters.addEventListener("wheel", cancelarRegresoMain, { passive: true });
+
+    if (subFilters) {
+        subFilters.addEventListener("touchstart", cancelarRegresoSub, { passive: true });
+        subFilters.addEventListener("pointerdown", cancelarRegresoSub, { passive: true });
+        subFilters.addEventListener("wheel", cancelarRegresoSub, { passive: true });
+    }
+
+    const animarAsomoCatalogo = () => {
+        if (window.innerWidth > 768) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        cancelarRegresoMain();
+        cancelarRegresoSub();
+        canceladoMain = false;
+        canceladoSub = false;
+
+        if (filters.scrollWidth > filters.clientWidth + 10 && filters.scrollLeft <= 5) {
+            timerInicioMain = window.setTimeout(() => {
+                timerInicioMain = 0;
+                if (canceladoMain || !enPantalla || filters.scrollLeft > 5) return;
+                filters.style.scrollSnapType = "none";
+                filters.scrollTo({ left: Math.min(75, filters.scrollWidth - filters.clientWidth), behavior: "smooth" });
+                timerRegresoMain = window.setTimeout(() => {
+                    timerRegresoMain = 0;
+                    if (canceladoMain || !enPantalla) return;
+                    filters.scrollTo({ left: 0, behavior: "smooth" });
+                    timerSnapMain = window.setTimeout(() => {
+                        timerSnapMain = 0;
+                        filters.style.scrollSnapType = "";
+                        actualizarEstadoFinFiltros();
+                    }, 520);
+                }, 650);
+            }, 320);
+        }
+
+        if (subFilters && !subFilters.hidden && subFilters.scrollWidth > subFilters.clientWidth + 10 && subFilters.scrollLeft <= 5) {
+            timerInicioSub = window.setTimeout(() => {
+                timerInicioSub = 0;
+                if (canceladoSub || !enPantalla || subFilters.hidden || subFilters.scrollLeft > 5) return;
+                subFilters.style.scrollSnapType = "none";
+                subFilters.scrollTo({ left: Math.min(55, subFilters.scrollWidth - subFilters.clientWidth), behavior: "smooth" });
+                timerRegresoSub = window.setTimeout(() => {
+                    timerRegresoSub = 0;
+                    if (canceladoSub || !enPantalla) return;
+                    subFilters.scrollTo({ left: 0, behavior: "smooth" });
+                    timerSnapSub = window.setTimeout(() => {
+                        timerSnapSub = 0;
+                        subFilters.style.scrollSnapType = "";
+                    }, 520);
+                }, 650);
+            }, 460);
+        }
+    };
+
+    let catalogObserver = null;
+    const conectarObserverCatalogo = () => {
+        catalogObserver?.disconnect();
+        if (!("IntersectionObserver" in window)) {
+            enPantalla = true;
+            actualizarEstadoFinFiltros();
+            animarAsomoCatalogo();
+            return;
+        }
+        catalogObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    actualizarEstadoFinFiltros();
+                    if (!enPantalla) {
+                        enPantalla = true;
+                        canceladoMain = false;
+                        canceladoSub = false;
+                        animarAsomoCatalogo();
+                    }
+                } else {
+                    enPantalla = false;
+                    cancelarRegresoMain();
+                    cancelarRegresoSub();
+                    canceladoMain = false;
+                    canceladoSub = false;
+                }
+            });
+        }, { threshold: 0.2 });
+        catalogObserver.observe(shell || filters);
+    };
+
+    conectarObserverCatalogo();
 
     reconectarPeekFiltrosCatalogo = () => {
         actualizarEstadoFinFiltros();
-        controlador?.reconectar();
+        conectarObserverCatalogo();
     };
 
     window.addEventListener("resize", () => {
