@@ -1562,21 +1562,26 @@ let reconectarPeekFiltrosCatalogo = null;
     let animadoEnEstaVista = false;
     let canceladoMain = false;
     let timerInicioMain = 0;
-    let timerRegresoMain = 0;
-    let timerSnapMain = 0;
+    let timerFinMain = 0;
 
     const cancelarRegresoMain = () => {
         canceladoMain = true;
         if (timerInicioMain) { window.clearTimeout(timerInicioMain); timerInicioMain = 0; }
-        if (timerRegresoMain) { window.clearTimeout(timerRegresoMain); timerRegresoMain = 0; }
-        if (timerSnapMain) { window.clearTimeout(timerSnapMain); timerSnapMain = 0; }
+        if (timerFinMain) { window.clearTimeout(timerFinMain); timerFinMain = 0; }
         const barra = obtenerContenedorCategoriasPrincipales();
-        if (barra) barra.style.scrollSnapType = "";
+        if (barra) barra.classList.remove("is-peeking");
     };
 
     filters.addEventListener("touchstart", cancelarRegresoMain, { passive: true });
     filters.addEventListener("pointerdown", cancelarRegresoMain, { passive: true });
     filters.addEventListener("wheel", cancelarRegresoMain, { passive: true });
+    filters.addEventListener("animationend", event => {
+        if (event.animationName !== "catalogMainPeek") return;
+        if (timerFinMain) { window.clearTimeout(timerFinMain); timerFinMain = 0; }
+        const barra = obtenerContenedorCategoriasPrincipales();
+        if (barra) barra.classList.remove("is-peeking");
+        actualizarEstadoFinFiltros();
+    });
 
     const estaVisibleEnViewport = el => {
         if (!el) return false;
@@ -1601,23 +1606,16 @@ let reconectarPeekFiltrosCatalogo = null;
             if (canceladoMain || !barraActual || barraActual.scrollLeft > 5) return;
             if (barraActual.scrollWidth <= barraActual.clientWidth + 10) return;
 
-            barraActual.style.scrollSnapType = "none";
-            barraActual.scrollTo({
-                left: Math.min(90, barraActual.scrollWidth - barraActual.clientWidth),
-                behavior: "smooth"
-            });
+            barraActual.classList.remove("is-peeking");
+            void barraActual.offsetWidth;
+            barraActual.classList.add("is-peeking");
 
-            timerRegresoMain = window.setTimeout(() => {
-                timerRegresoMain = 0;
-                if (canceladoMain) return;
-                barraActual.scrollTo({ left: 0, behavior: "smooth" });
-                timerSnapMain = window.setTimeout(() => {
-                    timerSnapMain = 0;
-                    barraActual.style.scrollSnapType = "";
-                    actualizarEstadoFinFiltros();
-                }, 520);
-            }, 650);
-        }, 280);
+            timerFinMain = window.setTimeout(() => {
+                timerFinMain = 0;
+                barraActual.classList.remove("is-peeking");
+                actualizarEstadoFinFiltros();
+            }, 1150);
+        }, 240);
     };
 
     let catalogObserver = null;
