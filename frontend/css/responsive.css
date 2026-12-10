@@ -2683,3 +2683,15 @@ body.qv-open > .wishlist-floating-button {
     pointer-events: auto;
   }
 }
+
+@media (max-width: 768px) {
+  html body #catalogo-completo .catalog-filters {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scroll-snap-type: none !important;
+    scroll-behavior: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}

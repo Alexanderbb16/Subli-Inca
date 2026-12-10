@@ -1550,6 +1550,13 @@ let reconectarPeekFiltrosCatalogo = null;
     let peekRafId = 0;
     let peekTimerId = 0;
 
+    const limpiarTransformFiltros = () => {
+        Array.from(filters.children).forEach(child => {
+            child.style.transform = "";
+            child.style.willChange = "";
+        });
+    };
+
     const cancelarPeekFiltros = () => {
         peekCancelado = true;
         if (peekTimerId) {
@@ -1560,8 +1567,10 @@ let reconectarPeekFiltrosCatalogo = null;
             window.cancelAnimationFrame(peekRafId);
             peekRafId = 0;
         }
-        filters.style.scrollSnapType = "";
-        filters.style.scrollBehavior = "";
+        filters.style.removeProperty("scroll-snap-type");
+        filters.style.removeProperty("scroll-behavior");
+        filters.style.removeProperty("overflow-x");
+        limpiarTransformFiltros();
     };
 
     filters.addEventListener("touchstart", cancelarPeekFiltros, { passive: true });
@@ -1570,44 +1579,85 @@ let reconectarPeekFiltrosCatalogo = null;
 
     const ejecutarPeekFiltros = () => {
         if (window.innerWidth > 768) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (filters.scrollWidth <= filters.clientWidth + 10 || filters.scrollLeft > 5) return;
+        if (filters.scrollLeft > 5) return;
 
         cancelarPeekFiltros();
         peekCancelado = false;
 
-        const distancia = Math.min(65, filters.scrollWidth - filters.clientWidth);
         const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-        const animarScroll = (desde, hasta, duracion, alTerminar) => {
-            const inicio = performance.now();
-            const paso = ahora => {
-                if (peekCancelado) return;
-                const progreso = Math.min(1, (ahora - inicio) / duracion);
-                filters.scrollLeft = desde + (hasta - desde) * easeInOut(progreso);
-                if (progreso < 1) {
-                    peekRafId = window.requestAnimationFrame(paso);
-                } else {
-                    peekRafId = 0;
-                    alTerminar?.();
-                }
-            };
-            peekRafId = window.requestAnimationFrame(paso);
-        };
 
         peekTimerId = window.setTimeout(() => {
             peekTimerId = 0;
             if (peekCancelado || !peekEnPantalla || filters.scrollLeft > 5) return;
-            filters.style.scrollBehavior = "auto";
-            filters.style.scrollSnapType = "none";
-            animarScroll(0, distancia, 480, () => {
-                if (peekCancelado || !peekEnPantalla) return;
+
+            filters.style.setProperty("scroll-snap-type", "none", "important");
+            filters.style.setProperty("overflow-x", "auto", "important");
+            filters.style.setProperty("scroll-behavior", "auto", "important");
+
+            const tieneOverflow = filters.scrollWidth > filters.clientWidth + 4;
+            let usarScrollLeft = tieneOverflow;
+            let verificadoPrimerFrame = false;
+            const distancia = tieneOverflow
+                ? Math.min(65, filters.scrollWidth - filters.clientWidth)
+                : 65;
+
+            const aplicarDesplazamiento = valor => {
+                if (usarScrollLeft) {
+                    filters.scrollLeft = valor;
+                } else {
+                    const tx = `translate3d(${(-valor).toFixed(2)}px, 0, 0)`;
+                    Array.from(filters.children).forEach(child => {
+                        child.style.willChange = "transform";
+                        child.style.transform = tx;
+                    });
+                }
+            };
+
+            const animarPaso = (desde, hasta, duracion, alTerminar) => {
+                const inicio = performance.now();
+                const paso = ahora => {
+                    if (peekCancelado) {
+                        limpiarTransformFiltros();
+                        return;
+                    }
+                    const progreso = Math.min(1, (ahora - inicio) / duracion);
+                    const valor = desde + (hasta - desde) * easeInOut(progreso);
+                    aplicarDesplazamiento(valor);
+
+                    if (usarScrollLeft && !verificadoPrimerFrame && hasta > desde && valor >= 4) {
+                        verificadoPrimerFrame = true;
+                        if (filters.scrollLeft < 1) {
+                            usarScrollLeft = false;
+                            aplicarDesplazamiento(valor);
+                        }
+                    }
+
+                    if (progreso < 1) {
+                        peekRafId = window.requestAnimationFrame(paso);
+                    } else {
+                        peekRafId = 0;
+                        alTerminar?.();
+                    }
+                };
+                peekRafId = window.requestAnimationFrame(paso);
+            };
+
+            animarPaso(0, distancia, 480, () => {
+                if (peekCancelado || !peekEnPantalla) {
+                    limpiarTransformFiltros();
+                    return;
+                }
                 peekTimerId = window.setTimeout(() => {
                     peekTimerId = 0;
-                    if (peekCancelado || !peekEnPantalla) return;
-                    animarScroll(distancia, 0, 480, () => {
-                        filters.style.scrollSnapType = "";
-                        filters.style.scrollBehavior = "";
+                    if (peekCancelado || !peekEnPantalla) {
+                        limpiarTransformFiltros();
+                        return;
+                    }
+                    animarPaso(distancia, 0, 480, () => {
+                        filters.style.removeProperty("scroll-snap-type");
+                        filters.style.removeProperty("scroll-behavior");
+                        filters.style.removeProperty("overflow-x");
+                        limpiarTransformFiltros();
                         actualizarEstadoFinFiltros();
                     });
                 }, 140);

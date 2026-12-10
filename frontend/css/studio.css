@@ -9352,7 +9352,8 @@ html body #product-modal.product-modal #modal-product-description {
     overflow-x: auto !important;
     overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    scroll-snap-type: x proximity;
+    scroll-snap-type: none !important;
+    scroll-behavior: auto !important;
     scrollbar-width: none !important;
   }
   html body #catalogo-completo #subcategory-filters .subcategory-pill.is-stagger-enter {
