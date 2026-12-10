@@ -5635,14 +5635,32 @@ function getVariantPresetsForCategory(category) {
     return [];
 }
 
-function categorySupportsSizeBlockPricing(category) {
-    const key = String(category || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-    return key === "polos" || key === "poleras" || key === "bodies" || key.includes("polo");
+function normalizePricingTaxonomyKey(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 }
 
-function categorySupportsMugCapacityPricing(category) {
-    const key = String(category || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-    return key === "tazas" || key.includes("taza");
+function categorySupportsSizeBlockPricing(category, subcategory = "") {
+    const catKey = normalizePricingTaxonomyKey(category);
+    const subKey = normalizePricingTaxonomyKey(subcategory);
+    if (catKey === "polos" || catKey === "poleras" || catKey === "bodies" || catKey.includes("polo")) {
+        return true;
+    }
+    if (catKey.includes("navidad") && (subKey.includes("polo") || subKey.includes("polera") || subKey.includes("pijama"))) {
+        return true;
+    }
+    return false;
+}
+
+function categorySupportsMugCapacityPricing(category, subcategory = "") {
+    const catKey = normalizePricingTaxonomyKey(category);
+    const subKey = normalizePricingTaxonomyKey(subcategory);
+    if (catKey === "tazas" || catKey.includes("taza")) {
+        return true;
+    }
+    if (catKey.includes("navidad") && subKey.includes("taza")) {
+        return true;
+    }
+    return false;
 }
 
 function parseSizeBlockPrices(raw) {
@@ -5674,7 +5692,7 @@ function parseSizeBlockPrices(raw) {
     };
 }
 
-function renderProductSizeBlockPrices(category, rawPrices = null) {
+function renderProductSizeBlockPrices(category, rawPrices = null, subcategory = null) {
     const group = document.getElementById("product-size-prices-group");
     const mugGroup = document.getElementById("product-mug-prices-group");
     const inputNinos = document.getElementById("product-price-ninos");
@@ -5684,17 +5702,22 @@ function renderProductSizeBlockPrices(category, rawPrices = null) {
     const inputMug11 = document.getElementById("product-price-mug-11oz");
     const inputMug15 = document.getElementById("product-price-mug-15oz");
 
+    const resolvedSubcategory = subcategory !== null
+        ? subcategory
+        : (document.getElementById("product-custom-subcategory")?.value?.trim() || document.getElementById("product-subcategory")?.value || "");
+
     const parsed = parseSizeBlockPrices(rawPrices);
     const hasSavedSizePrices = [parsed.ninos, parsed.adultosBase, parsed.xl, parsed.xxl].some(v => v !== null);
     const hasSavedMugPrices = [parsed.oz11, parsed.oz15].some(v => v !== null);
-    const isMugCat = categorySupportsMugCapacityPricing(category);
+    const isMugCat = categorySupportsMugCapacityPricing(category, resolvedSubcategory);
+    const isSizeCat = categorySupportsSizeBlockPricing(category, resolvedSubcategory);
 
     if (mugGroup) {
-        mugGroup.hidden = !(isMugCat || hasSavedMugPrices);
+        mugGroup.hidden = !(isMugCat || (!isSizeCat && hasSavedMugPrices));
     }
     if (group) {
         const hasVariantsChecked = document.querySelectorAll("#product-variants-checks input[type='checkbox']:checked").length > 0;
-        const shouldShowSizes = !isMugCat && (categorySupportsSizeBlockPricing(category) || hasSavedSizePrices || hasVariantsChecked);
+        const shouldShowSizes = !isMugCat && (isSizeCat || hasSavedSizePrices || hasVariantsChecked);
         group.hidden = !shouldShowSizes;
     }
 
@@ -5911,7 +5934,7 @@ function openProductForm(product = null) {
     resetProductGallerySlots(product?.imagen || "", parseProductJsonList(product?.imagenesAdicionales || product?.galeriaJson));
     const hasSavedVariants = typeof product?.variantesJson === "string" && product.variantesJson.trim().length > 0;
     renderProductVariantCheckboxes(product?.categoria || "", hasSavedVariants ? parseProductJsonList(product.variantesJson) : null);
-    renderProductSizeBlockPrices(product?.categoria || "", product?.preciosTallasJson || "{}");
+    renderProductSizeBlockPrices(product?.categoria || "", product?.preciosTallasJson || "{}", product?.subcategoria || "");
     renderProductColorCheckboxes(parseProductJsonList(product?.coloresJson));
     const personalizableCheck = document.getElementById("product-personalizable");
     if (personalizableCheck) personalizableCheck.checked = product ? product.personalizable !== false : true;
@@ -8938,12 +8961,23 @@ document.getElementById("product-category").addEventListener("change", () => {
     const categoria = document.getElementById("product-category").value;
     populateProductSubcategories(categoria, "");
     renderProductVariantCheckboxes(categoria, null);
-    renderProductSizeBlockPrices(categoria, undefined);
+    renderProductSizeBlockPrices(categoria, undefined, "");
     const recipe = getDefaultRecipe({
         nombre: document.getElementById("product-name").value,
         categoria
     });
     document.getElementById("product-base-stock").value = recipe.baseId;
+});
+document.getElementById("product-subcategory")?.addEventListener("change", () => {
+    const categoria = document.getElementById("product-category")?.value || "";
+    const subcategoria = document.getElementById("product-subcategory")?.value || "";
+    renderProductSizeBlockPrices(categoria, undefined, subcategoria);
+});
+document.getElementById("product-custom-subcategory")?.addEventListener("input", () => {
+    const categoria = document.getElementById("product-category")?.value || "";
+    const customSub = document.getElementById("product-custom-subcategory")?.value?.trim() || "";
+    const subcategoria = customSub || document.getElementById("product-subcategory")?.value || "";
+    renderProductSizeBlockPrices(categoria, undefined, subcategoria);
 });
 document.getElementById("product-name").addEventListener("input", () => {
     if (!document.getElementById("product-id").value) {

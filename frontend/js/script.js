@@ -2158,11 +2158,14 @@ function obtenerVariantesProducto(producto) {
     const normalizar = valor => String(valor || "")
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const categoria = normalizar(producto?.categoria);
+    const subcategoria = normalizar(producto?.subcategoria);
     const nombreProducto = normalizar(producto?.nombre);
     const esNavidad = categoria.includes("navidad");
-    const esTaza = categoria.includes("taza") || (!esNavidad && nombreProducto.includes("taza"));
+    const esSubcatPoloNavidad = esNavidad && (subcategoria.includes("polo") || subcategoria.includes("polera") || subcategoria.includes("pijama"));
+    const esSubcatTazaNavidad = esNavidad && subcategoria.includes("taza");
+    const esTaza = categoria.includes("taza") || esSubcatTazaNavidad || (!esNavidad && nombreProducto.includes("taza"));
     const esCojin = categoria.includes("cojin") || (!esNavidad && nombreProducto.includes("cojin"));
-    const esPrenda = !esNavidad && (categoria.includes("polo") || categoria.includes("polera") || categoria.includes("bod"));
+    const esPrenda = esSubcatPoloNavidad || (!esNavidad && (categoria.includes("polo") || categoria.includes("polera") || categoria.includes("bod")));
     const esTomatodo = categoria.includes("tomatodo");
     const esGorro = !esNavidad && (categoria.includes("gorro") || categoria.includes("gorra"));
     const etiquetaApi = [
@@ -2187,7 +2190,7 @@ function obtenerVariantesProducto(producto) {
         return { valor, precioUnitario: null, incremento: 0, imagen: resolverUrlImagen(producto) };
     };
 
-    if (esTaza || esCojin || esNavidad) {
+    if (esTaza || esCojin || (esNavidad && !esSubcatPoloNavidad)) {
         return { opciones: [], etiqueta, seleccionada: "" };
     }
 
@@ -3375,7 +3378,9 @@ function refrescarProductoVistaRapidaEnSegundoPlano(idProducto, productoBase, op
                 renderizarGaleria(productoActual, { imagenInicialTarjeta: imagenActualSrc });
                 programarReseteoScrollModal(openToken);
             }
-            if (modalPrice && Number(productoDetalle.precio) !== Number(productoBase.precio)) {
+            if (String(productoDetalle.preciosTallasJson || "") !== String(productoBase.preciosTallasJson || "")) {
+                renderizarVariantesProducto(productoActual);
+            } else if (modalPrice && Number(productoDetalle.precio) !== Number(productoBase.precio)) {
                 actualizarTotalModal();
             }
             if (modalDescription) {
