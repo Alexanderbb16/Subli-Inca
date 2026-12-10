@@ -8857,3 +8857,28 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Centrado exacto vertical y horizontal en etiquetas inferiores de galería de fotos */
+#product-gallery-slots .gallery-slot-pick,
+.admin-gallery-slots .gallery-slot-pick,
+.admin-gallery-slots-4 .gallery-slot-pick {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  height: auto !important;
+  min-height: 30px !important;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+#product-gallery-slots .gallery-slot-pick > span,
+.admin-gallery-slots .gallery-slot-pick > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
