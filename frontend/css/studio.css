@@ -9648,3 +9648,124 @@ html body #catalogo-completo.navidad-theme-active #navidad-snow-particles .navid
     opacity: 0;
   }
 }
+
+/* Banner "Diseño 100% Personalizado a tu Gusto" debajo de la cuadrícula de Todo el catálogo */
+html body #catalogo-completo .custom-order-banner {
+  position: relative;
+  z-index: 2;
+  width: min(1340px, 100%);
+  margin: 30px auto 0;
+  padding: 30px 34px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(245, 184, 0, 0.45);
+  background: linear-gradient(135deg, #1A1611 0%, #14110D 58%, #1E1912 100%);
+  box-shadow: 0 18px 40px rgba(14, 11, 8, 0.28), 0 4px 12px rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+html body #catalogo-completo .custom-order-banner::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(245, 184, 0, 0.18) 0%, rgba(245, 184, 0, 0) 70%);
+  pointer-events: none;
+}
+html body #catalogo-completo .custom-order-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+  text-align: left;
+}
+html body #catalogo-completo .custom-order-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 184, 0, 0.45);
+  background: rgba(245, 184, 0, 0.12);
+  color: #F5B800;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+html body #catalogo-completo .custom-order-copy h3 {
+  margin: 0 0 8px;
+  color: #FFFDF8;
+  font: 700 clamp(20px, 2.2vw, 26px)/1.2 var(--display);
+  letter-spacing: -0.02em;
+}
+html body #catalogo-completo .custom-order-copy p {
+  margin: 0;
+  color: rgba(247, 243, 234, 0.82);
+  font-size: 14px;
+  line-height: 1.55;
+}
+html body #catalogo-completo .custom-order-cta {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 235, 158, 0.88);
+  background: linear-gradient(135deg, #F5B800 0%, #E09F00 55%, #F7C933 100%);
+  color: #1A1408;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(245, 184, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+html body #catalogo-completo .custom-order-cta i {
+  font-size: 17px;
+  color: #1A1408;
+}
+html body #catalogo-completo .custom-order-cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 14px 28px rgba(245, 184, 0, 0.44), 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+html body #catalogo-completo .custom-order-cta:active {
+  transform: scale(0.97);
+}
+@media (max-width: 768px) {
+  html body #catalogo-completo .custom-order-banner {
+    width: calc(100% - 28px);
+    margin: 22px 14px 0;
+    padding: 24px 18px;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+  html body #catalogo-completo .custom-order-copy {
+    text-align: center;
+  }
+  html body #catalogo-completo .custom-order-copy h3 {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+  html body #catalogo-completo .custom-order-copy p {
+    font-size: 13px;
+  }
+  html body #catalogo-completo .custom-order-cta {
+    width: 100%;
+    padding: 13px 18px;
+    font-size: 13.5px;
+    white-space: normal;
+  }
+}

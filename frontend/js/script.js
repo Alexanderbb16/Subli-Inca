@@ -4685,6 +4685,18 @@ document.addEventListener("click", event => {
     abrirWhatsAppDirecto(mensaje);
 });
 
+(() => {
+    const btnCustomOrder = document.getElementById("custom-order-whatsapp-btn");
+    if (!btnCustomOrder) return;
+    const mensaje = btnCustomOrder.dataset.whatsappMessage || "Hola SUBLI-INCA, quisiera cotizar un producto personalizado con mi propio diseño.";
+    const numero = typeof obtenerNumeroWhatsAppActivo === "function"
+        ? obtenerNumeroWhatsAppActivo()
+        : String(window.SUBLI_WHATSAPP_NUMBER || "51912689377").replace(/\D/g, "");
+    if (numero) {
+        btnCustomOrder.href = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+    }
+})();
+
 // =====================================================
 // PARTÍCULAS DORADAS ANIMADAS EN EL HERO ("POLVO DE ORO")
 // =====================================================
