@@ -5173,8 +5173,21 @@ function openModal(modal, focusSelector) {
     state.lastFocusedElement = document.activeElement;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
+    document.documentElement.classList.add("admin-modal-open");
+    document.body.classList.add("admin-modal-open");
     document.body.style.overflow = "hidden";
-    modal.querySelector(focusSelector || "input,select,button")?.focus();
+    modal.scrollTop = 0;
+    modal.querySelectorAll(".admin-modal-card, .admin-modal-body, .admin-form, form").forEach(el => {
+        el.scrollTop = 0;
+    });
+    const focusTarget = modal.querySelector(focusSelector || "input,select,button");
+    if (focusTarget) {
+        try {
+            focusTarget.focus({ preventScroll: true });
+        } catch {
+            focusTarget.focus();
+        }
+    }
 }
 
 function closeModal(modal) {
@@ -5182,10 +5195,18 @@ function closeModal(modal) {
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     if (!document.querySelector(".admin-modal.is-open")) {
+        document.documentElement.classList.remove("admin-modal-open");
+        document.body.classList.remove("admin-modal-open");
         document.body.style.overflow = "";
     }
     const targetFocus = modal._previousFocus?.isConnected ? modal._previousFocus : state.lastFocusedElement;
-    if (targetFocus?.isConnected) targetFocus.focus();
+    if (targetFocus?.isConnected) {
+        try {
+            targetFocus.focus({ preventScroll: true });
+        } catch {
+            targetFocus.focus();
+        }
+    }
 }
 
 function populateProductCategoryOptions(selectedCategory = "") {

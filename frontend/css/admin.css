@@ -8882,3 +8882,18 @@ body {
   margin: 0 !important;
   padding: 0 !important;
 }
+
+/* Bloqueo de scroll de fondo y contención de overscroll en modales del admin */
+html.admin-modal-open,
+body.admin-modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+.admin-modal,
+#product-modal,
+#product-modal .admin-modal-card,
+#product-modal .admin-form,
+#product-modal form {
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
+}
