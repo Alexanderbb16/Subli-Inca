@@ -1786,18 +1786,18 @@ fetch(`${window.SUBLI_API_URL}/productos`, {
         limpiarContenedor(contenedorProductos);
 
         if (!buscando) {
+        const seccionDestacados = document.getElementById("productos");
         const productosActivos = productosDisponibles.filter(producto => producto.activo === true);
-        const destacadosMarcados = productosActivos.filter(producto =>
+        const productosDestacados = productosActivos.filter(producto =>
             producto.destacado === true || producto.destacado === 1 || producto.destacado === "true"
         );
-        const limiteDestacados = 6;
-        const productosDestacados = destacadosMarcados.slice(0, limiteDestacados);
-        for (const producto of productosActivos) {
-            if (productosDestacados.length >= limiteDestacados) break;
-            if (!productosDestacados.includes(producto)) productosDestacados.push(producto);
+        if (seccionDestacados) {
+            seccionDestacados.hidden = productosDestacados.length === 0;
         }
-        if (productosDestacados.length === 0) productosDestacados.push(...productosActivos.slice(0, 6));
-        productosDestacados.slice(0, 6).forEach(producto => {
+        if (productosDestacados.length === 0) {
+            document.getElementById("catalogo-completo")?.classList.add("is-visible");
+        }
+        productosDestacados.forEach(producto => {
 
             const tarjeta = document.createElement("article");
 
@@ -1833,13 +1833,6 @@ fetch(`${window.SUBLI_API_URL}/productos`, {
             contenedorProductos.appendChild(tarjeta);
             prepararTarjetaProducto(tarjeta, producto);
         });
-
-        if (productosDestacados.length === 0) {
-            const estado = document.createElement("p");
-            estado.className = "no-products";
-            estado.textContent = "Aún no hay productos disponibles.";
-            contenedorProductos.appendChild(estado);
-        }
 
         const categoriaPendiente = categoriaPendienteDock;
         const categoriaInicialCatalogo = categoriaPendiente || obtenerCategoriaInicialCatalogo(productosDisponibles);

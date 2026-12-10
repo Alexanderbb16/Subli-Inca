@@ -10153,3 +10153,9 @@ html body #product-modal.product-modal #modal-product-price.is-price-pop {
     transform: translateY(0) scale(1);
   }
 }
+
+/* Ocultar completamente la sección Productos destacados cuando no hay productos marcados */
+#productos[hidden],
+.featured-products[hidden] {
+  display: none !important;
+}
