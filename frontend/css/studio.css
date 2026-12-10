@@ -10050,3 +10050,63 @@ header.site-header svg,
 .hero .hero-cta-secondary {
   pointer-events: auto;
 }
+
+/* Vista rápida (estándar y Edición Navidad): marco vertical 4:5 sin franjas blancas laterales */
+html body #product-modal.product-modal .gallery-main {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  background: transparent !important;
+}
+html body #product-modal.product-modal .modal-image {
+  aspect-ratio: 4 / 5 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: #F6EFE2 !important;
+  padding: 0 !important;
+}
+html body #product-modal.product-modal .modal-image > img,
+html body #product-modal.product-modal #modal-product-image,
+html body #product-modal.product-modal .modal-image .qv-slider-slide {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  border-radius: 16px !important;
+  background: #F6EFE2 !important;
+}
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
+  background: #F6EFE2 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  background: #F6EFE2 !important;
+}
+@media (max-width: 768px) {
+  html body #product-modal.product-modal .modal-image {
+    aspect-ratio: 4 / 5 !important;
+    height: min(390px, 112vw) !important;
+    min-height: 0 !important;
+    max-height: 390px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 auto 12px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    background: #F6EFE2 !important;
+  }
+  html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
+    aspect-ratio: 4 / 5 !important;
+    width: 62px !important;
+    min-width: 62px !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+  }
+}
