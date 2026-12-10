@@ -1530,168 +1530,127 @@ function actualizarControlesDockCategorias() {
 
 let reconectarPeekFiltrosCatalogo = null;
 
-/* Animación 1 (solo al bajar a "Todo el catálogo"): asomo únicamente en la fila de categorías principales */
+/* Animación 1 (solo al bajar a "Todo el catálogo"): réplica exacta del mecanismo de #category-dock-shell */
 (() => {
-    const seccionCatalogo = document.getElementById("catalogo-completo");
-    if (!seccionCatalogo) return;
-
-    const obtenerContenedorCategoriasPrincipales = () => {
-        const porClase = seccionCatalogo.querySelector(".catalog-filters");
-        if (porClase) return porClase;
-        const botonRef = seccionCatalogo.querySelector(
-            'button[data-offers-filter="true"], button[data-categoria="Especial Navidad"], button[data-categoria]'
-        );
-        return botonRef?.parentElement || null;
-    };
-
     const shell = document.getElementById("catalog-filters-shell");
-    const filters = obtenerContenedorCategoriasPrincipales();
-    if (!filters) return;
+    const filters = shell?.querySelector(".catalog-filters") || document.querySelector("#catalogo-completo .catalog-filters");
+    if (!shell || !filters) return;
 
     const actualizarEstadoFinFiltros = () => {
-        const barra = obtenerContenedorCategoriasPrincipales();
-        if (!barra || barra.clientWidth === 0) return;
-        const alFinal = barra.scrollLeft + barra.clientWidth >= barra.scrollWidth - 8;
-        barra.classList.toggle("at-end", alFinal);
-        shell?.classList.toggle("at-end", alFinal);
+        if (filters.clientWidth === 0) return;
+        const alFinal = filters.scrollLeft + filters.clientWidth >= filters.scrollWidth - 8;
+        filters.classList.toggle("at-end", alFinal);
+        shell.classList.toggle("at-end", alFinal);
     };
 
     filters.addEventListener("scroll", actualizarEstadoFinFiltros, { passive: true });
 
-    let enPantalla = false;
-    let animadoEnEstaVista = false;
-    let canceladoMain = false;
-    let timerInicioMain = 0;
-    let rafPeekMain = 0;
+    let peekCancelado = false;
+    let peekEnPantalla = false;
+    let peekRafId = 0;
+    let peekTimerId = 0;
 
-    const limpiarTransformHijos = barra => {
-        if (!barra) return;
-        barra.classList.remove("is-peeking");
-        Array.from(barra.children).forEach(child => {
-            child.style.transform = "";
-            child.style.willChange = "";
-        });
+    const cancelarPeekFiltros = () => {
+        peekCancelado = true;
+        if (peekTimerId) {
+            window.clearTimeout(peekTimerId);
+            peekTimerId = 0;
+        }
+        if (peekRafId) {
+            window.cancelAnimationFrame(peekRafId);
+            peekRafId = 0;
+        }
+        filters.style.scrollSnapType = "";
+        filters.style.scrollBehavior = "";
     };
 
-    const cancelarRegresoMain = () => {
-        canceladoMain = true;
-        if (timerInicioMain) { window.clearTimeout(timerInicioMain); timerInicioMain = 0; }
-        if (rafPeekMain) { window.cancelAnimationFrame(rafPeekMain); rafPeekMain = 0; }
-        limpiarTransformHijos(obtenerContenedorCategoriasPrincipales());
-    };
+    filters.addEventListener("touchstart", cancelarPeekFiltros, { passive: true });
+    filters.addEventListener("pointerdown", cancelarPeekFiltros, { passive: true });
+    filters.addEventListener("wheel", cancelarPeekFiltros, { passive: true });
 
-    filters.addEventListener("touchstart", cancelarRegresoMain, { passive: true });
-    filters.addEventListener("pointerdown", cancelarRegresoMain, { passive: true });
-    filters.addEventListener("wheel", cancelarRegresoMain, { passive: true });
-
-    const animarAsomoCategoriasPrincipales = () => {
+    const ejecutarPeekFiltros = () => {
         if (window.innerWidth > 768) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (filters.scrollWidth <= filters.clientWidth + 10 || filters.scrollLeft > 5) return;
 
-        const barra = obtenerContenedorCategoriasPrincipales();
-        if (!barra || barra.scrollLeft > 5) return;
-        const hijosIniciales = Array.from(barra.children);
-        if (!hijosIniciales.length) return;
+        cancelarPeekFiltros();
+        peekCancelado = false;
 
-        cancelarRegresoMain();
-        canceladoMain = false;
-        animadoEnEstaVista = true;
+        const distancia = Math.min(65, filters.scrollWidth - filters.clientWidth);
+        const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-        const easeInOut = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-
-        timerInicioMain = window.setTimeout(() => {
-            timerInicioMain = 0;
-            const barraActual = obtenerContenedorCategoriasPrincipales();
-            if (canceladoMain || !barraActual || barraActual.scrollLeft > 5) return;
-            const hijos = Array.from(barraActual.children);
-            if (!hijos.length) return;
-
-            barraActual.classList.add("is-peeking");
-            hijos.forEach(child => {
-                child.style.willChange = "transform";
-            });
-
-            const duracionTotal = 1100;
+        const animarScroll = (desde, hasta, duracion, alTerminar) => {
             const inicio = performance.now();
-
             const paso = ahora => {
-                if (canceladoMain) {
-                    limpiarTransformHijos(barraActual);
-                    return;
-                }
-                const progreso = Math.min(1, (ahora - inicio) / duracionTotal);
-                let offsetX = 0;
-                if (progreso < 0.5) {
-                    offsetX = -58 * easeInOut(progreso * 2);
-                } else {
-                    offsetX = -58 * (1 - easeInOut((progreso - 0.5) * 2));
-                }
-
-                const transformValor = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
-                hijos.forEach(child => {
-                    child.style.transform = transformValor;
-                });
-
+                if (peekCancelado) return;
+                const progreso = Math.min(1, (ahora - inicio) / duracion);
+                filters.scrollLeft = desde + (hasta - desde) * easeInOut(progreso);
                 if (progreso < 1) {
-                    rafPeekMain = window.requestAnimationFrame(paso);
+                    peekRafId = window.requestAnimationFrame(paso);
                 } else {
-                    rafPeekMain = 0;
-                    limpiarTransformHijos(barraActual);
-                    actualizarEstadoFinFiltros();
+                    peekRafId = 0;
+                    alTerminar?.();
                 }
             };
+            peekRafId = window.requestAnimationFrame(paso);
+        };
 
-            rafPeekMain = window.requestAnimationFrame(paso);
-        }, 200);
+        peekTimerId = window.setTimeout(() => {
+            peekTimerId = 0;
+            if (peekCancelado || !peekEnPantalla || filters.scrollLeft > 5) return;
+            filters.style.scrollBehavior = "auto";
+            filters.style.scrollSnapType = "none";
+            animarScroll(0, distancia, 480, () => {
+                if (peekCancelado || !peekEnPantalla) return;
+                peekTimerId = window.setTimeout(() => {
+                    peekTimerId = 0;
+                    if (peekCancelado || !peekEnPantalla) return;
+                    animarScroll(distancia, 0, 480, () => {
+                        filters.style.scrollSnapType = "";
+                        filters.style.scrollBehavior = "";
+                        actualizarEstadoFinFiltros();
+                    });
+                }, 140);
+            });
+        }, 420);
     };
 
-    let catalogObserver = null;
-    const conectarObserverCatalogo = () => {
-        catalogObserver?.disconnect();
-        if (!seccionCatalogo) return;
-
-        if (!("IntersectionObserver" in window)) {
-            enPantalla = true;
-            actualizarEstadoFinFiltros();
-            if (!animadoEnEstaVista) animarAsomoCategoriasPrincipales();
-            return;
-        }
-
-        catalogObserver = new IntersectionObserver(entries => {
+    if ("IntersectionObserver" in window) {
+        const filtersObserver = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    enPantalla = true;
                     actualizarEstadoFinFiltros();
-                    if (!animadoEnEstaVista) {
-                        canceladoMain = false;
-                        animarAsomoCategoriasPrincipales();
+                    if (!peekEnPantalla) {
+                        peekEnPantalla = true;
+                        peekCancelado = false;
+                        if (filters.scrollLeft <= 5) {
+                            ejecutarPeekFiltros();
+                        }
                     }
                 } else {
-                    enPantalla = false;
-                    animadoEnEstaVista = false;
-                    cancelarRegresoMain();
-                    canceladoMain = false;
+                    peekEnPantalla = false;
+                    cancelarPeekFiltros();
+                    peekCancelado = false;
                 }
             });
-        }, { threshold: 0.05, rootMargin: "0px" });
-        catalogObserver.observe(seccionCatalogo);
-    };
-
-    conectarObserverCatalogo();
+        }, { threshold: 0.4 });
+        filtersObserver.observe(shell);
+    } else {
+        peekEnPantalla = true;
+        actualizarEstadoFinFiltros();
+        ejecutarPeekFiltros();
+    }
 
     reconectarPeekFiltrosCatalogo = () => {
         window.requestAnimationFrame(() => {
-            window.requestAnimationFrame(() => {
-                actualizarEstadoFinFiltros();
-                const rectSeccion = seccionCatalogo.getBoundingClientRect();
-                const seccionVisible = rectSeccion.height > 0 && rectSeccion.top < window.innerHeight && rectSeccion.bottom > 0;
-                if (seccionVisible && !animadoEnEstaVista) {
-                    enPantalla = true;
-                    canceladoMain = false;
-                    animarAsomoCategoriasPrincipales();
-                } else {
-                    conectarObserverCatalogo();
-                }
-            });
+            actualizarEstadoFinFiltros();
+            const rect = shell.getBoundingClientRect();
+            const visible = rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0;
+            if (visible && !peekEnPantalla && filters.scrollLeft <= 5) {
+                peekEnPantalla = true;
+                peekCancelado = false;
+                ejecutarPeekFiltros();
+            }
         });
     };
 
