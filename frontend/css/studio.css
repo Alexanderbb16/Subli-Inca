@@ -10064,7 +10064,7 @@ html body #product-modal.product-modal .modal-image {
   max-height: 410px !important;
   border-radius: 16px !important;
   overflow: hidden !important;
-  background: #F6EFE2 !important;
+  background: transparent !important;
   padding: 0 !important;
 }
 html body #product-modal.product-modal .modal-image > img,
@@ -10076,7 +10076,7 @@ html body #product-modal.product-modal .modal-image .qv-slider-slide {
   object-position: center center !important;
   display: block !important;
   border-radius: 16px !important;
-  background: #F6EFE2 !important;
+  background: transparent !important;
 }
 html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
   background: #F6EFE2 !important;
@@ -10090,7 +10090,7 @@ html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbn
   object-fit: cover !important;
   object-position: center center !important;
   display: block !important;
-  background: #F6EFE2 !important;
+  background: transparent !important;
 }
 @media (max-width: 768px) {
   html body #product-modal.product-modal .modal-image {
@@ -10103,7 +10103,8 @@ html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbn
     margin: 0 auto 12px !important;
     border-radius: 16px !important;
     overflow: hidden !important;
-    background: #F6EFE2 !important;
+    background: transparent !important;
+    padding: 0 !important;
   }
   html body #product-modal.product-modal #modal-gallery-thumbnails .gallery-thumbnail {
     aspect-ratio: 4 / 5 !important;

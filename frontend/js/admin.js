@@ -6228,7 +6228,7 @@ function validateImageUploadFile(file, { allowSvg = false } = {}) {
         : "Selecciona una imagen JPG, PNG o WebP.");
 }
 
-const PRODUCT_SQUARE_IMAGE_OPTIONS = { maxWidth: 1000, quality: 0.92, squareSize: 1000 };
+const PRODUCT_SQUARE_IMAGE_OPTIONS = { maxWidth: 1080, quality: 0.92, squareSize: 0 };
 
 async function optimizarImagenAWebP(file, { maxWidth = 1200, quality = 0.92, squareSize = 0 } = {}) {
     if (!file) {
