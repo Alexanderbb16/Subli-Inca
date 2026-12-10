@@ -2620,21 +2620,39 @@ wishlistClearButton?.addEventListener("click", () => {
     renderizarFavoritos();
 });
 wishlistAddAllButton?.addEventListener("click", () => {
+    if (wishlistAddAllButton.disabled) return;
     const ids = [...productosFavoritos];
-    let agregados = 0;
+    let encontrados = 0;
     ids.forEach(id => {
         const producto = productosDisponibles.find(item => String(item?.id) === id);
         if (!producto) return;
-        const varianteDefecto = obtenerVariantePorDefectoFavorito(producto);
-        agregarProductoAlCarrito(producto, 1, varianteDefecto, "", "", Number(producto.precio || 0));
-        agregados += 1;
+        encontrados += 1;
+        const varianteDefecto = obtenerVariantePorDefectoFavorito(producto) || "Estándar";
+        const yaEnCarrito = carrito.some(item =>
+            String(item.id) === String(producto.id) &&
+            (item.variante || "Estándar") === varianteDefecto
+        );
+        if (!yaEnCarrito) {
+            agregarProductoAlCarrito(producto, 1, varianteDefecto, "", "", Number(producto.precio || 0));
+        }
     });
-    if (agregados > 0) {
+    if (encontrados > 0) {
         const htmlOriginal = wishlistAddAllButton.innerHTML;
-        wishlistAddAllButton.textContent = "✓ Todos agregados al carrito";
+        wishlistAddAllButton.disabled = true;
+        wishlistAddAllButton.textContent = "✓ Agregados al carrito";
         window.setTimeout(() => {
             wishlistAddAllButton.innerHTML = htmlOriginal;
-        }, 1600);
+            wishlistAddAllButton.disabled = false;
+            cerrarPanelFavoritos();
+            if (cartModal) {
+                cartModal.classList.add("is-open");
+                cartModal.setAttribute("aria-hidden", "false");
+                document.documentElement.classList.add("cart-open");
+                document.body.classList.add("cart-open");
+                document.body.style.overflow = "hidden";
+                mostrarCarrito();
+            }
+        }, 500);
     }
 });
 wishlistCatalogButton?.addEventListener("click", () => {
