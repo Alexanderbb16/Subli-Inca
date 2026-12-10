@@ -3972,8 +3972,18 @@ let cartPaymentMethod = "Yape";
 
 function actualizarVisibilidadDireccionEntrega() {
     if (!cartDeliveryMode || !cartDeliveryAddressField) return;
-    const requiereDireccion = /envío/i.test(cartDeliveryMode.value || "");
+    const modo = cartDeliveryMode.value || "";
+    const requiereDireccion = /envío/i.test(modo);
     cartDeliveryAddressField.hidden = !requiereDireccion;
+    if (cartDeliveryAddress) {
+        if (/provincia/i.test(modo)) {
+            cartDeliveryAddress.placeholder = "Ej: Agencia Shalom / Olva y ciudad";
+        } else if (/envío|domicilio|lima/i.test(modo)) {
+            cartDeliveryAddress.placeholder = "Ej: Av. Principal 123, Miraflores";
+        } else {
+            cartDeliveryAddress.placeholder = "Ej: Día y hora estimada de recojo";
+        }
+    }
 }
 
 cartDeliveryMode?.addEventListener("change", actualizarVisibilidadDireccionEntrega);
