@@ -2031,7 +2031,7 @@ function construirVariantesPorBloques(producto) {
     const opciones = [];
 
     if (bloques.ninos !== null) {
-        const tallasNinos = ["2", "4", "6", "8", "14"].map(talla => ({
+        const tallasNinos = ["2", "4", "6", "8", "10", "12", "14"].map(talla => ({
             valor: talla,
             etiqueta: talla,
             precioUnitario: bloques.ninos,
@@ -2092,7 +2092,7 @@ function construirVariantesPorBloques(producto) {
 
 function formatearEtiquetaVarianteCarrito(variante) {
     const texto = String(variante || "Estándar").trim();
-    const regexTalla = /^(2|4|6|8|14|16|s|m|l|xl|xxl)$/i;
+    const regexTalla = /^(2|4|6|8|10|12|14|16|s|m|l|xl|xxl)$/i;
     if (regexTalla.test(texto)) {
         return `Talla ${texto.toUpperCase()}`;
     }
