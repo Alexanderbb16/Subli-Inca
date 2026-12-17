@@ -1064,28 +1064,29 @@ function renderizarParticulasAnoNuevo(activar) {
     }
     container.replaceChildren();
     const tipos = [
-        { glyph: "✦", cls: "is-sparkle" },
-        { glyph: "•", cls: "is-glitter" },
-        { glyph: "", cls: "is-confetti" },
-        { glyph: "✦", cls: "is-sparkle is-soft" },
-        { glyph: "•", cls: "is-glitter" },
-        { glyph: "", cls: "is-confetti is-warm" }
+        { glyph: "✦", cls: "is-sparkle-amber" },
+        { glyph: "", cls: "is-confetti-gold" },
+        { glyph: "✦", cls: "is-sparkle-gold" },
+        { glyph: "", cls: "is-confetti-charcoal" },
+        { glyph: "•", cls: "is-glitter-amber" },
+        { glyph: "", cls: "is-confetti-amber" },
+        { glyph: "✦", cls: "is-sparkle-charcoal" }
     ];
-    const total = window.innerWidth <= 640 ? 16 : 26;
+    const total = window.innerWidth <= 640 ? 22 : 34;
     for (let i = 0; i < total; i += 1) {
         const tipo = tipos[i % tipos.length];
         const span = document.createElement("span");
         span.className = `newyear-particle ${tipo.cls}`;
         if (tipo.glyph) span.textContent = tipo.glyph;
-        const leftPct = 3 + ((i * 39) % 94);
+        const leftPct = 2 + ((i * 37) % 96);
         const sizePx = tipo.cls.includes("is-glitter")
-            ? 8 + ((i * 2) % 5)
-            : 10 + ((i * 3) % 7);
-        const durSec = (20 + ((i * 2.8) % 14)).toFixed(1);
-        const delaySec = -(1.5 + ((i / Math.max(1, total - 1)) * 24)).toFixed(2);
-        const swayPx = i % 2 === 0 ? 14 : -14;
-        const driftPx = i % 2 === 0 ? -12 : 12;
-        const rotDeg = i % 2 === 0 ? 220 : -220;
+            ? 10 + ((i * 2) % 6)
+            : 13 + ((i * 3) % 8);
+        const durSec = (11 + ((i * 1.9) % 9)).toFixed(1);
+        const delaySec = -(0.8 + ((i / Math.max(1, total - 1)) * 16)).toFixed(2);
+        const swayPx = i % 2 === 0 ? 18 : -18;
+        const driftPx = i % 2 === 0 ? -16 : 16;
+        const rotDeg = i % 2 === 0 ? 260 : -260;
         span.style.left = `${leftPct.toFixed(1)}%`;
         if (tipo.glyph) span.style.fontSize = `${sizePx}px`;
         span.style.setProperty("--ny-dur", `${durSec}s`);
@@ -1100,6 +1101,7 @@ function renderizarParticulasAnoNuevo(activar) {
 function actualizarAmbientacionAnoNuevo(categoriaSeleccionada = "") {
     const seccionCatalogo = document.getElementById("catalogo-completo");
     const activar = !soloOfertas && esCategoriaAnoNuevo(categoriaSeleccionada);
+    document.body?.classList.toggle("newyear-theme-active", activar);
     seccionCatalogo?.classList.toggle("newyear-theme-active", activar);
     renderizarParticulasAnoNuevo(activar);
 }
