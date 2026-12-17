@@ -324,6 +324,7 @@ function obtenerConfigCategoriaDinamica(clave) {
             iconoFiltroHtml: `<span class="festive-spark" aria-hidden="true">✦</span>`,
             iconoMenuHtml: `<i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> `,
             subtituloDock: "Edición festiva",
+            claseDock: "is-new-year",
             esFestiva: true,
             despuesDeNavidad: true
         };
@@ -334,6 +335,7 @@ function obtenerConfigCategoriaDinamica(clave) {
             iconoFiltroHtml: `<i class="fa-solid fa-gift" aria-hidden="true"></i>`,
             iconoMenuHtml: "",
             subtituloDock: "Cajas de regalo",
+            claseDock: "",
             esFestiva: false,
             despuesDeNavidad: false
         };
@@ -343,6 +345,7 @@ function obtenerConfigCategoriaDinamica(clave) {
         iconoFiltroHtml: `<i class="fa-solid fa-tag" aria-hidden="true"></i>`,
         iconoMenuHtml: "",
         subtituloDock: "Personalizados",
+        claseDock: "",
         esFestiva: false,
         despuesDeNavidad: false
     };
@@ -459,7 +462,7 @@ function actualizarFiltrosCategoriasAdicionales(productos) {
             const config = obtenerConfigCategoriaDinamica(clave);
             const boton = document.createElement("button");
             boton.type = "button";
-            boton.className = config.esFestiva ? "category-card is-festive" : "category-card";
+            boton.className = config.claseDock ? `category-card ${config.claseDock}` : (config.esFestiva ? "category-card is-festive" : "category-card");
             boton.dataset.categoria = categoria;
             boton.dataset.dynamicCategory = "true";
             const activa = Boolean(categoriaDockActiva) && clave === categoriaDockActiva;

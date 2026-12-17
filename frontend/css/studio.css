@@ -993,6 +993,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   border-color:rgba(251,191,36,.72);
   background:linear-gradient(155deg,rgba(185,28,28,.54) 0%,rgba(217,119,6,.32) 100%)
 }
+.category-card.is-new-year {
+  border-color:rgba(250,204,21,.45);
+  background:linear-gradient(155deg,rgba(45,35,20,.65) 0%,rgba(161,98,7,.28) 100%);
+  color:#fef3c7;
+  box-shadow:0 4px 16px rgba(234,179,8,.1)
+}
+.category-card.is-new-year .category-icon {
+  border-color:rgba(250,204,21,.45);
+  background:rgba(250,204,21,.15);
+  color:#facc15
+}
+.category-card.is-new-year .category-label small {
+  color:rgba(253,230,138,.78)
+}
+.category-card.is-new-year:hover {
+  border-color:rgba(250,204,21,.8);
+  background:linear-gradient(155deg,rgba(66,48,22,.78) 0%,rgba(202,138,4,.36) 100%);
+  box-shadow:0 12px 26px rgba(0,0,0,.3),0 0 18px rgba(250,204,21,.22)
+}
+.category-card.is-new-year:hover .category-icon {
+  border-color:rgba(250,204,21,.7);
+  background:rgba(250,204,21,.24);
+  color:#fde047
+}
 .category-card {
   position:relative;
   flex:1 0 calc((100% - 84px) / 8);
@@ -1114,6 +1138,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 .category-card.is-festive.is-active:hover .category-label small,.category-card.is-festive.active:hover .category-label small {
   color:#FDE6A8
+}
+.category-card.is-new-year.is-active,.category-card.is-new-year.active {
+  color:#FFFFFF;
+  background:linear-gradient(145deg,rgba(180,120,12,.38) 0%,rgba(28,23,16,.95) 100%)!important;
+  border:1.5px solid #FACC15!important;
+  box-shadow:0 6px 22px rgba(234,179,8,.28),inset 0 1px 0 rgba(250,204,21,.3)!important
+}
+.category-card.is-new-year.is-active .category-icon,.category-card.is-new-year.active .category-icon {
+  background:rgba(250,204,21,.22);
+  border-color:rgba(250,204,21,.62);
+  color:#FACC15
+}
+.category-card.is-new-year.is-active .category-label small,.category-card.is-new-year.active .category-label small {
+  color:#FDE047;
+  font-weight:600
+}
+.category-card.is-new-year.is-active:hover,.category-card.is-new-year.active:hover {
+  transform:translateY(-3px);
+  color:#FFFFFF;
+  background:linear-gradient(145deg,rgba(202,138,4,.44) 0%,rgba(32,26,18,.96) 100%)!important;
+  border:1.5px solid #FDE047!important
+}
+.category-card.is-new-year.is-active:hover .category-icon,.category-card.is-new-year.active:hover .category-icon {
+  background:rgba(250,204,21,.3);
+  border-color:#FDE047;
+  color:#FDE047
+}
+.category-card.is-new-year.is-active:hover .category-label small,.category-card.is-new-year.active:hover .category-label small {
+  color:#FEF08A
 }
 .special-customization-modal {
   position:fixed;
