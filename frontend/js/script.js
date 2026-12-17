@@ -1101,7 +1101,7 @@ function renderizarParticulasAnoNuevo(activar) {
 function actualizarAmbientacionAnoNuevo(categoriaSeleccionada = "") {
     const seccionCatalogo = document.getElementById("catalogo-completo");
     const activar = !soloOfertas && esCategoriaAnoNuevo(categoriaSeleccionada);
-    document.body?.classList.toggle("newyear-theme-active", activar);
+    document.body?.classList.remove("newyear-theme-active");
     seccionCatalogo?.classList.toggle("newyear-theme-active", activar);
     renderizarParticulasAnoNuevo(activar);
 }

@@ -2443,14 +2443,27 @@ body.qv-open > .wishlist-floating-button {
   .navidad-theme-active .navidad-particle:nth-child(even) {
     display: none !important;
   }
-  /* Tema Especial Año Nuevo pantalla completa en móvil (60 FPS) */
-  body.newyear-theme-active #newyear-particles {
+  /* Tema Especial Año Nuevo contenido en el catálogo en móvil (60 FPS) */
+  .newyear-theme-active {
+    position: relative !important;
+  }
+  .newyear-theme-active #newyear-particles {
     display: block !important;
-    position: fixed !important;
+    position: absolute !important;
     inset: 0 !important;
-    z-index: 50 !important;
+    z-index: 1 !important;
+    overflow: hidden !important;
     pointer-events: none !important;
-    opacity: 0.92 !important;
+    opacity: 0.9 !important;
+  }
+  .newyear-theme-active > .section-title-row,
+  .newyear-theme-active > .catalog-filters-shell,
+  .newyear-theme-active > .catalog-filters,
+  .newyear-theme-active > .subcategory-filters,
+  .newyear-theme-active > .products-grid,
+  .newyear-theme-active > .catalog-load-more-wrap {
+    position: relative;
+    z-index: 2;
   }
   .navidad-theme-active .navidad-corner-ornament {
     z-index: 1 !important;
