@@ -1,5 +1,6 @@
 package com.subliinca.backend;
 
+import com.subliinca.backend.service.CloudinaryService;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -32,6 +33,9 @@ class ProductoVisibilityTest {
 
     @MockitoBean
     private ProductoRepository productoRepository;
+
+    @MockitoBean
+    private CloudinaryService cloudinaryService;
 
     private Producto activo;
     private Producto inactivo;

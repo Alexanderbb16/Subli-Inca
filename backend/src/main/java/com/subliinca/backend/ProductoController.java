@@ -1,23 +1,20 @@
 package com.subliinca.backend;
 
+import com.subliinca.backend.service.CloudinaryService;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -49,13 +46,14 @@ public class ProductoController {
             "image/webp", "webp");
 
     private final ProductoRepository productoRepository;
+    private final CloudinaryService cloudinaryService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Value("${subli.product-image-dir:../frontend/assets}")
-    private String imageDirectory;
-
-    public ProductoController(ProductoRepository productoRepository) {
+    public ProductoController(
+            ProductoRepository productoRepository,
+            CloudinaryService cloudinaryService) {
         this.productoRepository = productoRepository;
+        this.cloudinaryService = cloudinaryService;
     }
 
     @GetMapping
@@ -107,7 +105,7 @@ public class ProductoController {
         }
     }
 
-    private void aplicarPayloadAProducto(Producto destino, Map<String, Object> payload, boolean esNuevo) {
+    private void aplicarPayloadAProducto(Producto destino, Map<String, Object> payload, boolean esNuevo) throws IOException {
         if (payload == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El cuerpo del producto es obligatorio.");
         }
@@ -144,13 +142,13 @@ public class ProductoController {
 
         Object rawImagen = payload.containsKey("imagen") ? payload.get("imagen") : payload.get("imagenUrl");
         if (rawImagen != null || esNuevo) {
-            destino.setImagen(leerTexto(rawImagen));
+            destino.setImagen(procesarImagenParaAlmacenamiento(leerTexto(rawImagen)));
         }
 
         Object rawGaleria = payload.containsKey("imagenesAdicionales")
                 ? payload.get("imagenesAdicionales")
                 : payload.get("galeriaJson");
-        String galeria = serializarListaFlexible(rawGaleria);
+        String galeria = procesarGaleriaParaAlmacenamiento(rawGaleria);
         destino.setGaleriaJson(galeria);
         destino.setImagenesAdicionales(galeria);
 
@@ -239,36 +237,73 @@ public class ProductoController {
 
     @PostMapping("/imagen")
     public String guardarImagen(@RequestParam("imagen") MultipartFile imagen) throws IOException {
-        ValidatedImage imagenValidada = validarImagen(imagen);
-        String extension = CANONICAL_EXTENSION_BY_MIME.getOrDefault(imagenValidada.mime(), imagenValidada.extension());
-        String nombreSeguro = UUID.randomUUID() + "." + extension;
-
-        Path carpetaImagenes = obtenerCarpetaImagenes();
-        Files.createDirectories(carpetaImagenes);
-        Path rutaArchivo = carpetaImagenes.resolve(nombreSeguro).normalize();
-        if (!carpetaImagenes.equals(rutaArchivo.getParent())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre de imagen no es válido.");
-        }
-        Files.write(rutaArchivo, imagenValidada.contenido(), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
-        return nombreSeguro;
+        validarImagen(imagen);
+        return cloudinaryService.subirImagen(imagen);
     }
 
     @DeleteMapping("/{id}")
-    public void eliminarProducto(@PathVariable Long id) throws IOException {
-        Producto producto = buscarProducto(id);
-        String nombreImagen = producto.getImagen();
+    public void eliminarProducto(@PathVariable Long id) {
+        buscarProducto(id);
         productoRepository.deleteById(id);
+    }
 
-        if (nombreImagen != null && !nombreImagen.isBlank()
-                && !nombreImagen.startsWith("data:")
-                && !nombreImagen.startsWith("http://")
-                && !nombreImagen.startsWith("https://")) {
-            Path carpetaImagenes = obtenerCarpetaImagenes();
-            Path rutaImagen = carpetaImagenes.resolve(nombreImagen).normalize();
-            if (carpetaImagenes.equals(rutaImagen.getParent())) {
-                Files.deleteIfExists(rutaImagen);
+    private String procesarImagenParaAlmacenamiento(String valor) throws IOException {
+        if (valor == null) {
+            return null;
+        }
+        String trimmed = valor.trim();
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        if (trimmed.toLowerCase(Locale.ROOT).startsWith("data:image/")) {
+            return cloudinaryService.subirImagenDataUrl(trimmed);
+        }
+        return trimmed;
+    }
+
+    private String procesarGaleriaParaAlmacenamiento(Object rawGaleria) throws IOException {
+        if (rawGaleria == null) {
+            return "[]";
+        }
+        List<String> entradas = new ArrayList<>();
+        if (rawGaleria instanceof List<?> lista) {
+            for (Object item : lista) {
+                if (item != null) {
+                    String texto = String.valueOf(item).trim();
+                    if (!texto.isEmpty()) {
+                        entradas.add(texto);
+                    }
+                }
+            }
+        } else if (rawGaleria instanceof String texto) {
+            String trimmed = texto.trim();
+            if (trimmed.isEmpty() || "[]".equals(trimmed)) {
+                return "[]";
+            }
+            if (trimmed.startsWith("[")) {
+                List<String> parsed = objectMapper.readValue(trimmed, new TypeReference<List<String>>() {});
+                if (parsed != null) {
+                    for (String item : parsed) {
+                        if (item != null && !item.isBlank()) {
+                            entradas.add(item.trim());
+                        }
+                    }
+                }
+            } else {
+                entradas.add(trimmed);
+            }
+        } else {
+            return serializarListaFlexible(rawGaleria);
+        }
+
+        List<String> procesadas = new ArrayList<>(entradas.size());
+        for (String entrada : entradas) {
+            String url = procesarImagenParaAlmacenamiento(entrada);
+            if (url != null && !url.isBlank()) {
+                procesadas.add(url);
             }
         }
+        return objectMapper.writeValueAsString(procesadas);
     }
 
     private Producto buscarProducto(Long id) {
@@ -415,9 +450,5 @@ public class ProductoController {
         } catch (IOException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El archivo no es una imagen válida.", exception);
         }
-    }
-
-    private Path obtenerCarpetaImagenes() {
-        return Paths.get(imageDirectory).toAbsolutePath().normalize();
     }
 }

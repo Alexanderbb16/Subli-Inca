@@ -1,27 +1,23 @@
 package com.subliinca.backend;
 
-import static org.hamcrest.Matchers.matchesPattern;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.subliinca.backend.service.CloudinaryService;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 
 @WebMvcTest(
         controllers = ProductoController.class,
@@ -33,39 +29,35 @@ import org.springframework.test.web.servlet.MvcResult;
 @Import(SecurityConfig.class)
 class ProductoImageUploadTest {
 
-    @TempDir
-    static Path tempImageDir;
-
-    @DynamicPropertySource
-    static void registerImageDirectory(DynamicPropertyRegistry registry) {
-        registry.add("subli.product-image-dir", () -> tempImageDir.toAbsolutePath().toString());
-    }
-
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
     private ProductoRepository productoRepository;
 
+    @MockitoBean
+    private CloudinaryService cloudinaryService;
+
     @Test
-    void acceptsValidWebpImageAndSavesCleanWebpFilename() throws Exception {
+    void acceptsValidWebpImageAndReturnsCloudinarySecureUrl() throws Exception {
         byte[] minimalWebp = createMinimalWebpBytes();
+        String expectedUrl = "https://res.cloudinary.com/demo/image/upload/v1/subli-inca/productos/polo.webp";
+        when(cloudinaryService.subirImagen(any())).thenReturn(expectedUrl);
+
         MockMultipartFile file = new MockMultipartFile(
                 "imagen",
                 "polo-personalizado.webp",
                 "image/webp",
                 minimalWebp);
 
-        MvcResult result = mockMvc.perform(multipart("/api/productos/imagen")
+        mockMvc.perform(multipart("/api/productos/imagen")
                         .file(file)
                         .with(user("test-admin").roles("ADMIN"))
                         .with(csrf()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(matchesPattern("^[0-9a-f\\-]+\\.webp$")))
-                .andReturn();
+                .andExpect(content().string(expectedUrl));
 
-        String savedName = result.getResponse().getContentAsString();
-        assertTrue(Files.exists(tempImageDir.resolve(savedName)));
+        verify(cloudinaryService).subirImagen(any());
     }
 
     @Test
@@ -81,6 +73,8 @@ class ProductoImageUploadTest {
                         .with(user("test-admin").roles("ADMIN"))
                         .with(csrf()))
                 .andExpect(status().isBadRequest());
+
+        verify(cloudinaryService, never()).subirImagen(any());
     }
 
     private byte[] createMinimalWebpBytes() {
