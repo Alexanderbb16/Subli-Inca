@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/studio.css?v=20261217-new-year-full">
+  <link rel="stylesheet" href="css/studio.css?v=20261217-legal-footer">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/responsive.css?v=20261217-new-year-full">
   <script type="importmap">
@@ -563,6 +563,13 @@
             </svg>
           </div>
         </div>
+        <nav class="footer-legal-row" aria-label="Información legal">
+          <button type="button" class="footer-legal-link" data-legal-modal="terminos">Términos y Condiciones</button>
+          <span class="footer-legal-sep" aria-hidden="true">•</span>
+          <button type="button" class="footer-legal-link" data-legal-modal="privacidad">Política de Privacidad</button>
+          <span class="footer-legal-sep" aria-hidden="true">•</span>
+          <button type="button" class="footer-legal-link footer-legal-reclamaciones" data-legal-modal="reclamaciones"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Libro de Reclamaciones</button>
+        </nav>
         <div class="footer-copyright-line">
           <span class="footer-inca-rule is-left" aria-hidden="true"><i></i></span>
           <p>© 2026 <span data-store-brand-name>SUBLI-INCA</span> • Todos los derechos reservados</p>
@@ -739,7 +746,23 @@
     </div>
   </div>
 
+  <div class="legal-modal" id="legal-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="legal-modal-title">
+    <div class="legal-modal-dialog">
+      <header class="legal-modal-header">
+        <div class="legal-modal-heading">
+          <span class="legal-modal-eyebrow" id="legal-modal-eyebrow">INFORMACIÓN LEGAL • SUBLI-INCA</span>
+          <h2 id="legal-modal-title">Términos y Condiciones</h2>
+        </div>
+        <button type="button" class="modal-close legal-modal-close" id="legal-modal-close" aria-label="Cerrar ventana legal">&times;</button>
+      </header>
+      <div class="legal-modal-body" id="legal-modal-body" tabindex="0"></div>
+      <footer class="legal-modal-footer">
+        <button type="button" class="button button-gold legal-modal-accept" id="legal-modal-accept">Entendido</button>
+      </footer>
+    </div>
+  </div>
+
   <script src="js/config.js?v=18" defer></script>
-  <script src="js/script.js?v=20261211-ninos-10-12" defer></script>
+  <script src="js/script.js?v=20261217-legal-footer" defer></script>
 </body>
 </html>

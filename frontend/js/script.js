@@ -5399,3 +5399,145 @@ document.addEventListener("click", event => {
         });
     });
 })();
+
+/* ==========================================================================
+   Modal de información legal (Términos, Privacidad y Libro de Reclamaciones)
+   ========================================================================== */
+(function initLegalModals() {
+    const legalModal = document.getElementById("legal-modal");
+    const legalTitle = document.getElementById("legal-modal-title");
+    const legalEyebrow = document.getElementById("legal-modal-eyebrow");
+    const legalBody = document.getElementById("legal-modal-body");
+    const legalClose = document.getElementById("legal-modal-close");
+    const legalAccept = document.getElementById("legal-modal-accept");
+    if (!legalModal || !legalTitle || !legalBody) return;
+
+    const LEGAL_CONTENT = {
+        terminos: {
+            eyebrow: "INFORMACIÓN LEGAL • SUBLI-INCA",
+            title: "Términos y Condiciones",
+            html: `
+                <p class="legal-updated">Última actualización: Diciembre 2026</p>
+                <p class="legal-intro">Al realizar un pedido en Subli-Inca, aceptas los siguientes términos y condiciones:</p>
+                <h3>1. Productos Personalizados</h3>
+                <ul>
+                    <li>Todos nuestros artículos (polos, poleras, tazas, tomatodos, cojines, gorros y boxes) se elaboran bajo pedido y de acuerdo con el diseño, nombre o imagen que el cliente apruebe.</li>
+                    <li>Antes de sublimar o estampar, enviamos una vista previa/referencia cuando corresponde. Es responsabilidad del cliente revisar la ortografía de los nombres, fechas, tallas y colores solicitados antes de confirmar.</li>
+                    <li>Los tonos y colores del producto final pueden presentar ligeras variaciones respecto a lo que se ve en la pantalla de un celular o computadora.</li>
+                </ul>
+                <h3>2. Precios y Pagos</h3>
+                <ul>
+                    <li>Los precios mostrados en el catálogo están expresados en Soles (S/).</li>
+                    <li>Para iniciar la producción de un pedido personalizado se requiere el pago previo (o adelanto acordado) mediante los medios habilitados (Yape, Plin o transferencia bancaria).</li>
+                </ul>
+                <h3>3. Tiempos de Producción y Envíos</h3>
+                <ul>
+                    <li>El tiempo de elaboración es de aproximadamente 2 a 4 días hábiles tras confirmar el pago y el diseño. En temporadas altas (como Navidad o Año Nuevo) este plazo puede variar y se informará oportunamente.</li>
+                    <li>Realizamos envíos a todo Lima Metropolitana y provincias a través de courier, agencia o motorizado. El costo de envío se coordina según destino y se informa antes de cerrar la compra.</li>
+                </ul>
+                <h3>4. Cambios, Devoluciones y Garantía</h3>
+                <ul>
+                    <li>Al tratarse de productos 100% personalizados, no se aceptan cambios ni devoluciones por arrepentimiento, error de talla elegida por el cliente o errores de texto previamente aprobados.</li>
+                    <li>Sí realizamos reposición o cambio sin costo adicional si el producto llega dañado durante el envío o si presenta un error de fabricación atribuible a Subli-Inca. El cliente debe reportarlo dentro de las 48 horas de recibido el pedido, adjuntando fotos o video.</li>
+                </ul>
+                <h3>5. Contacto</h3>
+                <ul>
+                    <li>Para dudas o seguimiento de pedidos, escríbenos al WhatsApp <a href="https://wa.me/51912689377" target="_blank" rel="noopener noreferrer">912689377</a> o al correo <a href="mailto:subli.inca@gmail.com">subli.inca@gmail.com</a>.</li>
+                </ul>
+            `
+        },
+        privacidad: {
+            eyebrow: "PROTECCIÓN DE DATOS • SUBLI-INCA",
+            title: "Política de Privacidad",
+            html: `
+                <p class="legal-updated">Última actualización: Diciembre 2026</p>
+                <p class="legal-intro">En Subli-Inca respetamos tu privacidad y protegemos los datos personales que nos brindas al navegar o realizar un pedido.</p>
+                <h3>1. ¿Qué datos recopilamos?</h3>
+                <ul>
+                    <li>Cuando haces un pedido o nos contactas, podemos solicitar tu nombre, número de teléfono/WhatsApp, correo electrónico, dirección de entrega y los archivos/textos que deseas incluir en tu diseño personalizado.</li>
+                </ul>
+                <h3>2. ¿Para qué usamos tus datos?</h3>
+                <ul>
+                    <li>Elaborar tu producto personalizado y coordinar la aprobación del diseño.</li>
+                    <li>Procesar tu pago y gestionar el envío a tu domicilio o agencia.</li>
+                    <li>Atender consultas, reclamos o garantías relacionados con tu compra.</li>
+                    <li>No vendemos, alquilamos ni compartimos tu información personal con terceros con fines publicitarios. Solo compartimos los datos mínimos necesarios con el servicio de entrega para que tu pedido llegue correctamente.</li>
+                </ul>
+                <h3>3. Almacenamiento local y cookies</h3>
+                <ul>
+                    <li>Nuestro sitio web utiliza almacenamiento técnico del navegador únicamente para que el catálogo, el carrito de compras y tus favoritos funcionen correctamente. Actualmente no utilizamos cookies de publicidad ni de rastreo de terceros.</li>
+                </ul>
+                <h3>4. Tus derechos sobre tus datos</h3>
+                <ul>
+                    <li>En cualquier momento puedes solicitar acceder, corregir o eliminar tus datos personales escribiendo a <a href="mailto:subli.inca@gmail.com">subli.inca@gmail.com</a> o a nuestro WhatsApp <a href="https://wa.me/51912689377" target="_blank" rel="noopener noreferrer">912689377</a>.</li>
+                </ul>
+            `
+        },
+        reclamaciones: {
+            eyebrow: "ATENCIÓN AL CLIENTE • SUBLI-INCA",
+            title: "Libro de Reclamaciones",
+            html: `
+                <p class="legal-intro">En Subli-Inca valoramos tu experiencia. Mientras habilitamos nuestro formulario virtual del Libro de Reclamaciones, puedes registrar cualquier queja o reclamo directamente por nuestros canales oficiales de atención:</p>
+                <div class="legal-contact-card">
+                    <div class="legal-contact-item">
+                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                        <span><strong>WhatsApp:</strong> <a href="https://wa.me/51912689377?text=Hola%20Subli-Inca%2C%20deseo%20registrar%20una%20queja%20o%20reclamo." target="_blank" rel="noopener noreferrer">912689377</a></span>
+                    </div>
+                    <div class="legal-contact-item">
+                        <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                        <span><strong>Correo:</strong> <a href="mailto:subli.inca@gmail.com?subject=Libro%20de%20Reclamaciones%20-%20Subli-Inca">subli.inca@gmail.com</a></span>
+                    </div>
+                </div>
+                <h3>¿Qué datos incluir para atenderte más rápido?</h3>
+                <ul>
+                    <li>Tu nombre completo y número de contacto.</li>
+                    <li>Detalle del pedido o producto adquirido y fecha aproximada de compra.</li>
+                    <li>Descripción de tu queja o reclamo (y fotos o video si corresponde).</li>
+                </ul>
+            `
+        }
+    };
+
+    let triggerElement = null;
+
+    function abrirModalLegal(clave, origen) {
+        const doc = LEGAL_CONTENT[clave];
+        if (!doc) return;
+        triggerElement = origen || null;
+        if (legalEyebrow) legalEyebrow.textContent = doc.eyebrow;
+        legalTitle.textContent = doc.title;
+        legalBody.innerHTML = doc.html;
+        legalBody.scrollTop = 0;
+        legalModal.classList.add("is-open");
+        legalModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        legalClose?.focus({ preventScroll: true });
+    }
+
+    function cerrarModalLegal() {
+        if (!legalModal.classList.contains("is-open")) return;
+        legalModal.classList.remove("is-open");
+        legalModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        triggerElement?.focus?.({ preventScroll: true });
+        triggerElement = null;
+    }
+
+    document.querySelectorAll("[data-legal-modal]").forEach(btn => {
+        btn.addEventListener("click", event => {
+            event.preventDefault();
+            abrirModalLegal(btn.dataset.legalModal, btn);
+        });
+    });
+
+    legalClose?.addEventListener("click", cerrarModalLegal);
+    legalAccept?.addEventListener("click", cerrarModalLegal);
+    legalModal.addEventListener("click", event => {
+        if (event.target === legalModal) cerrarModalLegal();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && legalModal.classList.contains("is-open")) {
+            cerrarModalLegal();
+        }
+    });
+})();
