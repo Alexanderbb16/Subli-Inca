@@ -28,14 +28,7 @@ public class CloudinaryConfig {
         String cleanApiKey = apiKey == null ? "" : apiKey.trim();
         String cleanApiSecret = apiSecret == null ? "" : apiSecret.trim();
 
-        log.info(
-                "Cloudinary inicializado: cloudName='{}' (len={}), apiKey configurado={} (len={}), apiSecret configurado={} (len={})",
-                cleanCloudName,
-                cleanCloudName.length(),
-                !cleanApiKey.isEmpty(),
-                cleanApiKey.length(),
-                !cleanApiSecret.isEmpty(),
-                cleanApiSecret.length());
+        log.info("Cloudinary configurado correctamente.");
 
         return new Cloudinary(ObjectUtils.asMap(
                 "cloud_name", cleanCloudName,
