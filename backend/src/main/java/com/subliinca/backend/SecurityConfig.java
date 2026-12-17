@@ -158,7 +158,7 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(origins);
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of(
                 "Authorization",
                 "Content-Type",
@@ -243,7 +243,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers(request -> {
                     String uri = request.getRequestURI();
                     if (HttpMethod.POST.matches(request.getMethod())
-                            && ("/api/pedidos".equals(uri) || "/api/auth/token-login".equals(uri))) {
+                            && ("/api/pedidos".equals(uri)
+                                    || "/api/reclamaciones".equals(uri)
+                                    || "/api/auth/token-login".equals(uri))) {
                         return true;
                     }
                     String authHeader = request.getHeader("Authorization");
@@ -266,7 +268,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/*", "/api/configuracion")
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/pedidos")
+                        .requestMatchers(HttpMethod.POST, "/api/pedidos", "/api/reclamaciones")
                         .permitAll()
                         .requestMatchers("/api/**")
                         .hasRole("ADMIN")

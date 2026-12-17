@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/admin.css?v=20261210-admin-modal-scroll-lock">
+  <link rel="stylesheet" href="css/admin.css?v=20261217-reclamaciones">
   <link rel="stylesheet" href="css/responsive.css?v=20261207-qv-square">
 </head>
 <body>
@@ -47,6 +47,9 @@
         </button>
         <button type="button" class="sidebar-link" data-view-target="reports">
           <i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Reportes</span>
+        </button>
+        <button type="button" class="sidebar-link" data-view-target="reclamaciones">
+          <i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Reclamaciones</span><span class="sidebar-badge" id="pending-reclamaciones-badge" hidden>0</span>
         </button>
         <button type="button" class="sidebar-link" data-view-target="settings">
           <i class="fa-solid fa-gear" aria-hidden="true"></i><span>Configuración</span>
@@ -643,6 +646,68 @@
             </div>
           </form>
         </section>
+        <section class="view-panel" data-view="reclamaciones" aria-labelledby="reclamaciones-title" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="panel-eyebrow">LIBRO DE RECLAMACIONES VIRTUAL • INDECOPI</p>
+              <h1 id="reclamaciones-title">Reclamaciones</h1>
+              <p>Consulta las hojas registradas y responde dentro del plazo legal de 15 días hábiles.</p>
+            </div>
+            <button type="button" class="button button-secondary" id="btn-refresh-reclamaciones"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar</button>
+          </div>
+          <div class="products-kpi-grid reclamaciones-kpi-grid" id="reclamaciones-kpi-filters" role="group" aria-label="Filtrar reclamaciones por estado">
+            <button type="button" class="sales-kpi-card summary-filter-card kpi-accent-gold is-active" data-rec-status="ALL" aria-pressed="true">
+              <div class="sales-kpi-head">
+                <span class="sales-kpi-label">Total</span>
+                <span class="sales-kpi-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+              </div>
+              <strong class="sales-kpi-value" id="rec-kpi-total">0</strong>
+            </button>
+            <button type="button" class="sales-kpi-card summary-filter-card kpi-accent-amber" data-rec-status="PENDIENTE" aria-pressed="false">
+              <div class="sales-kpi-head">
+                <span class="sales-kpi-label">Pendientes</span>
+                <span class="sales-kpi-icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+              </div>
+              <strong class="sales-kpi-value" id="rec-kpi-pendientes">0</strong>
+            </button>
+            <button type="button" class="sales-kpi-card summary-filter-card kpi-accent-emerald" data-rec-status="ATENDIDO" aria-pressed="false">
+              <div class="sales-kpi-head">
+                <span class="sales-kpi-label">Atendidas</span>
+                <span class="sales-kpi-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
+              <strong class="sales-kpi-value" id="rec-kpi-atendidas">0</strong>
+            </button>
+          </div>
+          <div class="list-toolbar reclamaciones-toolbar">
+            <label class="product-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="buscar-reclamacion-admin" type="search" placeholder="Buscar por código, cliente o documento..."></label>
+            <div class="products-toolbar-meta">
+              <span class="orders-result-badge" id="reclamaciones-result-count">0 registros</span>
+              <label class="products-sort-label">Tipo
+                <select id="filtro-tipo-reclamacion">
+                  <option value="ALL">Todos</option>
+                  <option value="RECLAMO">Reclamo</option>
+                  <option value="QUEJA">Queja</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="reclamaciones-table-wrap">
+            <table class="reclamaciones-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Fecha</th>
+                  <th>Cliente</th>
+                  <th>Tipo</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="reclamaciones-table-body"></tbody>
+            </table>
+            <div class="reclamaciones-empty" id="reclamaciones-empty-state" hidden>No hay hojas de reclamación registradas con este filtro.</div>
+          </div>
+        </section>
         <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 
         <section class="view-panel" data-view="products" aria-labelledby="products-title" hidden>
@@ -1044,10 +1109,43 @@
     </section>
   </div>
 
+  <div class="admin-modal" id="reclamacion-detail-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="rec-modal-title" hidden>
+    <section class="admin-modal-card rec-detail-card">
+      <header class="modal-header">
+        <div>
+          <p class="panel-eyebrow" id="rec-modal-code">HR-2026-0001</p>
+          <h2 id="rec-modal-title">Detalle de Hoja de Reclamación</h2>
+        </div>
+        <button type="button" class="icon-button" id="rec-modal-close" aria-label="Cerrar detalle">&times;</button>
+      </header>
+      <div class="rec-detail-body" id="rec-detail-body"></div>
+      <form class="rec-response-form" id="rec-response-form">
+        <input type="hidden" id="rec-detail-id" value="">
+        <div class="rec-response-grid">
+          <label>Estado
+            <select id="rec-detail-estado" required>
+              <option value="PENDIENTE">PENDIENTE</option>
+              <option value="ATENDIDO">ATENDIDO</option>
+            </select>
+          </label>
+          <div class="rec-response-meta" id="rec-detail-fecha-respuesta"></div>
+        </div>
+        <label>Respuesta del proveedor
+          <textarea id="rec-detail-respuesta" rows="4" placeholder="Escribe la respuesta oficial que se brindará al consumidor..."></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="button button-primary" id="rec-detail-save-btn"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar respuesta</button>
+          <button type="button" class="button button-secondary" id="rec-detail-cancel-btn">Cerrar</button>
+          <span class="form-message" id="rec-detail-message" role="status"></span>
+        </div>
+      </form>
+    </section>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <script src="js/config.js?v=20261205-14" defer></script>
   <script src="js/auth.js?v=20261205-17" defer></script>
   <script src="js/proteger-admin.js?v=20261205-5" defer></script>
-  <script src="js/admin.js?v=20261210-admin-modal-scroll-lock" defer></script>
+  <script src="js/admin.js?v=20261217-reclamaciones" defer></script>
 </body>
 </html>

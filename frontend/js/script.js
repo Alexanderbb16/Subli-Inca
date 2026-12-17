@@ -5474,31 +5474,244 @@ document.addEventListener("click", event => {
             `
         },
         reclamaciones: {
-            eyebrow: "ATENCIÓN AL CLIENTE • SUBLI-INCA",
+            eyebrow: "LIBRO DE RECLAMACIONES VIRTUAL • INDECOPI",
             title: "Libro de Reclamaciones",
+            hideFooterAccept: true,
             html: `
-                <p class="legal-intro">En Subli-Inca valoramos tu experiencia. Mientras habilitamos nuestro formulario virtual del Libro de Reclamaciones, puedes registrar cualquier queja o reclamo directamente por nuestros canales oficiales de atención:</p>
-                <div class="legal-contact-card">
-                    <div class="legal-contact-item">
-                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                        <span><strong>WhatsApp:</strong> <a href="https://wa.me/51912689377?text=Hola%20Subli-Inca%2C%20deseo%20registrar%20una%20queja%20o%20reclamo." target="_blank" rel="noopener noreferrer">912689377</a></span>
-                    </div>
-                    <div class="legal-contact-item">
-                        <i class="fa-regular fa-envelope" aria-hidden="true"></i>
-                        <span><strong>Correo:</strong> <a href="mailto:subli.inca@gmail.com?subject=Libro%20de%20Reclamaciones%20-%20Subli-Inca">subli.inca@gmail.com</a></span>
-                    </div>
+                <div class="reclamacion-provider-box">
+                    <strong>Proveedor:</strong> Subli-Inca • Lima, Perú<br>
+                    <strong>WhatsApp:</strong> <a href="https://wa.me/51912689377" target="_blank" rel="noopener noreferrer">912689377</a> &nbsp;|&nbsp;
+                    <strong>Correo:</strong> <a href="mailto:subli.inca@gmail.com">subli.inca@gmail.com</a>
                 </div>
-                <h3>¿Qué datos incluir para atenderte más rápido?</h3>
-                <ul>
-                    <li>Tu nombre completo y número de contacto.</li>
-                    <li>Detalle del pedido o producto adquirido y fecha aproximada de compra.</li>
-                    <li>Descripción de tu queja o reclamo (y fotos o video si corresponde).</li>
-                </ul>
+                <div class="reclamacion-note-box">
+                    <strong>Reclamo:</strong> Disconformidad relacionada a los productos o servicios.<br>
+                    <strong>Queja:</strong> Malestar o descontento respecto a la atención al público (no relacionado directamente al producto).
+                </div>
+                <form class="reclamacion-form" id="form-libro-reclamaciones" novalidate>
+                    <fieldset class="reclamacion-fieldset">
+                        <legend>1. Datos del consumidor</legend>
+                        <div class="reclamacion-field">
+                            <label for="rec-nombre">Nombre completo *</label>
+                            <input type="text" id="rec-nombre" name="nombreCompleto" required maxlength="160" placeholder="Nombres y apellidos">
+                        </div>
+                        <div class="reclamacion-grid-2">
+                            <div class="reclamacion-field">
+                                <label for="rec-tipo-doc">Tipo de documento *</label>
+                                <select id="rec-tipo-doc" name="tipoDocumento" required>
+                                    <option value="DNI">DNI</option>
+                                    <option value="CE">Carné de Extranjería (CE)</option>
+                                </select>
+                            </div>
+                            <div class="reclamacion-field">
+                                <label for="rec-num-doc">Número de documento *</label>
+                                <input type="text" id="rec-num-doc" name="numeroDocumento" required maxlength="30" placeholder="Ej. 71234567">
+                            </div>
+                        </div>
+                        <div class="reclamacion-grid-2">
+                            <div class="reclamacion-field">
+                                <label for="rec-telefono">Teléfono / WhatsApp *</label>
+                                <input type="tel" id="rec-telefono" name="telefono" required maxlength="30" placeholder="Ej. 912689377">
+                            </div>
+                            <div class="reclamacion-field">
+                                <label for="rec-correo">Correo electrónico *</label>
+                                <input type="email" id="rec-correo" name="correo" required maxlength="160" placeholder="tu@correo.com">
+                            </div>
+                        </div>
+                        <div class="reclamacion-field">
+                            <label for="rec-direccion">Dirección *</label>
+                            <input type="text" id="rec-direccion" name="direccion" required maxlength="250" placeholder="Dirección, distrito y ciudad">
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="reclamacion-fieldset">
+                        <legend>2. Identificación del bien contratado</legend>
+                        <div class="reclamacion-grid-2">
+                            <div class="reclamacion-field">
+                                <label>Tipo de bien *</label>
+                                <div class="reclamacion-radio-group">
+                                    <label class="reclamacion-radio-option"><input type="radio" name="tipoBien" value="PRODUCTO" checked> Producto</label>
+                                    <label class="reclamacion-radio-option"><input type="radio" name="tipoBien" value="SERVICIO"> Servicio</label>
+                                </div>
+                            </div>
+                            <div class="reclamacion-field">
+                                <label for="rec-monto">Monto reclamado (S/) <small>(opcional)</small></label>
+                                <input type="number" id="rec-monto" name="montoReclamado" min="0" step="0.01" placeholder="Ej. 45.00">
+                            </div>
+                        </div>
+                        <div class="reclamacion-field">
+                            <label for="rec-descripcion">Descripción del producto o servicio *</label>
+                            <input type="text" id="rec-descripcion" name="descripcionBien" required maxlength="300" placeholder="Ej. Tomatodo escolar 600 ml personalizado">
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="reclamacion-fieldset">
+                        <legend>3. Detalle de la reclamación y pedido</legend>
+                        <div class="reclamacion-field">
+                            <label>Tipo de registro *</label>
+                            <div class="reclamacion-radio-group">
+                                <label class="reclamacion-radio-option"><input type="radio" name="tipoRegistro" value="RECLAMO" checked> Reclamo</label>
+                                <label class="reclamacion-radio-option"><input type="radio" name="tipoRegistro" value="QUEJA"> Queja</label>
+                            </div>
+                        </div>
+                        <div class="reclamacion-field">
+                            <label for="rec-detalle">Detalle del reclamo o queja *</label>
+                            <textarea id="rec-detalle" name="detalle" required rows="3" placeholder="Describe lo ocurrido con el mayor detalle posible"></textarea>
+                        </div>
+                        <div class="reclamacion-field">
+                            <label for="rec-pedido">Pedido del consumidor *</label>
+                            <textarea id="rec-pedido" name="pedidoConsumidor" required rows="2" placeholder="Indica la solución que solicitas (ej. reposición, devolución, atención)"></textarea>
+                        </div>
+                    </fieldset>
+
+                    <div class="reclamacion-error" id="reclamacion-form-error" hidden></div>
+                    <button type="submit" class="button button-gold reclamacion-submit-btn" id="btn-enviar-reclamacion">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Registrar hoja de reclamación
+                    </button>
+                </form>
             `
         }
     };
 
+    const legalFooter = legalModal.querySelector(".legal-modal-footer");
     let triggerElement = null;
+
+    function formatearFechaConstancia(fechaIso) {
+        if (!fechaIso) return new Date().toLocaleString("es-PE");
+        const parsed = new Date(fechaIso);
+        if (Number.isNaN(parsed.getTime())) return String(fechaIso);
+        return parsed.toLocaleString("es-PE", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function mostrarConstanciaReclamacion(registro) {
+        const codigo = window.escapeHTML(registro?.codigo || "HR-REGISTRADA");
+        const fecha = window.escapeHTML(formatearFechaConstancia(registro?.fechaRegistro));
+        const nombre = window.escapeHTML(registro?.nombreCompleto || "");
+        const doc = window.escapeHTML(`${registro?.tipoDocumento || ""} ${registro?.numeroDocumento || ""}`.trim());
+        const tipo = window.escapeHTML(registro?.tipoRegistro || "RECLAMO");
+        const bien = window.escapeHTML(registro?.descripcionBien || "");
+
+        legalBody.innerHTML = `
+            <div class="reclamacion-receipt">
+                <div class="reclamacion-receipt-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
+                <div>
+                    <h3 style="margin:0 0 6px;font-size:18px;color:#FFFBEB;">Hoja de Reclamación registrada</h3>
+                    <p style="margin:0;font-size:13px;color:rgba(243,237,227,0.82);">Guarda tu código correlativo como constancia de registro.</p>
+                </div>
+                <div class="reclamacion-receipt-code">
+                    <span id="rec-codigo-texto">${codigo}</span>
+                    <button type="button" class="reclamacion-copy-btn" id="btn-copiar-codigo-rec">Copiar</button>
+                </div>
+                <div class="reclamacion-receipt-summary">
+                    <p><strong>Fecha y hora:</strong> ${fecha}</p>
+                    <p><strong>Consumidor:</strong> ${nombre} (${doc})</p>
+                    <p><strong>Tipo:</strong> ${tipo}</p>
+                    <p><strong>Bien contratado:</strong> ${bien}</p>
+                    <p><strong>Estado:</strong> PENDIENTE</p>
+                </div>
+                <div class="reclamacion-legal-notice">
+                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                    De acuerdo con la normativa vigente de Indecopi, el plazo legal de respuesta es de hasta <strong>15 días hábiles</strong>. También puedes hacer seguimiento por WhatsApp al <strong>912689377</strong> o a <strong>subli.inca@gmail.com</strong>.
+                </div>
+            </div>
+        `;
+        if (legalFooter) legalFooter.hidden = false;
+        legalBody.scrollTop = 0;
+
+        const btnCopiar = legalBody.querySelector("#btn-copiar-codigo-rec");
+        btnCopiar?.addEventListener("click", () => {
+            navigator.clipboard?.writeText(registro?.codigo || "").then(() => {
+                btnCopiar.textContent = "Copiado ✓";
+                window.setTimeout(() => { btnCopiar.textContent = "Copiar"; }, 1800);
+            }).catch(() => {});
+        });
+    }
+
+    function conectarFormularioReclamacion() {
+        const form = legalBody.querySelector("#form-libro-reclamaciones");
+        const errorBox = legalBody.querySelector("#reclamacion-form-error");
+        const submitBtn = legalBody.querySelector("#btn-enviar-reclamacion");
+        if (!form) return;
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            if (errorBox) {
+                errorBox.hidden = true;
+                errorBox.textContent = "";
+            }
+
+            const fd = new FormData(form);
+            const montoRaw = String(fd.get("montoReclamado") || "").trim();
+            const payload = {
+                nombreCompleto: String(fd.get("nombreCompleto") || "").trim(),
+                tipoDocumento: String(fd.get("tipoDocumento") || "DNI").trim(),
+                numeroDocumento: String(fd.get("numeroDocumento") || "").trim(),
+                telefono: String(fd.get("telefono") || "").trim(),
+                correo: String(fd.get("correo") || "").trim(),
+                direccion: String(fd.get("direccion") || "").trim(),
+                tipoBien: String(fd.get("tipoBien") || "PRODUCTO").trim(),
+                montoReclamado: montoRaw !== "" ? Number(montoRaw) : null,
+                descripcionBien: String(fd.get("descripcionBien") || "").trim(),
+                tipoRegistro: String(fd.get("tipoRegistro") || "RECLAMO").trim(),
+                detalle: String(fd.get("detalle") || "").trim(),
+                pedidoConsumidor: String(fd.get("pedidoConsumidor") || "").trim()
+            };
+
+            if (!payload.nombreCompleto || !payload.numeroDocumento || !payload.telefono || !payload.correo || !payload.direccion || !payload.descripcionBien || !payload.detalle || !payload.pedidoConsumidor) {
+                if (errorBox) {
+                    errorBox.textContent = "Por favor completa todos los campos obligatorios (*).";
+                    errorBox.hidden = false;
+                }
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.correo)) {
+                if (errorBox) {
+                    errorBox.textContent = "Ingresa un correo electrónico válido.";
+                    errorBox.hidden = false;
+                }
+                return;
+            }
+            if (payload.montoReclamado !== null && (!Number.isFinite(payload.montoReclamado) || payload.montoReclamado < 0)) {
+                if (errorBox) {
+                    errorBox.textContent = "El monto reclamado debe ser un número válido mayor o igual a 0.";
+                    errorBox.hidden = false;
+                }
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Registrando...';
+            }
+
+            try {
+                const res = await fetch(`${window.SUBLI_API_URL}/reclamaciones`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok) {
+                    throw new Error(data?.message || data?.error || "No se pudo registrar la hoja de reclamación. Intenta nuevamente.");
+                }
+                mostrarConstanciaReclamacion(data);
+            } catch (err) {
+                if (errorBox) {
+                    errorBox.textContent = err?.message || "Ocurrió un error al conectar con el servidor.";
+                    errorBox.hidden = false;
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Registrar hoja de reclamación';
+                }
+            }
+        });
+    }
 
     function abrirModalLegal(clave, origen) {
         const doc = LEGAL_CONTENT[clave];
@@ -5507,6 +5720,10 @@ document.addEventListener("click", event => {
         if (legalEyebrow) legalEyebrow.textContent = doc.eyebrow;
         legalTitle.textContent = doc.title;
         legalBody.innerHTML = doc.html;
+        if (legalFooter) legalFooter.hidden = Boolean(doc.hideFooterAccept);
+        if (clave === "reclamaciones") {
+            conectarFormularioReclamacion();
+        }
         legalBody.scrollTop = 0;
         legalModal.classList.add("is-open");
         legalModal.setAttribute("aria-hidden", "false");
