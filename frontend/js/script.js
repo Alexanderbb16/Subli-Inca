@@ -2175,12 +2175,12 @@ function obtenerVariantesProducto(producto) {
     const mapearOpcionTomatodo = valor => {
         const vNorm = normalizar(valor);
         if (vNorm.includes("600")) {
-            return { valor, precioUnitario: null, incremento: 6, imagen: new URL("assets/studio/tomatodo-aventura.webp", window.location.href).href };
+            return { valor, precioUnitario: null, incremento: 6 };
         }
         if (vNorm.includes("aluminio")) {
-            return { valor, precioUnitario: null, incremento: 12, imagen: new URL("assets/studio/tomatodo.svg", window.location.href).href };
+            return { valor, precioUnitario: null, incremento: 12 };
         }
-        return { valor, precioUnitario: null, incremento: 0, imagen: resolverUrlImagen(producto) };
+        return { valor, precioUnitario: null, incremento: 0 };
     };
 
     if (esTaza || esCojin || (esNavidad && !esSubcatPoloNavidad)) {
