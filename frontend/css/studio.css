@@ -10914,6 +10914,9 @@ body.legal-modal-open {
   border-top: 1px solid rgba(250, 204, 21, 0.14);
   background: rgba(0, 0, 0, 0.22);
 }
+.legal-modal-footer[hidden] {
+  display: none !important;
+}
 .legal-modal-accept {
   padding: 10px 22px;
   border-radius: 999px;
