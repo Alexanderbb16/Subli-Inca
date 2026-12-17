@@ -377,10 +377,12 @@ function actualizarFiltrosCategoriasAdicionales(productos) {
     const dock = document.querySelector(".category-dock");
 
     const categoriasOmitidas = new Set(["todos", "ofertas", "otros", "termos", "termo"]);
-    const categoriasBase = new Set(
-        Array.from(contenedor?.querySelectorAll(".catalog-filter:not([data-dynamic-category])") || [])
-            .map(boton => normalizarCategoriaCatalogo(boton.dataset.categoria))
-            .filter(Boolean)
+    const categoriasBase = new Set([
+        ...Array.from(contenedor?.querySelectorAll(".catalog-filter:not([data-dynamic-category])") || []),
+        ...Array.from(dock?.querySelectorAll(".category-card:not([data-dynamic-category])") || [])
+    ]
+        .map(boton => normalizarCategoriaCatalogo(boton.dataset.categoria))
+        .filter(Boolean)
     );
     const categoriaActiva = normalizarCategoriaCatalogo(
         contenedor?.querySelector(".catalog-filter.active")?.dataset.categoria || categoriaCatalogoActiva || "Polos"

@@ -35,6 +35,7 @@
         <div class="nav-dropdown-menu" role="menu" aria-label="Categorías de productos">
           <button type="button" role="menuitem" class="is-all-products" data-nav-all-products="true"><i class="fa-solid fa-border-all" aria-hidden="true"></i> Ver todos los productos</button>
           <button type="button" role="menuitem" class="is-festive" data-nav-category="Especial Navidad"><i class="fa-solid fa-snowflake" aria-hidden="true"></i> Especial Navidad</button>
+          <button type="button" role="menuitem" class="is-festive" data-nav-category="Especial Año Nuevo"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> Especial Año Nuevo</button>
           <button type="button" role="menuitem" data-nav-category="Polos">Polos</button>
           <button type="button" role="menuitem" data-nav-category="Poleras">Poleras</button>
           <button type="button" role="menuitem" data-nav-category="Bodies">Bodies</button>
@@ -151,6 +152,18 @@
           </svg>
         </span>
         <span class="category-label">Especial Navidad<small>Edición festiva</small></span>
+      </button>
+      <button type="button" class="category-card is-new-year" data-categoria="Especial Año Nuevo" aria-pressed="false">
+        <span class="category-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+            <path d="M20 3v4"></path>
+            <path d="M22 5h-4"></path>
+            <path d="M4 17v2"></path>
+            <path d="M5 18H3"></path>
+          </svg>
+        </span>
+        <span class="category-label">Especial Año Nuevo<small>Edición festiva</small></span>
       </button>
       <button type="button" class="category-card" data-categoria="Polos" aria-pressed="false">
         <span class="category-icon" aria-hidden="true">
@@ -386,6 +399,7 @@
       <div class="catalog-filters" aria-label="Filtrar catálogo">
         <button type="button" class="catalog-filter is-offers" data-offers-filter="true"><span class="offers-spark" aria-hidden="true">🔥</span><span class="filter-label">Ofertas</span><span class="filter-count" aria-hidden="true"></span></button>
         <button type="button" class="catalog-filter is-festive" data-categoria="Especial Navidad"><span class="festive-spark" aria-hidden="true">✦</span><span class="filter-label">Especial Navidad</span><span class="filter-count" aria-hidden="true"></span></button>
+        <button type="button" class="catalog-filter is-festive" data-categoria="Especial Año Nuevo"><span class="festive-spark" aria-hidden="true">✦</span><span class="filter-label">Especial Año Nuevo</span><span class="filter-count" aria-hidden="true"></span></button>
         <button type="button" class="catalog-filter active" data-categoria="Polos"><i class="fa-solid fa-shirt" aria-hidden="true"></i><span class="filter-label">Polos</span><span class="filter-count" aria-hidden="true"></span></button>
         <button type="button" class="catalog-filter" data-categoria="Poleras"><i class="fa-solid fa-vest" aria-hidden="true"></i><span class="filter-label">Poleras</span><span class="filter-count" aria-hidden="true"></span></button>
         <button type="button" class="catalog-filter" data-categoria="Bodies"><i class="fa-solid fa-baby" aria-hidden="true"></i><span class="filter-label">Bodies</span><span class="filter-count" aria-hidden="true"></span></button>
