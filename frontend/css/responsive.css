@@ -2446,6 +2446,14 @@ body.qv-open > .wishlist-floating-button {
   /* Tema Especial Año Nuevo contenido en el catálogo en móvil (60 FPS) */
   .newyear-theme-active {
     position: relative !important;
+    padding-top: 48px !important;
+  }
+  .newyear-theme-active #newyear-garland {
+    top: 4px;
+    height: 38px;
+    z-index: 3;
+    opacity: 0.96 !important;
+    pointer-events: none;
   }
   .newyear-theme-active #newyear-particles {
     display: block !important;
@@ -2460,10 +2468,22 @@ body.qv-open > .wishlist-floating-button {
   .newyear-theme-active > .catalog-filters-shell,
   .newyear-theme-active > .catalog-filters,
   .newyear-theme-active > .subcategory-filters,
+  .newyear-theme-active > #newyear-banner,
   .newyear-theme-active > .products-grid,
   .newyear-theme-active > .catalog-load-more-wrap {
     position: relative;
     z-index: 2;
+  }
+  #newyear-banner {
+    margin: 0 14px 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(250, 204, 21, 0.5);
+    background: linear-gradient(135deg, #171411 0%, #3B2708 60%, #1C160C 100%);
+  }
+  #newyear-banner .newyear-banner-reset,
+  #btn-newyear-ver-todo {
+    display: none !important;
   }
   .navidad-theme-active .navidad-corner-ornament {
     z-index: 1 !important;

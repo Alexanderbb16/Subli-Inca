@@ -190,6 +190,11 @@ function prepararTarjetaProducto(tarjeta, producto) {
         etiquetaNavidad.className = "navidad-edition-badge";
         etiquetaNavidad.textContent = "🎁 Edición Navidad";
         imagenProducto.appendChild(etiquetaNavidad);
+    } else if (descuento === 0 && esCategoriaAnoNuevo(producto.categoria) && imagenProducto && !imagenProducto.querySelector(".newyear-edition-badge")) {
+        const etiquetaAnoNuevo = document.createElement("span");
+        etiquetaAnoNuevo.className = "newyear-edition-badge";
+        etiquetaAnoNuevo.textContent = "✦ Edición 2027";
+        imagenProducto.appendChild(etiquetaAnoNuevo);
     }
     if (descuento > 0) {
         const precioEl = tarjeta.querySelector(".product-price");
@@ -1098,11 +1103,60 @@ function renderizarParticulasAnoNuevo(activar) {
     }
 }
 
+function renderizarGuirnaldaAnoNuevo(activar) {
+    const garland = document.getElementById("newyear-garland");
+    if (!garland) return;
+    if (!activar) {
+        garland.replaceChildren();
+        return;
+    }
+    const total = window.innerWidth <= 640 ? 12 : 22;
+    garland.replaceChildren();
+    const wireSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    wireSvg.setAttribute("class", "newyear-garland-wire");
+    wireSvg.setAttribute("viewBox", "0 0 1200 22");
+    wireSvg.setAttribute("preserveAspectRatio", "none");
+    wireSvg.innerHTML = '<path d="M0 3 Q100 17 200 4 T400 4 T600 4 T800 4 T1000 4 T1200 3" fill="none" stroke="rgba(180,120,16,0.62)" stroke-width="1.6"/>';
+    const track = document.createElement("div");
+    track.className = "newyear-garland-track";
+    const drops = [4, 9, 11, 8, 4, 8, 11, 9];
+    const patrones = ["bulb-gold", "pennant-black", "bulb-champagne", "star-gold", "bulb-gold", "pennant-gold"];
+    for (let i = 0; i < total; i += 1) {
+        const item = document.createElement("span");
+        item.className = "newyear-garland-item";
+        item.style.setProperty("--ny-drop", `${drops[i % drops.length]}px`);
+        const tipo = patrones[i % patrones.length];
+        if (tipo === "bulb-gold" || tipo === "bulb-champagne") {
+            const socket = document.createElement("span");
+            socket.className = "newyear-bulb-socket";
+            const led = document.createElement("span");
+            led.className = `newyear-bulb-led ${tipo === "bulb-gold" ? "is-gold" : "is-champagne"}`;
+            item.append(socket, led);
+        } else if (tipo === "pennant-black" || tipo === "pennant-gold") {
+            const pennant = document.createElement("span");
+            pennant.className = `newyear-pennant ${tipo === "pennant-black" ? "is-black" : "is-gold"}`;
+            item.append(pennant);
+        } else {
+            const stem = document.createElement("span");
+            stem.className = "newyear-star-stem";
+            const star = document.createElement("span");
+            star.className = "newyear-star-charm";
+            star.textContent = "✦";
+            item.append(stem, star);
+        }
+        track.appendChild(item);
+    }
+    garland.append(wireSvg, track);
+}
+
 function actualizarAmbientacionAnoNuevo(categoriaSeleccionada = "") {
     const seccionCatalogo = document.getElementById("catalogo-completo");
+    const bannerAnoNuevo = document.getElementById("newyear-banner");
     const activar = !soloOfertas && esCategoriaAnoNuevo(categoriaSeleccionada);
     document.body?.classList.remove("newyear-theme-active");
     seccionCatalogo?.classList.toggle("newyear-theme-active", activar);
+    bannerAnoNuevo?.classList.toggle("is-visible", activar);
+    renderizarGuirnaldaAnoNuevo(activar);
     renderizarParticulasAnoNuevo(activar);
 }
 
@@ -1225,6 +1279,9 @@ window.addEventListener("resize", () => {
     const seccionCatalogo = document.getElementById("catalogo-completo");
     if (seccionCatalogo?.classList.contains("navidad-theme-active")) {
         renderizarGuirnaldaNavidad(true);
+    }
+    if (seccionCatalogo?.classList.contains("newyear-theme-active")) {
+        renderizarGuirnaldaAnoNuevo(true);
     }
 });
 
@@ -1461,6 +1518,7 @@ function activarVistaOfertas({ scroll = false } = {}) {
 
 document.getElementById("btn-ofertas-ver-todo")?.addEventListener("click", desactivarFiltroOfertas);
 document.getElementById("btn-navidad-ver-todo")?.addEventListener("click", mostrarCatalogoGeneralPaginado);
+document.getElementById("btn-newyear-ver-todo")?.addEventListener("click", mostrarCatalogoGeneralPaginado);
 
 function seleccionarCategoriaDesdeDock(categoriaSeleccionada, { scroll = true } = {}) {
     if (!categoriaSeleccionada) return;
