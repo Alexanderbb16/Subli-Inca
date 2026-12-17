@@ -2646,7 +2646,8 @@ body.qv-open > .wishlist-floating-button {
   .main-nav .nav-dropdown-menu [data-nav-category] {
     min-height: 44px;
   }
-  .main-nav .nav-dropdown-menu [data-nav-category="Especial Navidad"] {
+  .main-nav .nav-dropdown-menu [data-nav-category="Especial Navidad"],
+  .main-nav .nav-dropdown-menu .is-festive {
     background: rgba(185, 28, 28, 0.22);
     border: 1px solid rgba(245, 184, 0, 0.45);
     color: #FDE68A;

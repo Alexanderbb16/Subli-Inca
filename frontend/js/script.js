@@ -314,6 +314,39 @@ function normalizarCategoriaCatalogo(categoria) {
 }
 
 const ICONO_CATEGORIA_DINAMICA = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 15 8l6 .8-4.4 4.2 1.1 6L12 16l-5.7 3 1.1-6L3 8.8 9 8l3-6Z"></path></svg>`;
+const ICONO_CATEGORIA_BOX = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg>`;
+const ICONO_CATEGORIA_ANO_NUEVO = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path></svg>`;
+
+function obtenerConfigCategoriaDinamica(clave) {
+    if (clave.includes("ano nuevo")) {
+        return {
+            iconoDock: ICONO_CATEGORIA_ANO_NUEVO,
+            iconoFiltroHtml: `<span class="festive-spark" aria-hidden="true">✦</span>`,
+            iconoMenuHtml: `<i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> `,
+            subtituloDock: "Edición festiva",
+            esFestiva: true,
+            despuesDeNavidad: true
+        };
+    }
+    if (clave === "box" || clave === "boxes" || clave.startsWith("box ") || clave.includes("caja")) {
+        return {
+            iconoDock: ICONO_CATEGORIA_BOX,
+            iconoFiltroHtml: `<i class="fa-solid fa-gift" aria-hidden="true"></i>`,
+            iconoMenuHtml: "",
+            subtituloDock: "Cajas de regalo",
+            esFestiva: false,
+            despuesDeNavidad: false
+        };
+    }
+    return {
+        iconoDock: ICONO_CATEGORIA_DINAMICA,
+        iconoFiltroHtml: `<i class="fa-solid fa-tag" aria-hidden="true"></i>`,
+        iconoMenuHtml: "",
+        subtituloDock: "Personalizados",
+        esFestiva: false,
+        despuesDeNavidad: false
+    };
+}
 
 function actualizarContadoresCategoriasCatalogo(productos) {
     const activos = (Array.isArray(productos) ? productos : []).filter(p => p?.activo === true);
@@ -378,28 +411,41 @@ function actualizarFiltrosCategoriasAdicionales(productos) {
 
     if (contenedor) {
         contenedor.querySelectorAll("[data-dynamic-category]").forEach(boton => boton.remove());
+        const navidadFiltro = contenedor.querySelector('.catalog-filter[data-categoria="Especial Navidad"]');
         ordenadas.forEach(([clave, categoria]) => {
+            const config = obtenerConfigCategoriaDinamica(clave);
             const boton = document.createElement("button");
             boton.type = "button";
-            boton.className = "catalog-filter";
+            boton.className = config.esFestiva ? "catalog-filter is-festive" : "catalog-filter";
             boton.dataset.categoria = categoria;
             boton.dataset.dynamicCategory = "true";
-            boton.innerHTML = `<i class="fa-solid fa-tag" aria-hidden="true"></i><span class="filter-label">${window.escapeHTML(categoria)}</span><span class="filter-count" aria-hidden="true"></span>`;
+            boton.innerHTML = `${config.iconoFiltroHtml}<span class="filter-label">${window.escapeHTML(categoria)}</span><span class="filter-count" aria-hidden="true"></span>`;
             boton.classList.toggle("active", clave === categoriaActiva);
-            contenedor.appendChild(boton);
+            if (config.despuesDeNavidad && navidadFiltro) {
+                navidadFiltro.insertAdjacentElement("afterend", boton);
+            } else {
+                contenedor.appendChild(boton);
+            }
         });
     }
 
     if (dropdownMenu) {
         dropdownMenu.querySelectorAll("[data-dynamic-category]").forEach(boton => boton.remove());
-        ordenadas.forEach(([, categoria]) => {
+        const navidadMenu = dropdownMenu.querySelector('[data-nav-category="Especial Navidad"]');
+        ordenadas.forEach(([clave, categoria]) => {
+            const config = obtenerConfigCategoriaDinamica(clave);
             const boton = document.createElement("button");
             boton.type = "button";
             boton.setAttribute("role", "menuitem");
+            if (config.esFestiva) boton.className = "is-festive";
             boton.dataset.navCategory = categoria;
             boton.dataset.dynamicCategory = "true";
-            boton.textContent = categoria;
-            dropdownMenu.appendChild(boton);
+            boton.innerHTML = `${config.iconoMenuHtml}${window.escapeHTML(categoria)}`;
+            if (config.despuesDeNavidad && navidadMenu) {
+                navidadMenu.insertAdjacentElement("afterend", boton);
+            } else {
+                dropdownMenu.appendChild(boton);
+            }
         });
     }
 
@@ -408,17 +454,23 @@ function actualizarFiltrosCategoriasAdicionales(productos) {
             dock.querySelector(".category-card.is-active")?.dataset.categoria || categoriaPendienteDock || ""
         );
         dock.querySelectorAll("[data-dynamic-category]").forEach(boton => boton.remove());
+        const navidadDock = dock.querySelector('.category-card[data-categoria="Especial Navidad"]');
         ordenadas.forEach(([clave, categoria]) => {
+            const config = obtenerConfigCategoriaDinamica(clave);
             const boton = document.createElement("button");
             boton.type = "button";
-            boton.className = "category-card";
+            boton.className = config.esFestiva ? "category-card is-festive" : "category-card";
             boton.dataset.categoria = categoria;
             boton.dataset.dynamicCategory = "true";
             const activa = Boolean(categoriaDockActiva) && clave === categoriaDockActiva;
             boton.classList.toggle("is-active", activa);
             boton.setAttribute("aria-pressed", String(activa));
-            boton.innerHTML = `<span class="category-icon" aria-hidden="true">${ICONO_CATEGORIA_DINAMICA}</span><span class="category-label">${window.escapeHTML(categoria)}<small>Personalizados</small></span>`;
-            dock.appendChild(boton);
+            boton.innerHTML = `<span class="category-icon" aria-hidden="true">${config.iconoDock}</span><span class="category-label">${window.escapeHTML(categoria)}<small>${window.escapeHTML(config.subtituloDock)}</small></span>`;
+            if (config.despuesDeNavidad && navidadDock) {
+                navidadDock.insertAdjacentElement("afterend", boton);
+            } else {
+                dock.appendChild(boton);
+            }
         });
         actualizarControlesDockCategorias();
     }
