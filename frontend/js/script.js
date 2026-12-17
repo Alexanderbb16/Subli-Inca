@@ -5478,14 +5478,11 @@ document.addEventListener("click", event => {
             title: "Libro de Reclamaciones",
             hideFooterAccept: true,
             html: `
+                <!-- TODO(formalización): Agregar RUC y dirección fiscal en este bloque cuando se formalice -->
                 <div class="reclamacion-provider-box">
                     <strong>Proveedor:</strong> Subli-Inca • Lima, Perú<br>
-                    <strong>WhatsApp:</strong> <a href="https://wa.me/51912689377" target="_blank" rel="noopener noreferrer">912689377</a> &nbsp;|&nbsp;
-                    <strong>Correo:</strong> <a href="mailto:subli.inca@gmail.com">subli.inca@gmail.com</a>
-                </div>
-                <div class="reclamacion-note-box">
-                    <strong>Reclamo:</strong> Disconformidad relacionada a los productos o servicios.<br>
-                    <strong>Queja:</strong> Malestar o descontento respecto a la atención al público (no relacionado directamente al producto).
+                    <strong>Correo:</strong> <a href="mailto:subli.inca@gmail.com">subli.inca@gmail.com</a> &nbsp;|&nbsp;
+                    <strong>WhatsApp:</strong> <a href="https://wa.me/51912689377" target="_blank" rel="noopener noreferrer">912689377</a>
                 </div>
                 <form class="reclamacion-form" id="form-libro-reclamaciones" novalidate>
                     <fieldset class="reclamacion-fieldset">
@@ -5507,9 +5504,13 @@ document.addEventListener("click", event => {
                                 <input type="text" id="rec-num-doc" name="numeroDocumento" required maxlength="30" placeholder="Ej. 71234567">
                             </div>
                         </div>
+                        <div class="reclamacion-field">
+                            <label for="rec-direccion">Domicilio / Dirección *</label>
+                            <input type="text" id="rec-direccion" name="direccion" required maxlength="250" placeholder="Dirección, distrito y ciudad">
+                        </div>
                         <div class="reclamacion-grid-2">
                             <div class="reclamacion-field">
-                                <label for="rec-telefono">Teléfono / WhatsApp *</label>
+                                <label for="rec-telefono">Teléfono *</label>
                                 <input type="tel" id="rec-telefono" name="telefono" required maxlength="30" placeholder="Ej. 912689377">
                             </div>
                             <div class="reclamacion-field">
@@ -5517,9 +5518,13 @@ document.addEventListener("click", event => {
                                 <input type="email" id="rec-correo" name="correo" required maxlength="160" placeholder="tu@correo.com">
                             </div>
                         </div>
-                        <div class="reclamacion-field">
-                            <label for="rec-direccion">Dirección *</label>
-                            <input type="text" id="rec-direccion" name="direccion" required maxlength="250" placeholder="Dirección, distrito y ciudad">
+                        <label class="reclamacion-checkbox-row" for="rec-menor-edad">
+                            <input type="checkbox" id="rec-menor-edad" name="esMenorEdad">
+                            <span>¿El reclamante es menor de edad?</span>
+                        </label>
+                        <div class="reclamacion-field" id="rec-apoderado-wrap" hidden>
+                            <label for="rec-apoderado">Nombre del padre, madre o apoderado *</label>
+                            <input type="text" id="rec-apoderado" name="apoderado" maxlength="160" placeholder="Nombres y apellidos del padre, madre o apoderado">
                         </div>
                     </fieldset>
 
@@ -5567,13 +5572,25 @@ document.addEventListener("click", event => {
                     <button type="submit" class="button button-gold reclamacion-submit-btn" id="btn-enviar-reclamacion">
                         <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Registrar hoja de reclamación
                     </button>
+
+                    <div class="reclamacion-legal-footnotes">
+                        <p><strong>Reclamo:</strong> Disconformidad relacionada a los productos o servicios.</p>
+                        <p><strong>Queja:</strong> Disconformidad no relacionada a los productos o servicios; o, malestar o descontento respecto a la atención al público.</p>
+                        <p>* La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante INDECOPI.</p>
+                        <p>* El proveedor debe dar respuesta al reclamo o queja en un plazo no mayor de quince (15) días hábiles, mediante comunicación escrita (correo electrónico o carta). Este plazo es improrrogable.</p>
+                    </div>
                 </form>
             `
         }
     };
 
     const legalFooter = legalModal.querySelector(".legal-modal-footer");
+    const legalPrintBtn = document.getElementById("legal-modal-print");
     let triggerElement = null;
+
+    legalPrintBtn?.addEventListener("click", () => {
+        window.print();
+    });
 
     function formatearFechaConstancia(fechaIso) {
         if (!fechaIso) return new Date().toLocaleString("es-PE");
@@ -5592,6 +5609,7 @@ document.addEventListener("click", event => {
         const codigo = window.escapeHTML(registro?.codigo || "HR-REGISTRADA");
         const fecha = window.escapeHTML(formatearFechaConstancia(registro?.fechaRegistro));
         const nombre = window.escapeHTML(registro?.nombreCompleto || "");
+        const apoderado = window.escapeHTML(registro?.apoderado || "");
         const doc = window.escapeHTML(`${registro?.tipoDocumento || ""} ${registro?.numeroDocumento || ""}`.trim());
         const tipo = window.escapeHTML(registro?.tipoRegistro || "RECLAMO");
         const bien = window.escapeHTML(registro?.descripcionBien || "");
@@ -5608,18 +5626,21 @@ document.addEventListener("click", event => {
                     <button type="button" class="reclamacion-copy-btn" id="btn-copiar-codigo-rec">Copiar</button>
                 </div>
                 <div class="reclamacion-receipt-summary">
+                    <p><strong>Proveedor:</strong> Subli-Inca • Lima, Perú (subli.inca@gmail.com | 912689377)</p>
                     <p><strong>Fecha y hora:</strong> ${fecha}</p>
                     <p><strong>Consumidor:</strong> ${nombre} (${doc})</p>
+                    ${apoderado ? `<p><strong>Padre, madre o apoderado:</strong> ${apoderado}</p>` : ""}
                     <p><strong>Tipo:</strong> ${tipo}</p>
                     <p><strong>Bien contratado:</strong> ${bien}</p>
                     <p><strong>Estado:</strong> PENDIENTE</p>
                 </div>
                 <div class="reclamacion-legal-notice">
                     <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                    De acuerdo con la normativa vigente de Indecopi, el plazo legal de respuesta es de hasta <strong>15 días hábiles</strong>. También puedes hacer seguimiento por WhatsApp al <strong>912689377</strong> o a <strong>subli.inca@gmail.com</strong>.
+                    El proveedor debe dar respuesta al reclamo o queja en un plazo no mayor de <strong>quince (15) días hábiles</strong>, mediante comunicación escrita (correo electrónico o carta). Este plazo es improrrogable.
                 </div>
             </div>
         `;
+        if (legalPrintBtn) legalPrintBtn.hidden = false;
         if (legalFooter) legalFooter.hidden = false;
         legalBody.scrollTop = 0;
 
@@ -5636,7 +5657,19 @@ document.addEventListener("click", event => {
         const form = legalBody.querySelector("#form-libro-reclamaciones");
         const errorBox = legalBody.querySelector("#reclamacion-form-error");
         const submitBtn = legalBody.querySelector("#btn-enviar-reclamacion");
+        const menorCheckbox = legalBody.querySelector("#rec-menor-edad");
+        const apoderadoWrap = legalBody.querySelector("#rec-apoderado-wrap");
+        const apoderadoInput = legalBody.querySelector("#rec-apoderado");
         if (!form) return;
+
+        menorCheckbox?.addEventListener("change", () => {
+            const esMenor = Boolean(menorCheckbox.checked);
+            if (apoderadoWrap) apoderadoWrap.hidden = !esMenor;
+            if (apoderadoInput) {
+                apoderadoInput.required = esMenor;
+                if (!esMenor) apoderadoInput.value = "";
+            }
+        });
 
         form.addEventListener("submit", async event => {
             event.preventDefault();
@@ -5646,9 +5679,12 @@ document.addEventListener("click", event => {
             }
 
             const fd = new FormData(form);
+            const esMenor = Boolean(menorCheckbox?.checked);
+            const apoderado = esMenor ? String(fd.get("apoderado") || "").trim() : "";
             const montoRaw = String(fd.get("montoReclamado") || "").trim();
             const payload = {
                 nombreCompleto: String(fd.get("nombreCompleto") || "").trim(),
+                apoderado: apoderado || null,
                 tipoDocumento: String(fd.get("tipoDocumento") || "DNI").trim(),
                 numeroDocumento: String(fd.get("numeroDocumento") || "").trim(),
                 telefono: String(fd.get("telefono") || "").trim(),
@@ -5665,6 +5701,13 @@ document.addEventListener("click", event => {
             if (!payload.nombreCompleto || !payload.numeroDocumento || !payload.telefono || !payload.correo || !payload.direccion || !payload.descripcionBien || !payload.detalle || !payload.pedidoConsumidor) {
                 if (errorBox) {
                     errorBox.textContent = "Por favor completa todos los campos obligatorios (*).";
+                    errorBox.hidden = false;
+                }
+                return;
+            }
+            if (esMenor && !apoderado) {
+                if (errorBox) {
+                    errorBox.textContent = "Ingresa el nombre del padre, madre o apoderado.";
                     errorBox.hidden = false;
                 }
                 return;
@@ -5720,6 +5763,7 @@ document.addEventListener("click", event => {
         if (legalEyebrow) legalEyebrow.textContent = doc.eyebrow;
         legalTitle.textContent = doc.title;
         legalBody.innerHTML = doc.html;
+        if (legalPrintBtn) legalPrintBtn.hidden = true;
         if (legalFooter) legalFooter.hidden = Boolean(doc.hideFooterAccept);
         if (clave === "reclamaciones") {
             conectarFormularioReclamacion();

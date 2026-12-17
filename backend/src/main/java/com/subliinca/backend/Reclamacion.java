@@ -33,6 +33,10 @@ public class Reclamacion {
     @Column(name = "nombre_completo", nullable = false, length = 160)
     private String nombreCompleto;
 
+    @Size(max = 160, message = "El nombre del padre, madre o apoderado no puede superar los 160 caracteres.")
+    @Column(name = "apoderado", length = 160)
+    private String apoderado;
+
     @NotBlank(message = "El tipo de documento es obligatorio.")
     @Size(max = 20, message = "El tipo de documento no es válido.")
     @Column(name = "tipo_documento", nullable = false, length = 20)
@@ -128,6 +132,14 @@ public class Reclamacion {
 
     public void setNombreCompleto(String nombreCompleto) {
         this.nombreCompleto = nombreCompleto;
+    }
+
+    public String getApoderado() {
+        return apoderado;
+    }
+
+    public void setApoderado(String apoderado) {
+        this.apoderado = apoderado;
     }
 
     public String getTipoDocumento() {

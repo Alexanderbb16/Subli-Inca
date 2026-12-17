@@ -47,6 +47,8 @@ public class ReclamacionService {
         nueva.setCodigo(codigo);
         nueva.setFechaRegistro(ahora);
         nueva.setNombreCompleto(entrada.getNombreCompleto().trim());
+        String apoderado = entrada.getApoderado() == null ? "" : entrada.getApoderado().trim();
+        nueva.setApoderado(apoderado.isEmpty() ? null : apoderado);
         nueva.setTipoDocumento(tipoDocumento);
         nueva.setNumeroDocumento(entrada.getNumeroDocumento().trim());
         nueva.setTelefono(entrada.getTelefono().trim());

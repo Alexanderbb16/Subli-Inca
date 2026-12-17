@@ -9270,7 +9270,7 @@ function openReclamacionDetailModal(id) {
         <div class="rec-detail-grid">
             <div class="rec-detail-box">
                 <strong>Consumidor</strong>
-                <p>${escapeRecHtml(item.nombreCompleto)}\n${escapeRecHtml(item.tipoDocumento)}: ${escapeRecHtml(item.numeroDocumento)}</p>
+                <p>${escapeRecHtml(item.nombreCompleto)}\n${escapeRecHtml(item.tipoDocumento)}: ${escapeRecHtml(item.numeroDocumento)}${item.apoderado ? `\nApoderado: ${escapeRecHtml(item.apoderado)}` : ""}</p>
             </div>
             <div class="rec-detail-box">
                 <strong>Contacto y dirección</strong>
