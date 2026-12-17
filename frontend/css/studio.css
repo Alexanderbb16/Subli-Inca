@@ -994,10 +994,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   background:linear-gradient(155deg,rgba(185,28,28,.54) 0%,rgba(217,119,6,.32) 100%)
 }
 .category-card.is-new-year {
+  overflow:hidden;
   border-color:rgba(250,204,21,.45);
   background:linear-gradient(155deg,rgba(45,35,20,.65) 0%,rgba(161,98,7,.28) 100%);
   color:#fef3c7;
-  box-shadow:0 4px 16px rgba(234,179,8,.1)
+  box-shadow:0 4px 16px rgba(234,179,8,.1);
+  animation:newYearCardPulse 3.6s ease-in-out infinite
+}
+.category-card.is-new-year::before,
+.category-card.is-new-year::after {
+  content:"✦";
+  position:absolute;
+  pointer-events:none;
+  font-size:10px;
+  line-height:1;
+  color:#facc15;
+  text-shadow:0 0 8px rgba(250,204,21,.85);
+  opacity:0;
+  will-change:transform,opacity
+}
+.category-card.is-new-year::before {
+  top:9px;
+  right:11px;
+  animation:newYearSparklePop 4.2s ease-in-out .6s infinite
+}
+.category-card.is-new-year::after {
+  bottom:11px;
+  left:12px;
+  font-size:8px;
+  color:#fbbf24;
+  animation:newYearSparklePop 4.2s ease-in-out 2.7s infinite
 }
 .category-card.is-new-year .category-icon {
   border-color:rgba(250,204,21,.45);
@@ -1008,14 +1034,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   color:rgba(253,230,138,.78)
 }
 .category-card.is-new-year:hover {
-  border-color:rgba(250,204,21,.8);
+  border-color:rgba(250,204,21,.85);
   background:linear-gradient(155deg,rgba(66,48,22,.78) 0%,rgba(202,138,4,.36) 100%);
-  box-shadow:0 12px 26px rgba(0,0,0,.3),0 0 18px rgba(250,204,21,.22)
+  box-shadow:0 12px 26px rgba(0,0,0,.3),0 0 20px rgba(250,204,21,.28)
+}
+.category-card.is-new-year:hover::before {
+  animation:newYearSparklePop 1.5s ease-in-out infinite
+}
+.category-card.is-new-year:hover::after {
+  animation:newYearSparklePop 1.5s ease-in-out .65s infinite
 }
 .category-card.is-new-year:hover .category-icon {
-  border-color:rgba(250,204,21,.7);
+  border-color:rgba(250,204,21,.75);
   background:rgba(250,204,21,.24);
   color:#fde047
+}
+@keyframes newYearCardPulse {
+  0%,100% {
+    border-color:rgba(250,204,21,.42);
+    box-shadow:0 4px 16px rgba(234,179,8,.1)
+  }
+  50% {
+    border-color:rgba(250,204,21,.74);
+    box-shadow:0 4px 20px rgba(250,204,21,.24),inset 0 0 12px rgba(250,204,21,.08)
+  }
+}
+@keyframes newYearSparklePop {
+  0%,58%,100% {
+    opacity:0;
+    transform:scale(.4) rotate(0deg)
+  }
+  72% {
+    opacity:.95;
+    transform:scale(1.22) rotate(35deg)
+  }
+  86% {
+    opacity:.35;
+    transform:scale(.82) rotate(70deg)
+  }
 }
 .category-card {
   position:relative;
@@ -4997,6 +5053,203 @@ body.mug-is-dragging * {
   color:#FDE68A!important;
   opacity:1
 }
+/* ===== Ambientación temática Especial Año Nuevo ===== */
+.catalog-filter.is-new-year:not(.active) {
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(135deg,#FFFBEB 0%,#FEF3C7 100%)!important;
+  border:1.5px solid rgba(217,119,6,.58)!important;
+  color:#78350F!important;
+  font-weight:700;
+  box-shadow:0 4px 14px rgba(234,179,8,.18)!important;
+  animation:newYearPillPulse 3.4s ease-in-out infinite;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease
+}
+.catalog-filter.is-new-year:not(.active) .festive-spark {
+  color:#D97706!important;
+  display:inline-block;
+  animation:newYearSparkTwinkle 2.8s ease-in-out infinite
+}
+.catalog-filter.is-new-year:not(.active) .filter-count {
+  color:#92400E;
+  opacity:.85
+}
+.catalog-filter.is-new-year:not(.active)::after {
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:-75%;
+  width:55%;
+  pointer-events:none;
+  background:linear-gradient(105deg,transparent 0%,rgba(254,240,138,.7) 50%,transparent 100%);
+  transform:skewX(-18deg);
+  animation:navidadPillShimmer 3.8s ease-in-out infinite
+}
+.catalog-filter.is-new-year:not(.active)::before {
+  content:"✦";
+  position:absolute;
+  top:3px;
+  right:6px;
+  font-size:8px;
+  line-height:1;
+  color:#D97706;
+  pointer-events:none;
+  opacity:0;
+  animation:newYearSparklePop 4s ease-in-out 1.4s infinite
+}
+.catalog-filter.is-new-year:not(.active):hover {
+  transform:translateY(-2px);
+  border-color:rgba(250,204,21,.95)!important;
+  box-shadow:0 6px 18px rgba(234,179,8,.3)!important
+}
+.catalog-filter.is-new-year:not(.active):hover::before {
+  animation:newYearSparklePop 1.4s ease-in-out infinite
+}
+.catalog-filter.is-new-year.active {
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(135deg,#2B200D 0%,#784808 100%)!important;
+  color:#FEF9C3!important;
+  border:1.5px solid #FACC15!important;
+  font-weight:700;
+  box-shadow:0 6px 20px rgba(234,179,8,.32)!important;
+  animation:newYearPillPulse 3.2s ease-in-out infinite
+}
+.catalog-filter.is-new-year.active::before {
+  content:"✦";
+  position:absolute;
+  top:3px;
+  right:7px;
+  font-size:8px;
+  line-height:1;
+  color:#FACC15;
+  text-shadow:0 0 6px rgba(250,204,21,.85);
+  pointer-events:none;
+  opacity:0;
+  animation:newYearSparklePop 3.2s ease-in-out .8s infinite
+}
+.catalog-filter.is-new-year.active .festive-spark {
+  color:#FACC15!important;
+  display:inline-block;
+  animation:newYearSparkTwinkle 2.4s ease-in-out infinite
+}
+.catalog-filter.is-new-year.active .filter-count {
+  color:#FDE68A!important;
+  opacity:1
+}
+@keyframes newYearPillPulse {
+  0%,100% {
+    box-shadow:0 4px 14px rgba(234,179,8,.2)
+  }
+  50% {
+    box-shadow:0 4px 20px rgba(250,204,21,.4)
+  }
+}
+@keyframes newYearSparkTwinkle {
+  0%,100% {
+    transform:scale(1) rotate(0deg);
+    opacity:.9
+  }
+  50% {
+    transform:scale(1.22) rotate(22deg);
+    opacity:1
+  }
+}
+#newyear-particles {
+  display:none;
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none
+}
+.newyear-theme-active #newyear-particles {
+  display:block
+}
+.newyear-theme-active > .section-title-row,
+.newyear-theme-active > .catalog-filters-shell,
+.newyear-theme-active > .catalog-filters,
+.newyear-theme-active > .subcategory-filters,
+.newyear-theme-active > .products-grid,
+.newyear-theme-active > .catalog-load-more-wrap {
+  position:relative;
+  z-index:1
+}
+.newyear-particle {
+  position:absolute;
+  top:-24px;
+  font-weight:700;
+  line-height:1;
+  user-select:none;
+  will-change:transform,opacity;
+  animation:newYearRainFall var(--ny-dur,24s) linear var(--ny-delay,0s) infinite
+}
+.newyear-particle.is-sparkle {
+  color:#facc15;
+  text-shadow:0 0 6px rgba(250,204,21,.55)
+}
+.newyear-particle.is-sparkle.is-soft {
+  color:rgba(250,204,21,.7);
+  text-shadow:0 0 4px rgba(251,191,36,.4)
+}
+.newyear-particle.is-glitter {
+  color:#fbbf24;
+  text-shadow:0 0 5px rgba(250,204,21,.6)
+}
+.newyear-particle.is-confetti {
+  width:5px;
+  height:9px;
+  border-radius:1.5px;
+  background:linear-gradient(135deg,#fef08a 0%,#facc15 55%,#d97706 100%);
+  box-shadow:0 0 4px rgba(250,204,21,.4)
+}
+.newyear-particle.is-confetti.is-warm {
+  width:4px;
+  height:8px;
+  background:linear-gradient(135deg,#fde68a 0%,#fbbf24 60%,rgba(250,204,21,.7) 100%)
+}
+@keyframes newYearRainFall {
+  0% {
+    transform:translate3d(0,-12px,0) rotate(0deg);
+    opacity:0
+  }
+  12% {
+    opacity:.72
+  }
+  36% {
+    opacity:.45
+  }
+  55% {
+    transform:translate3d(var(--ny-sway,14px),380px,0) rotate(calc(var(--ny-rot,220deg) * .5));
+    opacity:.76
+  }
+  82% {
+    opacity:.55
+  }
+  100% {
+    transform:translate3d(var(--ny-drift,-12px),760px,0) rotate(var(--ny-rot,220deg));
+    opacity:0
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .category-card.is-new-year,
+  .category-card.is-new-year::before,
+  .category-card.is-new-year::after,
+  .catalog-filter.is-new-year:not(.active),
+  .catalog-filter.is-new-year:not(.active)::before,
+  .catalog-filter.is-new-year:not(.active)::after,
+  .catalog-filter.is-new-year.active,
+  .catalog-filter.is-new-year.active::before,
+  .catalog-filter.is-new-year .festive-spark,
+  .newyear-particle {
+    animation:none!important
+  }
+  .newyear-theme-active #newyear-particles {
+    display:none!important
+  }
+}
 #navidad-banner {
   display:none;
   position:relative;
@@ -8761,7 +9014,7 @@ body > main,
 }
 .product-add,
 .button-gold,
-.catalog-filter.active:not(.is-offers):not(.is-festive),
+.catalog-filter.active:not(.is-offers):not(.is-festive):not(.is-new-year),
 .subcategory-filter.active,
 .product-modal .modal-add-button {
   background: linear-gradient(135deg, #F5B700 0%, #E59E00 100%) !important;
@@ -8769,7 +9022,7 @@ body > main,
   border-color: #D99300;
   font-weight: 800;
 }
-.catalog-filter.active:not(.is-offers):not(.is-festive) i,
+.catalog-filter.active:not(.is-offers):not(.is-festive):not(.is-new-year) i,
 .product-add i,
 .button-gold i {
   color: #121316 !important;

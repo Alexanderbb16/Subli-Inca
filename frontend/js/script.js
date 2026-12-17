@@ -325,6 +325,7 @@ function obtenerConfigCategoriaDinamica(clave) {
             iconoMenuHtml: `<i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> `,
             subtituloDock: "Edición festiva",
             claseDock: "is-new-year",
+            claseFiltro: "is-new-year",
             esFestiva: true,
             despuesDeNavidad: true
         };
@@ -421,7 +422,7 @@ function actualizarFiltrosCategoriasAdicionales(productos) {
             const config = obtenerConfigCategoriaDinamica(clave);
             const boton = document.createElement("button");
             boton.type = "button";
-            boton.className = config.esFestiva ? "catalog-filter is-festive" : "catalog-filter";
+            boton.className = config.claseFiltro ? `catalog-filter ${config.claseFiltro}` : (config.esFestiva ? "catalog-filter is-festive" : "catalog-filter");
             boton.dataset.categoria = categoria;
             boton.dataset.dynamicCategory = "true";
             boton.innerHTML = `${config.iconoFiltroHtml}<span class="filter-label">${window.escapeHTML(categoria)}</span><span class="filter-count" aria-hidden="true"></span>`;
@@ -1050,6 +1051,59 @@ function esCategoriaNavidad(categoria) {
     return normalizarCategoriaCatalogo(categoria).includes("navidad");
 }
 
+function esCategoriaAnoNuevo(categoria) {
+    return normalizarCategoriaCatalogo(categoria).includes("ano nuevo");
+}
+
+function renderizarParticulasAnoNuevo(activar) {
+    const container = document.getElementById("newyear-particles");
+    if (!container) return;
+    if (!activar) {
+        container.replaceChildren();
+        return;
+    }
+    container.replaceChildren();
+    const tipos = [
+        { glyph: "✦", cls: "is-sparkle" },
+        { glyph: "•", cls: "is-glitter" },
+        { glyph: "", cls: "is-confetti" },
+        { glyph: "✦", cls: "is-sparkle is-soft" },
+        { glyph: "•", cls: "is-glitter" },
+        { glyph: "", cls: "is-confetti is-warm" }
+    ];
+    const total = window.innerWidth <= 640 ? 16 : 26;
+    for (let i = 0; i < total; i += 1) {
+        const tipo = tipos[i % tipos.length];
+        const span = document.createElement("span");
+        span.className = `newyear-particle ${tipo.cls}`;
+        if (tipo.glyph) span.textContent = tipo.glyph;
+        const leftPct = 3 + ((i * 39) % 94);
+        const sizePx = tipo.cls.includes("is-glitter")
+            ? 8 + ((i * 2) % 5)
+            : 10 + ((i * 3) % 7);
+        const durSec = (20 + ((i * 2.8) % 14)).toFixed(1);
+        const delaySec = -(1.5 + ((i / Math.max(1, total - 1)) * 24)).toFixed(2);
+        const swayPx = i % 2 === 0 ? 14 : -14;
+        const driftPx = i % 2 === 0 ? -12 : 12;
+        const rotDeg = i % 2 === 0 ? 220 : -220;
+        span.style.left = `${leftPct.toFixed(1)}%`;
+        if (tipo.glyph) span.style.fontSize = `${sizePx}px`;
+        span.style.setProperty("--ny-dur", `${durSec}s`);
+        span.style.setProperty("--ny-delay", `${delaySec}s`);
+        span.style.setProperty("--ny-sway", `${swayPx}px`);
+        span.style.setProperty("--ny-drift", `${driftPx}px`);
+        span.style.setProperty("--ny-rot", `${rotDeg}deg`);
+        container.appendChild(span);
+    }
+}
+
+function actualizarAmbientacionAnoNuevo(categoriaSeleccionada = "") {
+    const seccionCatalogo = document.getElementById("catalogo-completo");
+    const activar = !soloOfertas && esCategoriaAnoNuevo(categoriaSeleccionada);
+    seccionCatalogo?.classList.toggle("newyear-theme-active", activar);
+    renderizarParticulasAnoNuevo(activar);
+}
+
 function renderizarGuirnaldaNavidad(activar) {
     const garland = document.getElementById("navidad-garland");
     if (!garland) return;
@@ -1137,6 +1191,10 @@ function actualizarEncabezadoCatalogo() {
         if (eyebrowEl) eyebrowEl.textContent = "EDICIÓN DE TEMPORADA";
         if (titleEl) titleEl.innerHTML = "Especial <em>Navidad</em>";
         if (subtitleEl) subtitleEl.textContent = "Regalos personalizados para sorprender en estas fiestas.";
+    } else if (seccionCatalogo.classList.contains("newyear-theme-active")) {
+        if (eyebrowEl) eyebrowEl.textContent = "EDICIÓN DE TEMPORADA";
+        if (titleEl) titleEl.innerHTML = "Especial <em>Año Nuevo</em>";
+        if (subtitleEl) subtitleEl.textContent = "Celebra el nuevo año con diseños personalizados llenos de brillo.";
     } else {
         if (eyebrowEl) eyebrowEl.textContent = "ENCUENTRA TU FAVORITO";
         if (titleEl) titleEl.innerHTML = "Todo el <em>catálogo</em>";
@@ -1152,6 +1210,7 @@ function actualizarAmbientacionNavidad(categoriaSeleccionada = "") {
     bannerNavidad?.classList.toggle("is-visible", activar);
     renderizarGuirnaldaNavidad(activar);
     renderizarNieveNavidad(activar);
+    actualizarAmbientacionAnoNuevo(categoriaSeleccionada);
     actualizarEncabezadoCatalogo();
 }
 
