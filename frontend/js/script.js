@@ -5510,6 +5510,9 @@ document.addEventListener("click", event => {
         legalBody.scrollTop = 0;
         legalModal.classList.add("is-open");
         legalModal.setAttribute("aria-hidden", "false");
+        document.documentElement.classList.add("legal-modal-open");
+        document.body.classList.add("legal-modal-open");
+        document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
         legalClose?.focus({ preventScroll: true });
     }
@@ -5518,6 +5521,9 @@ document.addEventListener("click", event => {
         if (!legalModal.classList.contains("is-open")) return;
         legalModal.classList.remove("is-open");
         legalModal.setAttribute("aria-hidden", "true");
+        document.documentElement.classList.remove("legal-modal-open");
+        document.body.classList.remove("legal-modal-open");
+        document.documentElement.style.overflow = "";
         document.body.style.overflow = "";
         triggerElement?.focus?.({ preventScroll: true });
         triggerElement = null;

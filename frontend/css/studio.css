@@ -10757,16 +10757,25 @@ html body #product-modal.product-modal #modal-product-price.is-price-pop {
   user-select: none;
 }
 
+html.legal-modal-open,
+body.legal-modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
 .legal-modal {
   position: fixed;
   inset: 0;
-  z-index: 960;
-  display: grid;
-  place-items: center;
+  z-index: 9999 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 16px;
-  background: rgba(14, 12, 10, 0.76);
+  box-sizing: border-box;
+  background: rgba(14, 12, 10, 0.78);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  overscroll-behavior: contain;
+  touch-action: none;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -10779,8 +10788,8 @@ html body #product-modal.product-modal #modal-product-price.is-price-pop {
 }
 .legal-modal-dialog {
   width: min(640px, 100%);
-  max-height: 86vh;
-  max-height: 86dvh;
+  max-height: 85vh;
+  max-height: 85dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -10791,6 +10800,7 @@ html body #product-modal.product-modal #modal-product-price.is-price-pop {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 .legal-modal-header {
+  flex: 0 0 auto;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -10833,9 +10843,13 @@ html body #product-modal.product-modal #modal-product-price.is-price-pop {
   color: #FFFFFF;
 }
 .legal-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 18px 22px 20px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   font-size: 14px;
   line-height: 1.65;
   color: rgba(243, 237, 227, 0.9);
@@ -10893,6 +10907,7 @@ html body #product-modal.product-modal #modal-product-price.is-price-pop {
   flex-shrink: 0;
 }
 .legal-modal-footer {
+  flex: 0 0 auto;
   display: flex;
   justify-content: flex-end;
   padding: 14px 22px 18px;
@@ -10913,10 +10928,11 @@ html body #product-modal.product-modal #modal-product-price.is-price-pop {
     font-size: 12px;
   }
   .legal-modal {
-    padding: 12px;
+    padding: 16px;
   }
   .legal-modal-dialog {
-    max-height: 88dvh;
+    max-height: 85vh;
+    max-height: 85dvh;
     border-radius: 16px;
   }
   .legal-modal-header {
