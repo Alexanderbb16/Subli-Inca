@@ -4883,37 +4883,72 @@ btnFinalizarPedido?.addEventListener("click", async function (event) {
     cartDeliveryAddress?.classList.remove("is-invalid");
     const medioPago = cartPaymentMethod || "Yape";
 
+    const limpiarEspaciosWhatsApp = valor => String(valor || "").trim().replace(/\s+/g, " ");
+    const EMOJIS_NUMEROS_WHATSAPP = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"];
+    const obtenerNumeroItemWhatsApp = idx => (
+        idx < EMOJIS_NUMEROS_WHATSAPP.length ? EMOJIS_NUMEROS_WHATSAPP[idx] : `${idx + 1}.`
+    );
+    const formatearVariantesWhatsApp = varianteRaw => {
+        const limpio = limpiarEspaciosWhatsApp(varianteRaw);
+        if (!limpio || /^est[aá]ndar$/i.test(limpio)) return "";
+        const regexTalla = /^(2|4|6|8|10|12|14|16|s|m|l|xl|xxl)$/i;
+        const partes = limpio
+            .split(/\s*(?:·|\|)\s*/)
+            .map(parte => limpiarEspaciosWhatsApp(parte).replace(/^variante\s*:\s*/i, ""))
+            .filter(parte => parte && !/^est[aá]ndar$/i.test(parte))
+            .map(parte => {
+                if (regexTalla.test(parte)) {
+                    return `Talla: ${parte.toUpperCase()}`;
+                }
+                const matchTallaSinDosPuntos = parte.match(/^talla\s+([a-z0-9]+)$/i);
+                if (matchTallaSinDosPuntos) {
+                    return `Talla: ${matchTallaSinDosPuntos[1].toUpperCase()}`;
+                }
+                const matchColor = parte.match(/^color\s*:\s*(.+)$/i);
+                if (matchColor) {
+                    return `Color: ${normalizarNombreColorProducto(matchColor[1])}`;
+                }
+                return parte;
+            });
+        return partes.join(" | ");
+    };
+
     let totalUnidades = 0;
     let totalCompra = 0;
     let tieneImagenAdjunta = false;
-    let detalleProductos = "";
+    const bloquesProductos = [];
 
     carrito.forEach((producto, indice) => {
         const precioUnitario = Number(producto.precio || 0);
-        const precioAnteriorUnitario = obtenerPrecioAnteriorSincronizado(producto);
-        const tieneOferta = Number.isFinite(precioAnteriorUnitario) && precioAnteriorUnitario > precioUnitario;
-        const subtotal = precioUnitario * producto.cantidad;
-        const subtotalAnterior = tieneOferta ? precioAnteriorUnitario * producto.cantidad : 0;
-        const variante = String(producto.variante || "Estándar").trim();
-        const etiquetaVariante = formatearEtiquetaVarianteCarrito(variante);
-        const nota = String(producto.notaPedido || producto.personalizacion || "").trim();
+        const cantidad = Number(producto.cantidad || 1);
+        const subtotal = precioUnitario * cantidad;
+        const nombreProductoLimpio = limpiarEspaciosWhatsApp(producto.nombre || "Producto personalizado");
+        const variantesWhatsapp = formatearVariantesWhatsApp(producto.variante);
+        const nota = limpiarEspaciosWhatsApp(producto.notaPedido || producto.personalizacion || "");
         const tieneReferencia = Boolean(producto.disenoNombre || producto.referenceImage);
         if (tieneReferencia) tieneImagenAdjunta = true;
 
-        totalUnidades += producto.cantidad;
+        totalUnidades += cantidad;
         totalCompra += subtotal;
 
-        detalleProductos += `${indice + 1}. *${producto.nombre}*\n`;
-        detalleProductos += `   • Cantidad: ${producto.cantidad} (S/ ${precioUnitario.toFixed(2)} c/u · Subtotal: S/ ${subtotal.toFixed(2)})\n`;
-        detalleProductos += `   • Variante: ${etiquetaVariante}\n`;
+        const lineas = [
+            `${obtenerNumeroItemWhatsApp(indice)} *${nombreProductoLimpio}* (x${cantidad})`
+        ];
+        if (variantesWhatsapp) {
+            lineas.push(`   🎨 ${variantesWhatsapp}`);
+        }
         if (nota) {
-            detalleProductos += `   • Personalización: ${nota}\n`;
+            lineas.push(`   ✨ Personalización: ${nota}`);
         }
         if (tieneReferencia) {
-            detalleProductos += `   • 📎 Referencia adjunta${producto.disenoNombre ? `: ${producto.disenoNombre}` : ""} (envíala al abrirse el chat de WhatsApp)\n`;
+            const nombreDisenoLimpio = limpiarEspaciosWhatsApp(producto.disenoNombre);
+            lineas.push(`   📎 Referencia adjunta${nombreDisenoLimpio ? `: ${nombreDisenoLimpio}` : ""} (envíala al abrirse el chat de WhatsApp)`);
         }
-        detalleProductos += "\n";
+        const textoPrecioUnitario = cantidad > 1 ? ` (S/ ${precioUnitario.toFixed(2)} c/u)` : "";
+        lineas.push(`   💵 Subtotal: S/ ${subtotal.toFixed(2)}${textoPrecioUnitario}`);
+        bloquesProductos.push(lineas.join("\n"));
     });
+    const detalleProductos = bloquesProductos.join("\n\n");
 
     const sanitizarImagenEnItemsJson = valor => {
         const texto = String(valor || "").trim();
@@ -5042,21 +5077,22 @@ btnFinalizarPedido?.addEventListener("click", async function (event) {
     }
     mostrarCarrito();
 
-    let mensajeWhatsapp = "Hola, quiero realizar un pedido en *SUBLI-INCA*:\n\n";
-    mensajeWhatsapp += `🧾 *Código de pedido:* #${codigoPedido}\n`;
-    mensajeWhatsapp += `👤 *Cliente:* ${cliente}\n`;
-    mensajeWhatsapp += `📱 *Teléfono:* ${telefono}\n`;
-    mensajeWhatsapp += `🚚 *Entrega:* ${modalidadEntrega}\n`;
-    if (direccionEntrega) mensajeWhatsapp += `📍 *Dirección / Agencia:* ${direccionEntrega}\n`;
-    mensajeWhatsapp += `💳 *Medio de pago:* ${medioPago}\n\n`;
+    let mensajeWhatsapp = "¡Hola *Subli-Inca*! 👋✨ Quiero confirmar mi pedido:\n\n";
+    mensajeWhatsapp += `🧾 *Pedido:* #${codigoPedido}\n`;
+    mensajeWhatsapp += `👤 *Cliente:* ${limpiarEspaciosWhatsApp(cliente)}\n`;
+    mensajeWhatsapp += `📱 *Teléfono:* ${limpiarEspaciosWhatsApp(telefono)}\n`;
+    mensajeWhatsapp += `🚚 *Entrega:* ${limpiarEspaciosWhatsApp(modalidadEntrega)}\n`;
+    if (direccionEntrega) mensajeWhatsapp += `📍 *Dirección / Agencia:* ${limpiarEspaciosWhatsApp(direccionEntrega)}\n`;
+    mensajeWhatsapp += `💳 *Medio de pago:* ${limpiarEspaciosWhatsApp(medioPago)}\n\n`;
     mensajeWhatsapp += "🛍️ *DETALLE DEL PEDIDO*\n";
-    mensajeWhatsapp += detalleProductos;
+    mensajeWhatsapp += `${detalleProductos}\n\n`;
+    mensajeWhatsapp += "━━━━━━━━━━━━━━━━\n";
     mensajeWhatsapp += `📦 *Total de unidades:* ${totalUnidades}\n`;
     mensajeWhatsapp += `💰 *Total a pagar: S/ ${totalCompra.toFixed(2)}*\n\n`;
     if (tieneImagenAdjunta) {
         mensajeWhatsapp += "📎 _Adjuntaré mi imagen de referencia en este chat._\n";
     }
-    mensajeWhatsapp += "Quedo atento(a) para coordinar mi pedido.";
+    mensajeWhatsapp += "Quedo atento(a) para coordinar el diseño y el pago. ¡Gracias! 🙌";
 
     cerrarPanelCarrito();
     mostrarToastPedido(`¡Pedido #${codigoPedido} registrado! Redirigiendo a WhatsApp...`, "success");
