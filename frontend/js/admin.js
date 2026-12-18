@@ -9159,7 +9159,10 @@ async function loadReclamaciones({ silent = false } = {}) {
     if (reclamacionesState.loading) return;
     reclamacionesState.loading = true;
     try {
-        const res = await window.SubliAuth.request("/reclamaciones", { method: "GET" });
+        const res = await fetchAdmin("/api/reclamaciones", {
+            method: "GET",
+            headers: { "Accept": "application/json" }
+        });
         if (!res.ok) throw new Error("No se pudieron cargar las reclamaciones.");
         const data = await res.json();
         reclamacionesState.items = Array.isArray(data) ? data : [];
@@ -9354,9 +9357,12 @@ function closeReclamacionDetailModal() {
         if (saveBtn) saveBtn.disabled = true;
         if (msgEl) msgEl.textContent = "Guardando...";
         try {
-            const res = await window.SubliAuth.request(`/reclamaciones/${encodeURIComponent(id)}`, {
+            const res = await fetchAdmin(`/api/reclamaciones/${encodeURIComponent(id)}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
                 body: JSON.stringify({ estado, respuestaProveedor })
             });
             const updated = await res.json().catch(() => null);
