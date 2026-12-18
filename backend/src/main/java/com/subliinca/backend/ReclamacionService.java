@@ -93,6 +93,20 @@ public class ReclamacionService {
         return reclamacionRepository.save(existente);
     }
 
+    @Transactional
+    public void eliminarPorId(Long id) {
+        if (!reclamacionRepository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "No se encontró la hoja de reclamación solicitada.");
+        }
+        reclamacionRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void eliminarTodas() {
+        reclamacionRepository.deleteAllInBatch();
+    }
+
     private String generarCodigoCorrelativo(int anio) {
         String prefijo = "HR-" + anio + "-";
         int siguiente = reclamacionRepository

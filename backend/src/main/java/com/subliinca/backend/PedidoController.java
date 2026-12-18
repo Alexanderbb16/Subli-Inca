@@ -141,6 +141,13 @@ public class PedidoController {
         pedidoRepository.delete(buscarPedido(id));
     }
 
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void eliminarTodosLosPedidos() {
+        pedidoRepository.deleteAllInBatch();
+    }
+
     private Pedido buscarPedido(Long id) {
         return pedidoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(

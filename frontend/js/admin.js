@@ -8036,71 +8036,128 @@ async function restoreBackup(event) {
 
 async function clearTestData() {
     const message = document.getElementById("backup-message");
-    const testOrders = state.orders.filter(order => order.testData === true);
-    const testOrderIds = new Set(testOrders.map(order => String(order.id)));
-    const testOrderCodes = new Set(testOrders.map(order => String(order.code || "").trim()).filter(Boolean));
-    const testMovements = state.movements.filter(movement =>
-        movement?.testData === true
-        || (movement?.orderId && testOrderIds.has(String(movement.orderId)))
-        || (movement?.reason && [...testOrderCodes].some(code => String(movement.reason).includes(code)))
-    );
 
-    if (!testOrders.length && !testMovements.length) {
-        const infoText = "No hay pedidos, ventas ni movimientos marcados como datos de prueba.";
+    if (state.apiStatus !== "offline" && !reclamacionesState.loaded) {
+        await loadReclamaciones({ silent: true });
+    }
+
+    const totalOrders = state.orders.length;
+    const totalMovements = state.movements.length;
+    const totalReclamaciones = reclamacionesState.items.length;
+    let hasLegacySales = false;
+    try {
+        const rawSales = localStorage.getItem(SALES_STORAGE_KEY);
+        if (rawSales && rawSales.trim() && rawSales.trim() !== "[]" && rawSales.trim() !== "{}") {
+            hasLegacySales = true;
+        }
+    } catch {
+        hasLegacySales = false;
+    }
+
+    if (!totalOrders && !totalMovements && !totalReclamaciones && !hasLegacySales) {
+        const infoText = "No hay pedidos, ventas, movimientos ni reclamaciones para limpiar.";
         if (message) message.textContent = infoText;
         alert(infoText);
         return;
     }
 
+    const totalClients = typeof getConsolidatedClients === "function" ? getConsolidatedClients().length : 0;
     const firstConfirm = window.confirm(
-        `Se eliminarán únicamente ${testOrders.length} pedidos/ventas de prueba y ${testMovements.length} movimientos asociados. Tus productos, diseños y configuración del taller NO se tocarán. ¿Deseas continuar?`
+        `Se eliminarán TODOS los registros operativos actuales (${totalOrders} pedidos/ventas, ${totalClients} clientes derivados, ${totalMovements} movimientos y ${totalReclamaciones} reclamaciones) del navegador y del servidor.\n\nTus productos, diseños, configuración del taller e insumos del inventario NO se borrarán.\n\n¿Deseas continuar?`
     );
     if (!firstConfirm) return;
 
     const secondConfirm = window.confirm(
-        "Confirmación final: esta acción borrará esos registros de prueba de forma permanente (también en el servidor si están sincronizados). ¿Confirmas eliminarlos?"
+        "Confirmación final: esta acción eliminará permanentemente pedidos, ventas, clientes, movimientos y reclamaciones tanto en este navegador como en la base de datos. ¿Confirmas dejar el ERP en limpio?"
     );
     if (!secondConfirm) return;
 
-    const prevInventory = state.inventory;
-    const prevMovements = state.movements;
-    let inventory = state.inventory;
-    let movements = state.movements;
-    testOrders.filter(order => isOrderStockDeducted(order)).forEach(order => {
-        const result = restoreOrderStock(order, inventory, movements);
-        inventory = result.inventory;
-        movements = result.movements;
-    });
+    const ordersToDelete = [...state.orders];
+    const movementsToDelete = [...state.movements];
+    const serverErrors = [];
 
-    const testMovementIds = new Set(testMovements.map(m => String(m.id)));
-    const cleanedMovements = movements.filter(m => !testMovementIds.has(String(m.id)));
+    if (state.apiStatus !== "offline") {
+        // 1. Eliminar pedidos en el servidor (lote con respaldo por ID)
+        try {
+            const resPedidos = await fetchAdmin("/api/pedidos", { method: "DELETE" });
+            if (!resPedidos.ok && resPedidos.status !== 204) {
+                const serverOrders = ordersToDelete.filter(order => isNumericServerId(order.id));
+                if (serverOrders.length) {
+                    const results = await Promise.all(
+                        serverOrders.map(order => deleteOrderFromServer(order.id, { silent: true }))
+                    );
+                    if (results.some(ok => !ok)) {
+                        serverErrors.push("algunos pedidos");
+                    }
+                } else {
+                    serverErrors.push("pedidos");
+                }
+            }
+        } catch {
+            serverErrors.push("pedidos");
+        }
 
-    persistERPData({
-        orders: state.orders.filter(order => order.testData !== true),
-        inventory,
-        movements: cleanedMovements
-    });
+        // 2. Eliminar movimientos de inventario en el servidor (lote con respaldo por ID)
+        try {
+            const resMovs = await fetchAdmin("/api/movimientos", { method: "DELETE" });
+            if (!resMovs.ok && resMovs.status !== 204) {
+                if (movementsToDelete.length) {
+                    const results = await Promise.all(
+                        movementsToDelete.map(mov =>
+                            fetchAdmin(`/api/movimientos/${encodeURIComponent(mov.id)}`, { method: "DELETE" })
+                                .then(r => r.ok || r.status === 404)
+                                .catch(() => false)
+                        )
+                    );
+                    if (results.some(ok => !ok)) {
+                        serverErrors.push("algunos movimientos");
+                    }
+                }
+            }
+        } catch {
+            serverErrors.push("movimientos");
+        }
 
-    const serverCandidates = testOrders.filter(order => isNumericServerId(order.id));
-    let serverDeletedCount = 0;
-    if (state.apiStatus !== "offline" && serverCandidates.length) {
-        const results = await Promise.all(
-            serverCandidates.map(order => deleteOrderFromServer(order.id, { silent: true }))
-        );
-        serverDeletedCount = results.filter(Boolean).length;
+        // 3. Eliminar reclamaciones en el servidor
+        try {
+            const resRecs = await fetchAdmin("/api/reclamaciones", { method: "DELETE" });
+            if (!resRecs.ok && resRecs.status !== 204) {
+                serverErrors.push("reclamaciones");
+            }
+        } catch {
+            serverErrors.push("reclamaciones");
+        }
     }
 
-    await syncInventoryAndNewMovements(prevInventory, inventory, prevMovements, cleanedMovements, { silent: true });
+    // Limpiar almacenamiento local sin tocar productos, diseños, configuración ni insumos del inventario
+    try {
+        localStorage.removeItem(SALES_STORAGE_KEY);
+        localStorage.setItem(ORDER_STORAGE_KEY, "[]");
+    } catch (storageErr) {
+        console.warn("No se pudo limpiar la caché heredada de ventas/pedidos.", storageErr);
+    }
 
-    const summary = serverCandidates.length
-        ? (state.apiStatus === "offline"
-            ? `Se limpiaron ${testOrders.length} registros de prueba solo en caché local (sin conexión al servidor).`
-            : `Se limpiaron ${testOrders.length} registros de prueba (${serverDeletedCount}/${serverCandidates.length} eliminados también en el servidor).`)
-        : `Se limpiaron ${testOrders.length} registros y ${testMovements.length} movimientos de prueba en caché local.`;
+    persistERPData({
+        orders: [],
+        movements: []
+    });
+
+    reclamacionesState.items = [];
+    reclamacionesState.loaded = true;
+    updateReclamacionesBadge();
+    if (state.view === "reclamaciones") {
+        renderReclamacionesList();
+    }
+
+    const summary = state.apiStatus === "offline"
+        ? `Se limpiaron ${totalOrders} pedidos/ventas, ${totalMovements} movimientos y ${totalReclamaciones} reclamaciones solo en este navegador (sin conexión al servidor). Productos e insumos intactos.`
+        : serverErrors.length
+            ? `Limpieza local completada (${totalOrders} pedidos/ventas, ${totalMovements} movimientos, ${totalReclamaciones} reclamaciones), pero hubo error en el servidor con: ${serverErrors.join(", ")}.`
+            : `ERP limpio: se eliminaron ${totalOrders} pedidos/ventas, ${totalClients} clientes, ${totalMovements} movimientos y ${totalReclamaciones} reclamaciones (navegador y base de datos). Productos e insumos intactos.`;
 
     if (message) message.textContent = summary;
     if (typeof showAdminToast === "function") {
-        showAdminToast(summary);
+        showAdminToast(summary, serverErrors.length ? "error" : "success");
     }
 }
 

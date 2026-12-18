@@ -68,6 +68,13 @@ public class MovimientoInventarioController {
         movimientoRepository.deleteById(id);
     }
 
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void eliminarTodosLosMovimientos() {
+        movimientoRepository.deleteAllInBatch();
+    }
+
     private void prepararMovimiento(MovimientoInventario movimiento) {
         if (movimiento.getId() == null || movimiento.getId().isBlank()) {
             movimiento.setId("mov-" + UUID.randomUUID());
