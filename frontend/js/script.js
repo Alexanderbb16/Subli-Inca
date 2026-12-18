@@ -3455,15 +3455,96 @@ function sincronizarAdornosNavidadModal(activar) {
     }
 }
 
+function sincronizarAdornosAnoNuevoModal(activar) {
+    const body = modal?.querySelector(".quickview-body");
+    if (!body) return;
+    const existenteGuirnalda = body.querySelector(".qv-newyear-garland");
+    const existentesAdornos = body.querySelectorAll(".qv-newyear-charms");
+    if (!activar) {
+        existenteGuirnalda?.remove();
+        existentesAdornos.forEach(el => el.remove());
+        return;
+    }
+    if (!existenteGuirnalda) {
+        const guirnalda = document.createElement("div");
+        guirnalda.className = "qv-newyear-garland";
+        guirnalda.setAttribute("aria-hidden", "true");
+        const patrones = [
+            "bulb-gold",
+            "pennant-black",
+            "bulb-champagne",
+            "star-gold",
+            "pennant-gold",
+            "star-gold",
+            "bulb-champagne",
+            "pennant-black",
+            "bulb-gold"
+        ];
+        const alturas = [11, 15, 11, 7, 14, 7, 11, 15, 11];
+        const itemsHtml = patrones.map((tipo, idx) => {
+            const topPx = alturas[idx];
+            const delaySec = ((idx % 3) * 0.42).toFixed(2);
+            if (tipo === "bulb-gold" || tipo === "bulb-champagne") {
+                const clase = tipo === "bulb-gold" ? "is-gold" : "is-champagne";
+                return `
+                  <span class="qv-newyear-item is-bulb" style="--ny-top:${topPx}px; --ny-delay:${delaySec}s">
+                    <span class="qv-ny-socket"></span>
+                    <span class="qv-ny-bulb ${clase}"></span>
+                  </span>
+                `;
+            }
+            if (tipo === "pennant-black" || tipo === "pennant-gold") {
+                const clase = tipo === "pennant-black" ? "is-black" : "is-gold";
+                return `
+                  <span class="qv-newyear-item is-pennant" style="--ny-top:${topPx}px; --ny-delay:${delaySec}s">
+                    <span class="qv-ny-pennant ${clase}"></span>
+                  </span>
+                `;
+            }
+            return `
+              <span class="qv-newyear-item is-star" style="--ny-top:${topPx}px; --ny-delay:${delaySec}s">
+                <span class="qv-ny-star-stem"></span>
+                <span class="qv-ny-star">✦</span>
+              </span>
+            `;
+        }).join("");
+        guirnalda.innerHTML = `
+          <svg class="qv-newyear-wire" viewBox="0 0 600 28" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 3 Q75 21 150 6 Q225 21 300 6 Q375 21 450 6 Q525 21 600 3" stroke="rgba(180,120,16,0.72)" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="qv-newyear-row">${itemsHtml}</div>
+        `;
+        body.prepend(guirnalda);
+    }
+    if (existentesAdornos.length < 2) {
+        existentesAdornos.forEach(el => el.remove());
+        const crearEsquina = lado => {
+            const adornos = document.createElement("div");
+            adornos.className = `qv-newyear-charms is-${lado}`;
+            adornos.setAttribute("aria-hidden", "true");
+            const suf = lado;
+            adornos.innerHTML = `<svg viewBox="0 0 56 58" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qvNyGold-${suf}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="48%" stop-color="#FACC15"/><stop offset="100%" stop-color="#B45309"/></linearGradient><linearGradient id="qvNyChampagne-${suf}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#FEF3C7"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><line x1="17" y1="0" x2="17" y2="23" stroke="rgba(180,120,16,0.65)" stroke-width="1.2"/><path d="M17 20 L19.6 26.4 L26 29 L19.6 31.6 L17 38 L14.4 31.6 L8 29 L14.4 26.4 Z" fill="url(#qvNyGold-${suf})" stroke="#92400E" stroke-opacity="0.4" stroke-width="0.6"/><line x1="38" y1="0" x2="38" y2="14" stroke="rgba(180,120,16,0.58)" stroke-width="1.1"/><path d="M38 12 L39.8 16.2 L44 18 L39.8 19.8 L38 24 L36.2 19.8 L32 18 L36.2 16.2 Z" fill="url(#qvNyChampagne-${suf})" stroke="#B45309" stroke-opacity="0.35" stroke-width="0.6"/><circle cx="28" cy="11" r="1.8" fill="#FACC15" fill-opacity="0.85"/><circle cx="27" cy="40" r="1.4" fill="#D97706" fill-opacity="0.6"/></svg>`;
+            return adornos;
+        };
+        body.prepend(crearEsquina("right"));
+        body.prepend(crearEsquina("left"));
+    }
+}
+
 function renderizarContenidoVistaRapida(producto, { imagenInicialTarjeta = "", diferirMiniaturas = true, openToken = qvOpenToken } = {}) {
     productoActual = producto;
     const esNavidadModal = esCategoriaNavidad(producto?.categoria);
+    const esAnoNuevoModal = !esNavidadModal && esCategoriaAnoNuevo(producto?.categoria);
     modal.classList.toggle("quick-view-navidad", esNavidadModal);
+    modal.classList.toggle("quick-view-newyear", esAnoNuevoModal);
     sincronizarAdornosNavidadModal(esNavidadModal);
+    sincronizarAdornosAnoNuevoModal(esAnoNuevoModal);
     const modalDialogTitle = document.getElementById("modal-dialog-title");
     if (modalDialogTitle) {
         if (esNavidadModal) {
             modalDialogTitle.textContent = "🎄 Vista rápida · Edición Navidad";
+        } else if (esAnoNuevoModal) {
+            modalDialogTitle.textContent = "🥂 Vista rápida · Edición 2027";
         } else {
             modalDialogTitle.innerHTML = '<i class="fa-solid fa-bolt" aria-hidden="true"></i> Vista rápida';
         }
@@ -3474,6 +3555,8 @@ function renderizarContenidoVistaRapida(producto, { imagenInicialTarjeta = "", d
     if (modalCategoryBadge) {
         if (esNavidadModal) {
             modalCategoryBadge.textContent = "🎄 Especial Navidad";
+        } else if (esAnoNuevoModal) {
+            modalCategoryBadge.textContent = "✦ Especial Año Nuevo";
         } else {
             modalCategoryBadge.innerHTML = `<i class="fa-solid fa-tag" aria-hidden="true"></i> ${window.escapeHTML(categoria || "100% Personalizable")}`;
         }
@@ -3586,8 +3669,9 @@ function resetearEstadoVisualModal() {
         modalInfo
     ].forEach(el => el?.removeAttribute("style"));
 
-    modal.classList.remove("quick-view-navidad");
+    modal.classList.remove("quick-view-navidad", "quick-view-newyear");
     sincronizarAdornosNavidadModal(false);
+    sincronizarAdornosAnoNuevoModal(false);
     if (quickviewVisual) {
         quickviewVisual.className = "quickview-visual";
         quickviewVisual.removeAttribute("style");

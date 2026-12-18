@@ -1352,6 +1352,16 @@
     background: rgba(250, 204, 21, 0.28);
     color: #FFFFFF;
   }
+  .product-modal.quick-view-newyear .quickview-header .modal-close {
+    background: rgba(20, 17, 14, 0.56);
+    color: #FDE68A;
+    border: 1px solid rgba(250, 204, 21, 0.42);
+  }
+  .product-modal.quick-view-newyear .quickview-header .modal-close:active {
+    background: rgba(250, 204, 21, 0.24);
+    border-color: rgba(250, 204, 21, 0.72);
+    color: #FFFFFF;
+  }
   .quickview-body {
     flex: 1 1 auto;
     min-height: 0;
