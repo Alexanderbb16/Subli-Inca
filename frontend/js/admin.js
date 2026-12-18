@@ -5629,12 +5629,21 @@ const ADMIN_COLOR_OPTIONS = [
     { name: "Negro", hex: "#1b1b1f" },
     { name: "Blanco", hex: "#f6f4ef" },
     { name: "Rojo", hex: "#c81e2b" },
-    { name: "Azul Marino", hex: "#1b2e59" },
+    { name: "Azul", hex: "#2563eb" },
     { name: "Rosado", hex: "#f08cb4" },
     { name: "Crema", hex: "#efe6d5" },
     { name: "Verde", hex: "#1f6f4a" },
-    { name: "Plomo", hex: "#7b8089" }
+    { name: "Plomo", hex: "#7b8089" },
+    { name: "Amarillo", hex: "#facc15" }
 ];
+
+function normalizeAdminColorName(rawName) {
+    const trimmed = String(rawName || "").trim();
+    if (!trimmed) return "";
+    const key = trimmed.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (key === "azul marino" || key === "azul") return "Azul";
+    return trimmed;
+}
 let currentProductGallery = [];
 
 function parseProductJsonList(raw) {
@@ -5812,7 +5821,11 @@ function renderProductVariantCheckboxes(category, selectedList = null) {
 function renderProductColorCheckboxes(selectedList = []) {
     const container = document.getElementById("product-colors-checks");
     if (!container) return;
-    const chosen = new Set(Array.isArray(selectedList) ? selectedList : []);
+    const chosen = new Set(
+        (Array.isArray(selectedList) ? selectedList : [])
+            .map(normalizeAdminColorName)
+            .filter(Boolean)
+    );
     container.replaceChildren();
     ADMIN_COLOR_OPTIONS.forEach(color => {
         const label = document.createElement("label");

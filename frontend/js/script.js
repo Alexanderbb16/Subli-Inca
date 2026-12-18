@@ -144,7 +144,7 @@ const COLORES_GORRO = [
     { name: "Negro", hex: "#1b1b1f" },
     { name: "Blanco", hex: "#f6f4ef" },
     { name: "Rojo", hex: "#c81e2b" },
-    { name: "Azul Marino", hex: "#1b2e59" },
+    { name: "Azul", hex: "#2563eb" },
     { name: "Rosado", hex: "#f08cb4" }
 ];
 
@@ -2415,13 +2415,22 @@ const COLORES_DISPONIBLES_HEX = {
     "negro": "#18181B",
     "blanco": "#FFFFFF",
     "rojo": "#DC2626",
-    "azul marino": "#1E3A8A",
+    "azul": "#2563EB",
+    "azul marino": "#2563EB",
     "rosado": "#F472B6",
     "crema": "#F5E6C8",
     "verde": "#15803D",
     "plomo": "#64748B",
-    "amarillo": "#E5A91A"
+    "amarillo": "#FACC15"
 };
+
+function normalizarNombreColorProducto(nombreColor) {
+    const limpio = String(nombreColor || "").trim();
+    if (!limpio) return "";
+    const clave = limpio.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (clave === "azul marino" || clave === "azul") return "Azul";
+    return limpio;
+}
 
 function parsearListaJsonProducto(valor) {
     const extraerTexto = item => {
@@ -2502,9 +2511,10 @@ function renderizarColoresModal(producto) {
     const esGorro = cat === "gorros" || normalizarCategoriaCatalogo(producto?.nombre).includes("gorro");
     const fuenteColores = producto?.coloresJson ?? producto?.colores;
     const tieneColoresDefinidos = (typeof fuenteColores === "string" && fuenteColores.trim().length > 0) || Array.isArray(fuenteColores);
-    const colores = tieneColoresDefinidos
+    const coloresSinNormalizar = tieneColoresDefinidos
         ? parsearListaJsonProducto(fuenteColores)
-        : (esGorro ? ["Negro", "Blanco", "Rojo", "Azul Marino", "Rosado"] : []);
+        : (esGorro ? ["Negro", "Blanco", "Rojo", "Azul", "Rosado"] : []);
+    const colores = Array.from(new Set(coloresSinNormalizar.map(normalizarNombreColorProducto).filter(Boolean)));
 
     modalColores.replaceChildren();
     const marcoModal = modalImage?.closest(".modal-image");
