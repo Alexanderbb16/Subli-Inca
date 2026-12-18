@@ -9345,6 +9345,63 @@ function closeReclamacionDetailModal() {
     document.getElementById("reclamacion-detail-modal")?.addEventListener("click", e => {
         if (e.target.id === "reclamacion-detail-modal") closeReclamacionDetailModal();
     });
+
+    function buildReclamacionResponseMessage(item, respuesta) {
+        const nombre = String(item?.nombreCompleto || "Cliente").trim();
+        const codigo = String(item?.codigo || "").trim();
+        return `Estimado(a) ${nombre},\n\nEn atención a su Hoja de Reclamación N° ${codigo} registrada en Subli-Inca, le brindamos la siguiente respuesta:\n\n${respuesta}\n\nAtentamente,\nEquipo Subli-Inca\nWhatsApp: 912689377 | Correo: subli.inca@gmail.com`;
+    }
+
+    function normalizePeruWhatsAppPhone(rawPhone) {
+        const digits = String(rawPhone || "").replace(/\D+/g, "");
+        if (!digits) return "";
+        if (digits.length === 9 && !digits.startsWith("51")) {
+            return `51${digits}`;
+        }
+        return digits;
+    }
+
+    function getActiveReclamacionForSend() {
+        const id = document.getElementById("rec-detail-id")?.value;
+        const respuestaEl = document.getElementById("rec-detail-respuesta");
+        const msgEl = document.getElementById("rec-detail-message");
+        const item = reclamacionesState.items.find(r => String(r.id) === String(id));
+        const respuesta = String(respuestaEl?.value || "").trim();
+        if (!item) return null;
+        if (!respuesta) {
+            if (msgEl) msgEl.textContent = "Escribe la respuesta del proveedor antes de enviarla.";
+            respuestaEl?.focus();
+            return null;
+        }
+        if (msgEl) msgEl.textContent = "";
+        return { item, respuesta, msgEl };
+    }
+
+    document.getElementById("rec-send-email-btn")?.addEventListener("click", () => {
+        const ctx = getActiveReclamacionForSend();
+        if (!ctx) return;
+        const correo = String(ctx.item.correo || "").trim();
+        if (!correo) {
+            if (ctx.msgEl) ctx.msgEl.textContent = "Esta hoja no tiene un correo registrado.";
+            return;
+        }
+        const asunto = `Respuesta a Hoja de Reclamación ${ctx.item.codigo} - Subli-Inca`;
+        const cuerpo = buildReclamacionResponseMessage(ctx.item, ctx.respuesta);
+        window.location.href = `mailto:${encodeURIComponent(correo)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+    });
+
+    document.getElementById("rec-send-whatsapp-btn")?.addEventListener("click", () => {
+        const ctx = getActiveReclamacionForSend();
+        if (!ctx) return;
+        const phone = normalizePeruWhatsAppPhone(ctx.item.telefono);
+        if (!phone) {
+            if (ctx.msgEl) ctx.msgEl.textContent = "Esta hoja no tiene un teléfono válido registrado.";
+            return;
+        }
+        const mensaje = buildReclamacionResponseMessage(ctx.item, ctx.respuesta);
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(mensaje)}`, "_blank", "noopener,noreferrer");
+    });
+
     document.getElementById("rec-response-form")?.addEventListener("submit", async e => {
         e.preventDefault();
         const id = document.getElementById("rec-detail-id")?.value;

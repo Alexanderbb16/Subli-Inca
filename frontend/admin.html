@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/admin.css?v=20261217-reclamaciones">
+  <link rel="stylesheet" href="css/admin.css?v=20261217-reclamaciones-send">
   <link rel="stylesheet" href="css/responsive.css?v=20261207-qv-square">
 </head>
 <body>
@@ -1133,6 +1133,10 @@
         <label>Respuesta del proveedor
           <textarea id="rec-detail-respuesta" rows="4" placeholder="Escribe la respuesta oficial que se brindará al consumidor..."></textarea>
         </label>
+        <div class="rec-send-actions">
+          <button type="button" class="rec-send-btn is-email" id="rec-send-email-btn"><i class="fa-regular fa-envelope" aria-hidden="true"></i> Enviar por correo</button>
+          <button type="button" class="rec-send-btn is-whatsapp" id="rec-send-whatsapp-btn"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Enviar por WhatsApp</button>
+        </div>
         <div class="form-actions">
           <button type="submit" class="button button-primary" id="rec-detail-save-btn"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar respuesta</button>
           <button type="button" class="button button-secondary" id="rec-detail-cancel-btn">Cerrar</button>
@@ -1146,6 +1150,6 @@
   <script src="js/config.js?v=20261205-14" defer></script>
   <script src="js/auth.js?v=20261205-17" defer></script>
   <script src="js/proteger-admin.js?v=20261205-5" defer></script>
-  <script src="js/admin.js?v=20261217-reclamaciones-fix" defer></script>
+  <script src="js/admin.js?v=20261217-reclamaciones-send" defer></script>
 </body>
 </html>
