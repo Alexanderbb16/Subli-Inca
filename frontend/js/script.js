@@ -4434,10 +4434,13 @@ function actualizarVisibilidadDireccionEntrega() {
     if (!cartDeliveryMode || !cartDeliveryAddressField) return;
     const modo = cartDeliveryMode.value || "";
     const requiereDireccion = /envío/i.test(modo);
+    const esAgencia = /agencia|provincia/i.test(modo);
     cartDeliveryAddressField.hidden = !requiereDireccion;
+    const hintAgencia = document.getElementById("cart-delivery-address-hint");
+    if (hintAgencia) hintAgencia.hidden = !(requiereDireccion && esAgencia);
     if (cartDeliveryAddress) {
-        if (/agencia|provincia/i.test(modo)) {
-            cartDeliveryAddress.placeholder = "Ej: Agencia Marvisur / Shalom / Olva y ciudad";
+        if (esAgencia) {
+            cartDeliveryAddress.placeholder = "Ej: Shalom Bayóvar, SJL";
         } else if (/envío|domicilio|lima/i.test(modo)) {
             cartDeliveryAddress.placeholder = "Ej: Av. Principal 123, Miraflores";
         } else {

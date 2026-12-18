@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/studio.css?v=20261218-cart-autofill">
+  <link rel="stylesheet" href="css/studio.css?v=20261218-delivery-hint">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/responsive.css?v=20261218-cart-autofill">
   <script type="importmap">
@@ -698,6 +698,7 @@
           </label>
           <div class="cart-delivery-address-field" id="cart-delivery-address-field">
             <input id="cart-delivery-address" name="deliveryAddress" type="text" maxlength="160" placeholder="Ej: Av. Principal 123, Miraflores" aria-label="Distrito, dirección o agencia Marvisur/Shalom/Olva">
+            <small class="cart-delivery-address-hint" id="cart-delivery-address-hint" hidden>Indica agencia y sede / ciudad (Marvisur, Shalom u Olva)</small>
           </div>
           <div class="cart-payment-field" role="group" aria-label="Medio de pago">
             <span class="cart-payment-label"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Medio de pago</span>
@@ -764,6 +765,6 @@
   </div>
 
   <script src="js/config.js?v=18" defer></script>
-  <script src="js/script.js?v=20261218-delivery-agency" defer></script>
+  <script src="js/script.js?v=20261218-delivery-hint" defer></script>
 </body>
 </html>

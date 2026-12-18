@@ -10730,6 +10730,17 @@ html body #cart-modal.cart-modal .cart-delivery-field select option {
   background: #FFFFFF !important;
   color: #18181B !important;
 }
+html body #cart-modal.cart-modal .cart-delivery-address-hint {
+  display: block;
+  margin-top: 5px;
+  padding-left: 2px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: #6B6254;
+}
+html body #cart-modal.cart-modal .cart-delivery-address-hint[hidden] {
+  display: none !important;
+}
 html body #cart-modal.cart-modal .checkout-field input::placeholder,
 html body #cart-modal.cart-modal .checkout-field textarea::placeholder,
 html body #cart-modal.cart-modal .cart-delivery-address-field input::placeholder,
