@@ -2105,16 +2105,23 @@ body.cart-open footer * {
   #cart-modal input:-webkit-autofill,
   #cart-modal input:-webkit-autofill:hover,
   #cart-modal input:-webkit-autofill:focus,
-  #cart-modal input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px #18181C inset !important;
-    box-shadow: 0 0 0 1000px #18181C inset !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    caret-color: #F5B800 !important;
+  #cart-modal input:-webkit-autofill:active,
+  #cart-modal textarea:-webkit-autofill,
+  #cart-modal textarea:-webkit-autofill:hover,
+  #cart-modal textarea:-webkit-autofill:focus,
+  #cart-modal textarea:-webkit-autofill:active,
+  #cart-modal select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    background-color: #FFFFFF !important;
+    color: #18181B !important;
+    -webkit-text-fill-color: #18181B !important;
+    caret-color: #18181B !important;
     transition: background-color 5000s ease-in-out 0s;
   }
   .cart-delivery-field select option {
-    background: #18181C;
-    color: #FFFFFF;
+    background: #FFFFFF;
+    color: #18181B;
   }
   .cart-payment-pill {
     background: #18181C;

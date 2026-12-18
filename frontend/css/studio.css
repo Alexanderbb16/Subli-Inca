@@ -8157,16 +8157,23 @@ body.cart-open footer * {
   #cart-modal input:-webkit-autofill,
   #cart-modal input:-webkit-autofill:hover,
   #cart-modal input:-webkit-autofill:focus,
-  #cart-modal input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px #18181C inset !important;
-    box-shadow: 0 0 0 1000px #18181C inset !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    caret-color: #F5B800 !important;
+  #cart-modal input:-webkit-autofill:active,
+  #cart-modal textarea:-webkit-autofill,
+  #cart-modal textarea:-webkit-autofill:hover,
+  #cart-modal textarea:-webkit-autofill:focus,
+  #cart-modal textarea:-webkit-autofill:active,
+  #cart-modal select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    background-color: #FFFFFF !important;
+    color: #18181B !important;
+    -webkit-text-fill-color: #18181B !important;
+    caret-color: #18181B !important;
     transition: background-color 5000s ease-in-out 0s;
   }
   .cart-delivery-field select option {
-    background: #18181C;
-    color: #FFFFFF;
+    background: #FFFFFF;
+    color: #18181B;
   }
   .cart-payment-pill {
     background: #18181C;
@@ -10707,25 +10714,68 @@ html body #cart-modal.cart-modal .cart-payment-label {
   font-weight: 700 !important;
 }
 html body #cart-modal.cart-modal .checkout-field input,
+html body #cart-modal.cart-modal .checkout-field textarea,
 html body #cart-modal.cart-modal .cart-delivery-field select,
-html body #cart-modal.cart-modal .cart-delivery-address-field input {
+html body #cart-modal.cart-modal .cart-delivery-address-field input,
+html body #cart-modal.cart-modal .cart-delivery-address-field textarea {
   background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
   border: 1.5px solid #DFD6C3 !important;
-  color: #1A1712 !important;
-  -webkit-text-fill-color: #1A1712 !important;
+  color: #18181B !important;
+  -webkit-text-fill-color: #18181B !important;
+  caret-color: #18181B !important;
   border-radius: 12px !important;
 }
+html body #cart-modal.cart-modal .cart-delivery-field select option {
+  background: #FFFFFF !important;
+  color: #18181B !important;
+}
 html body #cart-modal.cart-modal .checkout-field input::placeholder,
-html body #cart-modal.cart-modal .cart-delivery-address-field input::placeholder {
+html body #cart-modal.cart-modal .checkout-field textarea::placeholder,
+html body #cart-modal.cart-modal .cart-delivery-address-field input::placeholder,
+html body #cart-modal.cart-modal .cart-delivery-address-field textarea::placeholder {
   color: #8E8475 !important;
   -webkit-text-fill-color: #8E8475 !important;
 }
 html body #cart-modal.cart-modal .checkout-field input:focus,
+html body #cart-modal.cart-modal .checkout-field textarea:focus,
 html body #cart-modal.cart-modal .cart-delivery-field select:focus,
-html body #cart-modal.cart-modal .cart-delivery-address-field input:focus {
+html body #cart-modal.cart-modal .cart-delivery-address-field input:focus,
+html body #cart-modal.cart-modal .cart-delivery-address-field textarea:focus {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #18181B !important;
+  -webkit-text-fill-color: #18181B !important;
   border-color: #C48E00 !important;
   box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.16) !important;
   outline: none !important;
+}
+html body #cart-modal.cart-modal input:-webkit-autofill,
+html body #cart-modal.cart-modal input:-webkit-autofill:hover,
+html body #cart-modal.cart-modal input:-webkit-autofill:active,
+html body #cart-modal.cart-modal textarea:-webkit-autofill,
+html body #cart-modal.cart-modal textarea:-webkit-autofill:hover,
+html body #cart-modal.cart-modal textarea:-webkit-autofill:active,
+html body #cart-modal.cart-modal select:-webkit-autofill,
+html body #cart-modal.cart-modal input:autofill,
+html body #cart-modal.cart-modal textarea:autofill {
+  -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+  box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+  background-color: #FFFFFF !important;
+  color: #18181B !important;
+  -webkit-text-fill-color: #18181B !important;
+  caret-color: #18181B !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+html body #cart-modal.cart-modal input:-webkit-autofill:focus,
+html body #cart-modal.cart-modal textarea:-webkit-autofill:focus,
+html body #cart-modal.cart-modal select:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset, 0 0 0 3px rgba(245, 184, 0, 0.16) !important;
+  box-shadow: 0 0 0 1000px #FFFFFF inset, 0 0 0 3px rgba(245, 184, 0, 0.16) !important;
+  background-color: #FFFFFF !important;
+  color: #18181B !important;
+  -webkit-text-fill-color: #18181B !important;
+  caret-color: #18181B !important;
 }
 html body #cart-modal.cart-modal .cart-payment-pill {
   background: #FFFFFF !important;
