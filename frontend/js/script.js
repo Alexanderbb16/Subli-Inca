@@ -1587,8 +1587,12 @@ function desplazarHaciaCatalogoCompleto(seccionCatalogo) {
     if (!seccionCatalogo) return;
     window.requestAnimationFrame(() => {
         const header = document.querySelector("header, .site-header, .navbar");
-        const headerOffset = header ? header.getBoundingClientRect().height + 12 : 84;
-        const targetTop = window.scrollY + seccionCatalogo.getBoundingClientRect().top - headerOffset;
+        const headerHeight = header ? header.getBoundingClientRect().height : 72;
+        const computedMargin = parseFloat(window.getComputedStyle(seccionCatalogo).scrollMarginTop) || 0;
+        const isMobile = window.matchMedia("(max-width: 768px)").matches;
+        const breathingRoom = isMobile ? 22 : 16;
+        const offset = Math.max(headerHeight + breathingRoom, computedMargin);
+        const targetTop = window.scrollY + seccionCatalogo.getBoundingClientRect().top - offset;
         window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
     });
 }
