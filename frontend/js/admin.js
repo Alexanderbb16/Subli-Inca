@@ -9068,10 +9068,9 @@ function renderNotificationPopover() {
                 createFooterBtn("Ver todos los pedidos →", "orders")
             );
         } else {
-            const status = document.createElement("span");
-            status.className = "notification-footer-status";
-            status.textContent = "Todo al día en pedidos e inventario";
-            notificationPopoverFooter.appendChild(status);
+            notificationPopoverFooter.append(
+                createFooterBtn("Ir a Pedidos →", "orders")
+            );
         }
     }
 }
