@@ -9549,53 +9549,53 @@ html body .products-grid .product-card .product-actions {
   gap: 6px !important;
 }
 
-/* 2) Insignia "Edición Navidad" flotando en la esquina superior izquierda */
-html body .product-card .product-image > .navidad-edition-badge {
+/* 2) Insignias de temporada ("Edición Navidad" / "Edición 2027") fijadas en esquina superior derecha */
+html body .product-card .product-image > .navidad-edition-badge,
+html body .product-card .product-image > .newyear-edition-badge {
   position: absolute !important;
   top: 8px !important;
-  left: 8px !important;
+  right: 8px !important;
+  left: auto !important;
   z-index: 3 !important;
   margin: 0 !important;
-  width: auto;
+  width: auto !important;
+  max-width: none !important;
   align-self: auto;
+  white-space: nowrap;
 }
 html body .navidad-theme-active .product-card .product-image > .navidad-edition-badge {
   display: inline-flex !important;
 }
-html body .product-card .product-image > .newyear-edition-badge {
-  position: absolute !important;
-  top: 8px !important;
-  left: 8px !important;
-  z-index: 3 !important;
-  margin: 0 !important;
-  width: auto;
-  align-self: auto;
-}
-html body .product-card .product-image > .newyear-edition-badge.is-top-right,
-html body .product-card .product-image > .navidad-edition-badge.is-top-right {
-  left: auto !important;
-  right: 8px !important;
-}
 html body .newyear-theme-active .product-card .product-image > .newyear-edition-badge {
   display: inline-flex !important;
 }
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   html body .product-card .product-image > .product-discount-badge {
     top: 6px !important;
     left: 6px !important;
-    padding: 3px 7px !important;
-    font-size: 10px !important;
-  }
-  html body .product-card .product-image > .newyear-edition-badge.is-top-right,
-  html body .product-card .product-image > .navidad-edition-badge.is-top-right {
-    top: 6px !important;
-    right: 6px !important;
     padding: 3px 6px !important;
     font-size: 9.5px !important;
-    max-width: calc(100% - 62px);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.15 !important;
+  }
+  html body .product-card .product-image > .navidad-edition-badge,
+  html body .product-card .product-image > .newyear-edition-badge {
+    top: 6px !important;
+    right: 6px !important;
+    left: auto !important;
+    padding: 3px 6px !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+    gap: 3px !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+  }
+}
+@media (max-width: 390px) {
+  html body .product-card .product-image > .navidad-edition-badge.is-top-right,
+  html body .product-card .product-image > .newyear-edition-badge.is-top-right {
+    top: 28px !important;
+    left: 6px !important;
+    right: auto !important;
   }
 }
 
