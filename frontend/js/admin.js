@@ -92,7 +92,7 @@ const state = {
     orders: initialERPData.orders,
     inventory: initialERPData.inventory,
     productRecipes: initialERPData.productRecipes,
-    designs: initialERPData.designs,
+    designs: [],
     expenses: initialERPData.expenses,
     movements: initialERPData.movements,
     settings: readSettings(),
@@ -219,7 +219,7 @@ function readERPData() {
                 orders: Array.isArray(parsed.orders) ? parsed.orders.map(normalizeOrder).filter(Boolean) : [],
                 inventory: normalizeInventory(parsed.inventory),
                 productRecipes: parsed.productRecipes && typeof parsed.productRecipes === "object" ? parsed.productRecipes : {},
-                designs: Array.isArray(parsed.designs) ? parsed.designs : [],
+                designs: [],
                 expenses: Array.isArray(parsed.expenses) ? parsed.expenses.map(normalizeExpense).filter(Boolean) : [],
                 movements: Array.isArray(parsed.movements) ? parsed.movements.map(normalizeMovement).filter(Boolean) : []
             };
@@ -878,25 +878,53 @@ function populateDesignCategoriesDatalist() {
     );
 }
 
+function isDesignImageAvailable(designOrUrl) {
+    const url = typeof designOrUrl === "string"
+        ? designOrUrl.trim()
+        : String(designOrUrl?.image || designOrUrl?.imagenUrl || "").trim();
+    if (!url) return false;
+    if (url === "assets/studio/regalo.svg" || url === "/assets/studio/regalo.svg") return false;
+    if (/^blob:/i.test(url)) return false;
+    return /^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(url);
+}
+
+function createDesignImageFallbackElement({ broken = false } = {}) {
+    const fallback = document.createElement("div");
+    fallback.className = "design-image-fallback";
+    const icon = document.createElement("i");
+    icon.className = "fa-regular fa-image";
+    icon.setAttribute("aria-hidden", "true");
+    const label = document.createElement("strong");
+    label.textContent = broken ? "Imagen no disponible" : "Sin imagen cargada";
+    const hint = document.createElement("small");
+    hint.textContent = "Usa \"Editar\" para subir una nueva imagen";
+    fallback.append(icon, label, hint);
+    return fallback;
+}
+
 function normalizeDesign(raw) {
     if (!raw || typeof raw !== "object") return null;
-    const name = String(raw.name || raw.titulo || "").trim().replace(/\s+/g, " ");
+    const name = String(raw.nombre || raw.name || raw.titulo || "").trim().replace(/\s+/g, " ");
     if (!name) return null;
-    const category = normalizeDesignCategory(raw.category || raw.categoria);
-    const rawStatus = String(raw.status || raw.estado || "").trim();
+    const category = normalizeDesignCategory(raw.categoria || raw.category);
+    const rawStatus = String(raw.estado || raw.status || "").trim();
     const status = DESIGN_STATUSES.includes(rawStatus) ? rawStatus : "En revisión";
-    const rawImage = String(raw.image || raw.imagen || "").trim();
-    let externalUrl = String(raw.externalUrl || "").trim();
-    let image = rawImage || "assets/studio/regalo.svg";
+    const rawImage = String(raw.imagenUrl ?? raw.image ?? raw.imagen ?? "").trim();
+    let externalUrl = String(raw.enlaceExterno ?? raw.externalUrl ?? "").trim();
+    let image = "";
 
-    if (/^https?:\/\//i.test(rawImage)) {
-        if (isDirectImageUrl(rawImage)) {
-            const converted = convertGoogleDriveImageUrl(rawImage);
-            if (converted !== rawImage && !externalUrl) externalUrl = rawImage;
-            image = converted;
-        } else {
-            if (!externalUrl) externalUrl = rawImage;
-            image = "assets/studio/regalo.svg";
+    if (rawImage && !/^blob:/i.test(rawImage) && rawImage !== "assets/studio/regalo.svg" && rawImage !== "/assets/studio/regalo.svg") {
+        if (/^https?:\/\//i.test(rawImage)) {
+            if (isDirectImageUrl(rawImage) || /res\.cloudinary\.com/i.test(rawImage)) {
+                const converted = convertGoogleDriveImageUrl(rawImage);
+                if (converted !== rawImage && !externalUrl) externalUrl = rawImage;
+                image = converted;
+            } else {
+                if (!externalUrl) externalUrl = rawImage;
+                image = "";
+            }
+        } else if (/^data:image\//i.test(rawImage)) {
+            image = rawImage;
         }
     }
     return {
@@ -904,25 +932,166 @@ function normalizeDesign(raw) {
         name,
         category,
         status,
-        productId: raw.productId == null ? "" : String(raw.productId),
-        productName: String(raw.productName || "").trim(),
+        productId: (raw.productoId ?? raw.productId) == null ? "" : String(raw.productoId ?? raw.productId),
+        productName: String(raw.productoNombre ?? raw.productName ?? "").trim(),
         image,
         externalUrl,
-        notes: String(raw.notes || "").trim(),
-        createdAt: String(raw.createdAt || new Date().toISOString())
+        notes: String(raw.notas ?? raw.notes ?? "").trim(),
+        createdAt: String(raw.fechaCreacion || raw.createdAt || new Date().toISOString())
     };
 }
 
-function compactDesignsForStorage(designs, maxDataUrlChars = 120000) {
-    return (Array.isArray(designs) ? designs : []).map(design => {
-        if (!design || typeof design !== "object") return design;
-        const isLargeDataUrl = typeof design.image === "string"
-            && design.image.startsWith("data:")
-            && design.image.length > maxDataUrlChars;
-        return isLargeDataUrl
-            ? { ...design, image: "assets/studio/regalo.svg", imageCompacted: true }
-            : design;
+function toApiDesign(design) {
+    const normalized = normalizeDesign(design);
+    if (!normalized) return null;
+    return {
+        id: normalized.id,
+        nombre: normalized.name,
+        categoria: normalized.category,
+        estado: normalized.status,
+        productoId: normalized.productId || "",
+        productoNombre: normalized.productName || "",
+        imagenUrl: normalized.image || "",
+        enlaceExterno: normalized.externalUrl || "",
+        notas: normalized.notes || "",
+        fechaCreacion: normalized.createdAt
+    };
+}
+
+function readLegacyLocalDesigns() {
+    try {
+        const raw = localStorage.getItem(ERP_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed?.designs) || !parsed.designs.length) return [];
+        return parsed.designs.map(normalizeDesign).filter(Boolean);
+    } catch {
+        return [];
+    }
+}
+
+function clearLegacyLocalDesigns() {
+    try {
+        const raw = localStorage.getItem(ERP_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && "designs" in parsed) {
+            delete parsed.designs;
+            localStorage.setItem(ERP_STORAGE_KEY, JSON.stringify(parsed));
+        }
+    } catch (error) {
+        console.warn("No se pudo limpiar la caché heredada de diseños.", error);
+    }
+}
+
+async function uploadDesignImage(file, { alreadyOptimized = false } = {}) {
+    const fileToUpload = alreadyOptimized ? file : await optimizarImagenAWebP(file, { maxWidth: 1200, quality: 0.9 });
+    const formData = new FormData();
+    formData.append("imagen", fileToUpload, fileToUpload.name || "diseno.jpg");
+    const response = await fetchAdmin("/api/disenos/imagen", {
+        method: "POST",
+        body: formData
     });
+    if (!response.ok) {
+        let serverMessage = "";
+        try {
+            const payload = await response.json();
+            serverMessage = payload?.message || "";
+        } catch {
+            // Ignora cuerpos de error sin JSON
+        }
+        throw new Error(serverMessage || `No se pudo subir la imagen del diseño (${response.status}).`);
+    }
+    const uploadedUrl = (await response.text()).trim();
+    if (!/^https?:\/\//i.test(uploadedUrl)) {
+        throw new Error("El servidor no devolvió una URL válida de Cloudinary.");
+    }
+    return uploadedUrl;
+}
+
+async function createDesignOnServer(design) {
+    const payload = toApiDesign(design);
+    const response = await fetchAdmin("/api/disenos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+        let serverMessage = "";
+        try {
+            const err = await response.json();
+            serverMessage = err?.message || "";
+        } catch {
+            // Ignora cuerpos de error sin JSON
+        }
+        throw new Error(serverMessage || `No se pudo guardar el diseño en el servidor (${response.status}).`);
+    }
+    return normalizeDesign(await response.json());
+}
+
+async function updateDesignOnServer(id, design) {
+    const payload = toApiDesign(design);
+    const response = await fetchAdmin(`/api/disenos/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+        let serverMessage = "";
+        try {
+            const err = await response.json();
+            serverMessage = err?.message || "";
+        } catch {
+            // Ignora cuerpos de error sin JSON
+        }
+        throw new Error(serverMessage || `No se pudo actualizar el diseño en el servidor (${response.status}).`);
+    }
+    return normalizeDesign(await response.json());
+}
+
+async function deleteDesignFromServer(id) {
+    const response = await fetchAdmin(`/api/disenos/${encodeURIComponent(id)}`, {
+        method: "DELETE"
+    });
+    if (response.status === 404) return true;
+    if (!response.ok) {
+        throw new Error(`No se pudo eliminar el diseño en el servidor (${response.status}).`);
+    }
+    return true;
+}
+
+async function loadDesigns() {
+    try {
+        const response = await fetchAdmin("/api/disenos", { cache: "no-store" });
+        if (!response.ok) throw new Error(`El backend respondió (${response.status}) al consultar diseños.`);
+        const records = await response.json();
+        if (!Array.isArray(records)) throw new TypeError("La API de diseños devolvió un formato inesperado.");
+
+        if (!records.length) {
+            const legacyDesigns = readLegacyLocalDesigns();
+            if (legacyDesigns.length) {
+                const migrated = [];
+                for (const legacy of legacyDesigns) {
+                    try {
+                        const saved = await createDesignOnServer(legacy);
+                        if (saved) migrated.push(saved);
+                    } catch (migrationError) {
+                        console.warn("No se pudo migrar un diseño heredado al servidor.", legacy?.name, migrationError);
+                    }
+                }
+                clearLegacyLocalDesigns();
+                state.designs = migrated;
+                renderDesigns();
+                return;
+            }
+        }
+
+        clearLegacyLocalDesigns();
+        state.designs = records.map(normalizeDesign).filter(Boolean);
+        renderDesigns();
+    } catch (error) {
+        console.error("No se pudieron cargar los diseños desde el backend.", error);
+    }
 }
 
 function persistERPData(nextData) {
@@ -930,7 +1099,6 @@ function persistERPData(nextData) {
         orders: nextData.orders || state.orders,
         inventory: nextData.inventory || state.inventory,
         productRecipes: nextData.productRecipes || state.productRecipes,
-        designs: nextData.designs || state.designs,
         expenses: nextData.expenses || state.expenses,
         movements: nextData.movements || state.movements
     };
@@ -939,24 +1107,17 @@ function persistERPData(nextData) {
     try {
         localStorage.setItem(ERP_STORAGE_KEY, JSON.stringify(localSnapshot));
     } catch (error) {
-        try {
-            const compactedSnapshot = {
-                ...localSnapshot,
-                designs: compactDesignsForStorage(localSnapshot.designs)
-            };
-            localStorage.setItem(ERP_STORAGE_KEY, JSON.stringify(compactedSnapshot));
-            console.warn("Almacenamiento local cerca del límite; se compactaron imágenes pesadas de diseños en caché local.");
-        } catch (fallbackError) {
-            console.error("No se pudieron guardar los datos ERP locales.", fallbackError || error);
-            alert("No se pudieron guardar los cambios del taller en este navegador. Revisa el almacenamiento disponible.");
-            return false;
-        }
+        console.error("No se pudieron guardar los datos ERP locales.", error);
+        alert("No se pudieron guardar los cambios del taller en este navegador. Revisa el almacenamiento disponible.");
+        return false;
     }
     state.orders = snapshot.orders.map(normalizeOrder).filter(Boolean);
     removeCancelledLegacySales(state.orders);
     state.inventory = normalizeInventory(snapshot.inventory);
     state.productRecipes = snapshot.productRecipes;
-    state.designs = (Array.isArray(snapshot.designs) ? snapshot.designs : []).map(normalizeDesign).filter(Boolean);
+    if (Array.isArray(nextData.designs)) {
+        state.designs = nextData.designs.map(normalizeDesign).filter(Boolean);
+    }
     state.expenses = (Array.isArray(snapshot.expenses) ? snapshot.expenses : []).map(normalizeExpense).filter(Boolean);
     state.movements = (Array.isArray(snapshot.movements) ? snapshot.movements : []).map(normalizeMovement).filter(Boolean);
     try {
@@ -1309,7 +1470,7 @@ async function loadProducts() {
         }
     }
     await loadOrders();
-    await Promise.all([loadInventory(), loadMovements(), loadExpenses()]);
+    await Promise.all([loadInventory(), loadMovements(), loadExpenses(), loadDesigns()]);
     await restoreCancelledOrderStock(true);
     renderAllViews();
     populateManualOrderProducts();
@@ -1332,6 +1493,9 @@ function setActiveView(viewName) {
     });
     closeMobileNavigation();
     renderActiveView();
+    if (state.view === "designs" && state.apiStatus !== "offline") {
+        loadDesigns();
+    }
 }
 
 function renderAllViews() {
@@ -2138,16 +2302,24 @@ function getDesignStatusCounts(designs = state.designs) {
     return counts;
 }
 
-function updateDesignStatus(id, nextStatus) {
+async function updateDesignStatus(id, nextStatus) {
     if (!DESIGN_STATUSES.includes(nextStatus)) return false;
-    const exists = state.designs.some(item => String(item.id) === String(id));
-    if (!exists) return false;
-    const nextDesigns = state.designs.map(item => String(item.id) === String(id)
-        ? { ...normalizeDesign(item), status: nextStatus }
-        : item);
-    if (!persistERPData({ designs: nextDesigns })) return false;
-    showAdminToast(`Estado del diseño actualizado a "${nextStatus}".`, "success", 3000);
-    return true;
+    const current = state.designs.find(item => String(item.id) === String(id));
+    if (!current) return false;
+    const previousStatus = current.status;
+    try {
+        const updated = await updateDesignOnServer(id, { ...normalizeDesign(current), status: nextStatus });
+        state.designs = state.designs.map(item => String(item.id) === String(id) ? (updated || { ...current, status: nextStatus }) : item);
+        renderDesigns();
+        showAdminToast(`Estado del diseño actualizado a "${nextStatus}".`, "success", 3000);
+        return true;
+    } catch (error) {
+        console.error("No se pudo actualizar el estado del diseño.", error);
+        state.designs = state.designs.map(item => String(item.id) === String(id) ? { ...current, status: previousStatus } : item);
+        renderDesigns();
+        showAdminToast(error.message || "No se pudo actualizar el estado del diseño en el servidor.", "error", 4000);
+        return false;
+    }
 }
 
 function renderDesigns() {
@@ -2216,9 +2388,19 @@ function renderDesigns() {
         preview.dataset.action = "view-design";
         preview.dataset.id = design.id;
         preview.setAttribute("aria-label", `Ver diseño ${design.name}`);
-        const image = document.createElement("img");
-        setImage(image, design.image, design.name);
-        preview.appendChild(image);
+        if (isDesignImageAvailable(design)) {
+            const image = document.createElement("img");
+            image.src = getProductImageUrl(design.image);
+            image.alt = design.name;
+            image.loading = "lazy";
+            image.decoding = "async";
+            image.addEventListener("error", () => {
+                preview.replaceChildren(createDesignImageFallbackElement({ broken: true }));
+            }, { once: true });
+            preview.appendChild(image);
+        } else {
+            preview.appendChild(createDesignImageFallbackElement({ broken: false }));
+        }
 
         const copy = document.createElement("div");
         copy.className = "design-card-copy";
@@ -6125,8 +6307,26 @@ function openDesignPreview(design) {
     if (!design) return;
     const normalized = normalizeDesign(design);
     if (!normalized) return;
-    const image = document.getElementById("design-preview-image");
-    setImage(image, normalized.image, normalized.name);
+    const artWrap = designPreviewModal?.querySelector(".design-preview-art");
+    const hasImage = isDesignImageAvailable(normalized);
+    if (artWrap) {
+        if (hasImage) {
+            const image = document.createElement("img");
+            image.id = "design-preview-image";
+            image.src = getProductImageUrl(normalized.image);
+            image.alt = normalized.name;
+            image.loading = "lazy";
+            image.decoding = "async";
+            image.addEventListener("error", () => {
+                artWrap.replaceChildren(createDesignImageFallbackElement({ broken: true }));
+                const dlBtn = document.getElementById("design-preview-download");
+                if (dlBtn) dlBtn.disabled = true;
+            }, { once: true });
+            artWrap.replaceChildren(image);
+        } else {
+            artWrap.replaceChildren(createDesignImageFallbackElement({ broken: false }));
+        }
+    }
     document.getElementById("design-preview-name").textContent = normalized.name;
     const statusEl = document.getElementById("design-preview-status");
     if (statusEl) statusEl.textContent = normalized.status;
@@ -6140,8 +6340,7 @@ function openDesignPreview(design) {
     const downloadBtn = document.getElementById("design-preview-download");
     if (downloadBtn) {
         downloadBtn.dataset.id = normalized.id;
-        const canDownload = Boolean(normalized.image && normalized.image !== "assets/studio/regalo.svg");
-        downloadBtn.disabled = !canDownload;
+        downloadBtn.disabled = !hasImage;
     }
     openModal(designPreviewModal, "#design-preview-use");
 }
@@ -6155,11 +6354,19 @@ function applySelectedDesignProduct() {
     updateManualOrderAmount();
 }
 
-function deleteDesign(id) {
+async function deleteDesign(id) {
     if (!window.confirm("¿Eliminar este diseño de la biblioteca?")) return;
-    if (persistERPData({ designs: state.designs.filter(item => String(item.id) !== String(id)) })
-        && designPreviewModal.classList.contains("is-open")) {
-        closeModal(designPreviewModal);
+    try {
+        await deleteDesignFromServer(id);
+        state.designs = state.designs.filter(item => String(item.id) !== String(id));
+        if (designPreviewModal.classList.contains("is-open")) {
+            closeModal(designPreviewModal);
+        }
+        renderAllViews();
+        showAdminToast("Diseño eliminado de la biblioteca.", "success", 3000);
+    } catch (error) {
+        console.error("No se pudo eliminar el diseño.", error);
+        showAdminToast(error.message || "No se pudo eliminar el diseño en el servidor.", "error", 4000);
     }
 }
 
@@ -6187,7 +6394,7 @@ const IMAGE_UPLOAD_PREVIEW_CONFIG = {
         nameId: "design-image-preview-name",
         statsId: "design-image-stats",
         messageId: "design-form-message",
-        allowSvg: true
+        allowSvg: false
     }
 };
 const imageUploadPreviewState = {
@@ -7639,10 +7846,12 @@ function openDesignForm(existingDesign = null) {
         document.getElementById("design-product").value = d.productId || "";
         document.getElementById("design-notes").value = d.notes || "";
         if (urlInput) {
-            urlInput.value = d.externalUrl || (d.image && !d.image.startsWith("data:") && d.image !== "assets/studio/regalo.svg" ? d.image : "");
+            urlInput.value = d.externalUrl || (isDesignImageAvailable(d) && !d.image.startsWith("data:") ? d.image : "");
         }
-        if (d.image && d.image !== "assets/studio/regalo.svg") {
-            showExistingUploadPreview("design", d.image, "Arte actual", "Puedes subir otra imagen o cambiar la URL");
+        if (isDesignImageAvailable(d)) {
+            showExistingUploadPreview("design", d.image, "Arte actual", "Puedes subir otra imagen para reemplazarla");
+        } else {
+            document.getElementById("design-form-message").textContent = "Este diseño no tiene imagen guardada o se perdió. Sube un archivo para guardarla en Cloudinary.";
         }
     } else {
         if (idInput) idInput.value = "";
@@ -7692,10 +7901,16 @@ async function readResizedImage(file) {
 async function submitDesign(event) {
     event.preventDefault();
     const message = document.getElementById("design-form-message");
+    const submitBtn = document.getElementById("design-submit-btn");
     message.textContent = "";
+    const editingId = document.getElementById("design-id")?.value || "";
+    const existing = editingId ? state.designs.find(item => String(item.id) === String(editingId)) : null;
+    const defaultBtnLabel = existing ? "Guardar cambios" : "Guardar diseño";
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Guardando...";
+    }
     try {
-        const editingId = document.getElementById("design-id")?.value || "";
-        const existing = editingId ? state.designs.find(item => String(item.id) === String(editingId)) : null;
         const name = document.getElementById("design-name").value.trim().replace(/\s+/g, " ");
         if (!name) {
             message.textContent = "Ingresa un nombre válido para el diseño.";
@@ -7705,24 +7920,23 @@ async function submitDesign(event) {
         const status = document.getElementById("design-status")?.value || existing?.status || "En revisión";
         const file = document.getElementById("design-image").files[0];
         const rawExternalUrl = document.getElementById("design-image-url")?.value.trim() || "";
-        let image = existing?.image || "";
+        let image = existing && isDesignImageAvailable(existing) ? existing.image : "";
         let externalUrl = rawExternalUrl || existing?.externalUrl || "";
         if (file) {
+            if (submitBtn) submitBtn.textContent = "Subiendo imagen...";
             const optimizedFile = await getOptimizedInputFile("design", file);
-            image = await fileToDataUrl(optimizedFile);
+            image = await uploadDesignImage(optimizedFile, { alreadyOptimized: true });
         } else if (rawExternalUrl) {
-            if (isDirectImageUrl(rawExternalUrl)) {
+            if (isDirectImageUrl(rawExternalUrl) || /res\.cloudinary\.com/i.test(rawExternalUrl)) {
                 image = convertGoogleDriveImageUrl(rawExternalUrl);
             } else {
                 externalUrl = rawExternalUrl;
-                if (!image || /^https?:\/\//i.test(image)) image = "assets/studio/regalo.svg";
             }
         }
-        if (!image) image = "assets/studio/regalo.svg";
 
         const product = state.products.find(item => String(item.id) === document.getElementById("design-product").value);
-        const design = normalizeDesign({
-            id: existing ? existing.id : createOrderId(),
+        const designPayload = {
+            id: existing ? existing.id : undefined,
             name,
             category,
             status,
@@ -7732,17 +7946,30 @@ async function submitDesign(event) {
             externalUrl,
             notes: document.getElementById("design-notes").value.trim(),
             createdAt: existing?.createdAt || new Date().toISOString()
-        });
-        const nextDesigns = existing
-            ? state.designs.map(item => String(item.id) === String(existing.id) ? design : item)
-            : [design, ...state.designs];
-        if (!persistERPData({ designs: nextDesigns })) return;
+        };
+
+        if (submitBtn) submitBtn.textContent = "Guardando...";
+        const saved = existing
+            ? await updateDesignOnServer(existing.id, designPayload)
+            : await createDesignOnServer(designPayload);
+
+        if (existing) {
+            state.designs = state.designs.map(item => String(item.id) === String(existing.id) ? saved : item);
+        } else {
+            state.designs = [saved, ...state.designs];
+        }
+        renderAllViews();
         clearUploadPreview("design");
         closeModal(designModal);
         designForm.reset();
-        showAdminToast(existing ? "Diseño actualizado correctamente." : "Diseño guardado en la biblioteca.", "success", 3000);
+        showAdminToast(existing ? "Diseño actualizado correctamente." : "Diseño guardado en la nube.", "success", 3000);
     } catch (error) {
         message.textContent = error.message || "No se pudo guardar el diseño.";
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = defaultBtnLabel;
+        }
     }
 }
 
@@ -8010,7 +8237,19 @@ async function restoreBackup(event) {
                 syncInventoryItemsToServer(state.inventory, { silent: true }),
                 syncMovementsToServer(state.movements, { silent: true }),
                 syncExpensesBatchToServer(state.expenses, { silent: true }),
-                syncWorkshopConfigToServer(state.settings)
+                syncWorkshopConfigToServer(state.settings),
+                (async () => {
+                    if (Array.isArray(backup.designs) && backup.designs.length) {
+                        for (const design of backup.designs.map(normalizeDesign).filter(Boolean)) {
+                            try {
+                                await createDesignOnServer(design);
+                            } catch {
+                                // Ignora duplicados o errores individuales al restaurar respaldo
+                            }
+                        }
+                        await loadDesigns();
+                    }
+                })()
             ]);
             message.textContent = "Respaldo restaurado correctamente.";
             if (typeof showAdminToast === "function") {
@@ -8264,10 +8503,10 @@ document.addEventListener("click", event => {
             }
         } else if (actionName === "download-design") {
             const target = state.designs.find(item => String(item.id) === String(id));
-            if (target?.image && target.image !== "assets/studio/regalo.svg") {
+            if (target && isDesignImageAvailable(target)) {
                 const safeName = target.name.replace(/[^a-zA-Z0-9_-]+/g, "_") || "arte";
-                const extMatch = /^data:image\/([a-z0-9+.-]+);/i.exec(target.image);
-                const ext = extMatch ? (extMatch[1] === "jpeg" ? "jpg" : extMatch[1].split("+")[0]) : "png";
+                const extMatch = /^data:image\/([a-z0-9+.-]+);/i.exec(target.image) || /\.([a-z0-9]{3,4})(?:[?#]|$)/i.exec(target.image);
+                const ext = extMatch ? (extMatch[1].toLowerCase() === "jpeg" ? "jpg" : extMatch[1].split("+")[0].toLowerCase()) : "png";
                 downloadReferenceImage(target.image, `diseno-${safeName}.${ext}`);
             }
         } else if (actionName === "use-design") {
@@ -9125,7 +9364,6 @@ window.addEventListener("storage", event => {
         state.orders = data.orders;
         state.inventory = data.inventory;
         state.productRecipes = data.productRecipes;
-        state.designs = data.designs;
         state.expenses = data.expenses;
         state.movements = data.movements;
     } else if (event.key === ORDER_STORAGE_KEY && !localStorage.getItem(ERP_STORAGE_KEY)) {
