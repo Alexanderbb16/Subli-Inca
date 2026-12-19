@@ -9168,7 +9168,10 @@ function renderGlobalSearchResults(queryValue) {
             btn.append(strong, small);
             btn.addEventListener("click", () => {
                 onPick(item);
+                if (globalSearch) globalSearch.value = "";
+                syncGlobalSearchClearButton();
                 panel.hidden = true;
+                panel.replaceChildren();
             });
             group.appendChild(btn);
         });
