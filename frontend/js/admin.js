@@ -579,7 +579,7 @@ function syncOrderToServer(order, { silent = false } = {}) {
     return saveOrderToServer(order).catch(error => {
         console.error(`No se pudo sincronizar el pedido ${order.code} con MySQL.`, error);
         if (!silent) {
-            alert(`No se pudo sincronizar el pedido #${order.code} con MySQL. El cambio quedó guardado en este navegador; verifica la conexión y vuelve a intentarlo.`);
+            alert(`No se pudo sincronizar el pedido #${order.code} con el servidor. El cambio quedó guardado en este navegador; verifica la conexión y vuelve a intentarlo.`);
         }
         return null;
     });
@@ -599,7 +599,7 @@ async function syncInventoryItemsToServer(items, { silent = false } = {}) {
     } catch (error) {
         console.error("No se pudo sincronizar el inventario con MySQL.", error);
         if (!silent) {
-            alert("No se pudo sincronizar el inventario con MySQL. El cambio quedó guardado en este navegador; verifica la conexión.");
+            alert("No se pudo sincronizar el inventario con el servidor. El cambio quedó guardado en este navegador; verifica la conexión.");
         }
         return null;
     }
@@ -617,7 +617,7 @@ async function saveInventoryItemToServer(item, { silent = false } = {}) {
     } catch (error) {
         console.error(`No se pudo guardar el insumo ${item.id} en MySQL.`, error);
         if (!silent) {
-            alert(`No se pudo sincronizar el insumo "${item.name}" con MySQL. El cambio quedó guardado en este navegador.`);
+            alert(`No se pudo sincronizar el insumo "${item.name}" con el servidor. El cambio quedó guardado en este navegador.`);
         }
         return null;
     }
@@ -674,7 +674,7 @@ async function syncMovementsToServer(movements, { silent = false } = {}) {
     } catch (error) {
         console.error("No se pudieron sincronizar los movimientos de inventario con MySQL.", error);
         if (!silent) {
-            alert("No se pudieron sincronizar los movimientos de inventario con MySQL.");
+            alert("No se pudieron sincronizar los movimientos de inventario con el servidor.");
         }
         return null;
     }
@@ -730,7 +730,7 @@ async function saveExpenseToServer(expense) {
         return normalizeApiExpense(await response.json());
     } catch (error) {
         console.error("No se pudo sincronizar el gasto con MySQL.", error);
-        alert("No se pudo sincronizar el gasto con MySQL. El cambio quedó guardado en este navegador.");
+        alert("No se pudo sincronizar el gasto con el servidor. El cambio quedó guardado en este navegador.");
         return null;
     }
 }
@@ -749,7 +749,7 @@ async function syncExpensesBatchToServer(expenses, { silent = false } = {}) {
     } catch (error) {
         console.error("No se pudieron sincronizar los gastos con MySQL.", error);
         if (!silent) {
-            alert("No se pudieron sincronizar los gastos con MySQL.");
+            alert("No se pudieron sincronizar los gastos con el servidor.");
         }
         return null;
     }
@@ -766,7 +766,7 @@ async function deleteExpenseFromServer(id, { silent = false } = {}) {
     } catch (error) {
         console.error(`No se pudo eliminar el gasto ${id} en MySQL.`, error);
         if (!silent) {
-            alert("No se pudo eliminar el gasto en MySQL. Verifica la conexión y vuelve a intentarlo.");
+            alert("No se pudo eliminar el gasto en el servidor. Verifica la conexión y vuelve a intentarlo.");
         }
         return false;
     }
@@ -1004,7 +1004,7 @@ async function uploadDesignImage(file, { alreadyOptimized = false } = {}) {
     }
     const uploadedUrl = (await response.text()).trim();
     if (!/^https?:\/\//i.test(uploadedUrl)) {
-        throw new Error("El servidor no devolvió una URL válida de Cloudinary.");
+        throw new Error("El servidor no devolvió una URL válida para la imagen.");
     }
     return uploadedUrl;
 }
@@ -7864,7 +7864,7 @@ function openDesignForm(existingDesign = null) {
         if (isDesignImageAvailable(d)) {
             showExistingUploadPreview("design", d.image, "Arte actual", "Puedes subir otra imagen para reemplazarla");
         } else {
-            document.getElementById("design-form-message").textContent = "Este diseño no tiene imagen guardada o se perdió. Sube un archivo para guardarla en Cloudinary.";
+            document.getElementById("design-form-message").textContent = "Este diseño no tiene imagen guardada o se perdió. Sube un archivo para guardarla en la nube.";
         }
     } else {
         if (idInput) idInput.value = "";
