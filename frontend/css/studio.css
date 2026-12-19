@@ -2053,6 +2053,32 @@ body.mug-is-dragging * {
   color:var(--muted);
   text-align:center
 }
+.catalog-loading-note {
+  grid-column:1/-1;
+  margin:0 0 6px;
+  text-align:center;
+  font-size:.92rem;
+  font-weight:600;
+  color:var(--muted)
+}
+.catalog-error-state {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px
+}
+.catalog-error-title {
+  font-size:1.05rem;
+  font-weight:700;
+  color:var(--ink,#18181b)
+}
+.catalog-error-desc {
+  margin:0;
+  max-width:460px;
+  font-size:.92rem;
+  line-height:1.5;
+  color:var(--muted)
+}
 .catalog-full {
   display:none;
   padding-top:34px

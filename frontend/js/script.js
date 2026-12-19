@@ -3,7 +3,10 @@ const catalogoContainer = document.getElementById("catalogo-container");
 let productosDisponibles = [];
 let productosCatalogoCargado = false;
 let productosCatalogoError = false;
-const AVISO_API_NO_DISPONIBLE = "No se pudo conectar con SUBLI-INCA. Inicia Spring Boot en http://localhost:8080 y abre el frontend con Live Server en http://localhost:5500 (no con file://); verifica también el origen permitido por CORS.";
+const CATALOGO_MENSAJE_CARGANDO = "Cargando nuestro catálogo…";
+const CATALOGO_ERROR_TITULO = "No pudimos cargar los productos en este momento";
+const CATALOGO_ERROR_DESCRIPCION = "Estamos teniendo una pequeña demora de conexión. Por favor, intenta nuevamente en unos segundos.";
+let catalogoCargaEnCurso = false;
 let buscando = false;
 
 const IMAGEN_PLACEHOLDER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
@@ -100,9 +103,18 @@ function observarElemento(elemento) {
     revealObserver.observe(elemento);
 }
 
-function mostrarSkeletons(contenedor, cantidad = 3) {
+function mostrarSkeletons(contenedor, cantidad = 3, mostrarTextoCarga = false) {
     if (!contenedor) return;
     contenedor.setAttribute("aria-busy", "true");
+    const elementos = [];
+    if (mostrarTextoCarga) {
+        const avisoCarga = document.createElement("p");
+        avisoCarga.className = "catalog-loading-note";
+        avisoCarga.setAttribute("role", "status");
+        avisoCarga.setAttribute("aria-live", "polite");
+        avisoCarga.textContent = CATALOGO_MENSAJE_CARGANDO;
+        elementos.push(avisoCarga);
+    }
     const tarjetas = Array.from({ length: cantidad }, () => {
         const tarjeta = document.createElement("article");
         tarjeta.className = "skeleton-card";
@@ -122,7 +134,7 @@ function mostrarSkeletons(contenedor, cantidad = 3) {
         tarjeta.appendChild(contenido);
         return tarjeta;
     });
-    contenedor.replaceChildren(...tarjetas);
+    contenedor.replaceChildren(...elementos, ...tarjetas);
 }
 
 function limpiarContenedor(contenedor) {
@@ -134,9 +146,29 @@ function limpiarContenedor(contenedor) {
 function mostrarAvisoApi(contenedor) {
     if (!contenedor) return;
     limpiarContenedor(contenedor);
-    const aviso = document.createElement("p");
-    aviso.className = "no-products";
-    aviso.textContent = AVISO_API_NO_DISPONIBLE;
+    const aviso = document.createElement("div");
+    aviso.className = "no-products catalog-error-state";
+    aviso.setAttribute("role", "alert");
+
+    const titulo = document.createElement("strong");
+    titulo.className = "catalog-error-title";
+    titulo.textContent = CATALOGO_ERROR_TITULO;
+
+    const descripcion = document.createElement("p");
+    descripcion.className = "catalog-error-desc";
+    descripcion.textContent = CATALOGO_ERROR_DESCRIPCION;
+
+    const btnReintentar = document.createElement("button");
+    btnReintentar.type = "button";
+    btnReintentar.className = "no-products-cta";
+    btnReintentar.textContent = "Reintentar";
+    btnReintentar.addEventListener("click", () => {
+        if (typeof cargarCatalogoProductos === "function") {
+            cargarCatalogoProductos();
+        }
+    });
+
+    aviso.append(titulo, descripcion, btnReintentar);
     contenedor.appendChild(aviso);
 }
 
@@ -1908,8 +1940,8 @@ if (comparison && comparisonRange) {
     window.setTimeout(() => comparison.classList.add("is-ready"), 80);
 }
 
-mostrarSkeletons(contenedorProductos, 3);
-mostrarSkeletons(catalogoContainer, 6);
+mostrarSkeletons(contenedorProductos, 3, true);
+mostrarSkeletons(catalogoContainer, 6, true);
 
 document.addEventListener("pointermove", event => {
     if (prefersReducedMotion || event.pointerType !== "mouse") return;
@@ -1930,126 +1962,123 @@ document.addEventListener("pointerout", event => {
     }
 });
 
-fetch(`${window.SUBLI_API_URL}/productos`, {
-    method: "GET",
-    headers: {
-        "Accept": "application/json"
-    }
-})
-    .then(response => {
+function cargarCatalogoProductos() {
+    if (catalogoCargaEnCurso) return;
+    catalogoCargaEnCurso = true;
+    productosCatalogoCargado = false;
+    productosCatalogoError = false;
+    mostrarSkeletons(contenedorProductos, 3, true);
+    mostrarSkeletons(catalogoContainer, 6, true);
 
-        if (!response.ok) {
-            throw new Error("No se pudieron obtener los productos");
-        }
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 15000) : null;
 
-        return response.json();
+    fetch(`${window.SUBLI_API_URL}/productos`, {
+        method: "GET",
+        headers: {
+            "Accept": "application/json"
+        },
+        signal: controller ? controller.signal : undefined
     })
-    .then(productos => {
-
-        productosDisponibles = (Array.isArray(productos) ? productos : []).map(producto => {
-            const cat = String(producto?.categoria || "").trim();
-            if (cat.toLowerCase() === "termos" || cat.toLowerCase() === "termo") {
-                return { ...producto, categoria: "Tomatodos" };
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status} al obtener productos`);
             }
-            return producto;
-        });
-        productosCatalogoCargado = true;
-        productosCatalogoError = false;
-        renderizarFavoritos();
-        mostrarCarrito();
-        actualizarFiltrosCategoriasAdicionales(productosDisponibles);
+            return response.json();
+        })
+        .then(productos => {
+            productosDisponibles = (Array.isArray(productos) ? productos : []).map(producto => {
+                const cat = String(producto?.categoria || "").trim();
+                if (cat.toLowerCase() === "termos" || cat.toLowerCase() === "termo") {
+                    return { ...producto, categoria: "Tomatodos" };
+                }
+                return producto;
+            });
+            productosCatalogoCargado = true;
+            productosCatalogoError = false;
+            renderizarFavoritos();
+            mostrarCarrito();
+            actualizarFiltrosCategoriasAdicionales(productosDisponibles);
 
-        limpiarContenedor(contenedorProductos);
+            limpiarContenedor(contenedorProductos);
 
-        if (!buscando) {
-        const seccionDestacados = document.getElementById("productos");
-        const productosActivos = productosDisponibles.filter(producto => producto.activo === true);
-        const productosDestacados = productosActivos.filter(producto =>
-            producto.destacado === true || producto.destacado === 1 || producto.destacado === "true"
-        );
-        if (seccionDestacados) {
-            seccionDestacados.hidden = productosDestacados.length === 0;
-        }
-        if (productosDestacados.length === 0) {
-            document.getElementById("catalogo-completo")?.classList.add("is-visible");
-        }
-        productosDestacados.forEach(producto => {
-
-            const tarjeta = document.createElement("article");
-
-            tarjeta.classList.add("product-card");
-
-            tarjeta.innerHTML = `
+            if (!buscando) {
+                const seccionDestacados = document.getElementById("productos");
+                const productosActivos = productosDisponibles.filter(producto => producto.activo === true);
+                const productosDestacados = productosActivos.filter(producto =>
+                    producto.destacado === true || producto.destacado === 1 || producto.destacado === "true"
+                );
+                if (seccionDestacados) {
+                    seccionDestacados.hidden = productosDestacados.length === 0;
+                }
+                if (productosDestacados.length === 0) {
+                    document.getElementById("catalogo-completo")?.classList.add("is-visible");
+                }
+                productosDestacados.forEach(producto => {
+                    const tarjeta = document.createElement("article");
+                    tarjeta.classList.add("product-card");
+                    tarjeta.innerHTML = `
                 <div class="product-image">
-
-                    <img 
+                    <img
                         src=""
                         alt="${window.escapeHTML(producto.nombre)}"
                     >
-
                 </div>
-
                 <div class="product-info">
-
                     <h3>${window.escapeHTML(producto.nombre)}</h3>
-
                     <p>${window.escapeHTML(producto.descripcion)}</p>
-
                     <span class="product-price">
                         S/ ${window.escapeHTML(producto.precio.toFixed(2))}
                     </span>
-
                     <a href="#" class="product-button" data-id="${window.escapeHTML(producto.id)}">
-    Ver producto
-</a>
-
+                        Ver producto
+                    </a>
                 </div>
             `;
+                    contenedorProductos.appendChild(tarjeta);
+                    prepararTarjetaProducto(tarjeta, producto);
+                });
 
-            contenedorProductos.appendChild(tarjeta);
-            prepararTarjetaProducto(tarjeta, producto);
+                const categoriaPendiente = categoriaPendienteDock;
+                const categoriaInicialCatalogo = categoriaPendiente || obtenerCategoriaInicialCatalogo(productosDisponibles);
+                categoriaPendienteDock = null;
+                document.querySelectorAll(".catalog-filter").forEach(boton => {
+                    boton.classList.toggle("active", normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaInicialCatalogo));
+                });
+                document.querySelectorAll(".category-card[data-categoria]").forEach(boton => {
+                    const activa = Boolean(categoriaPendiente) && normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaPendiente);
+                    boton.classList.toggle("is-active", activa);
+                    boton.setAttribute("aria-pressed", String(activa));
+                });
+                if (soloOfertas) {
+                    renderizarOfertasEnCatalogo();
+                } else {
+                    renderizarBarraSubcategorias(categoriaInicialCatalogo);
+                    renderizarProductosFiltradosEnCatalogo(productosDisponibles, categoriaInicialCatalogo, "Todos");
+                }
+                if (buscador && document.activeElement === buscador && buscador.value.trim()) {
+                    renderizarLiveSearch(buscador.value);
+                }
+            }
+        })
+        .catch(error => {
+            console.error("Error al cargar el catálogo de productos:", error);
+            mostrarAvisoApi(contenedorProductos);
+            mostrarAvisoApi(catalogoContainer);
+            productosCatalogoCargado = true;
+            productosCatalogoError = true;
+            renderizarFavoritos();
+            if (buscador && document.activeElement === buscador && buscador.value.trim()) {
+                renderizarLiveSearch(buscador.value);
+            }
+        })
+        .finally(() => {
+            if (timeoutId !== null) window.clearTimeout(timeoutId);
+            catalogoCargaEnCurso = false;
         });
-
-        const categoriaPendiente = categoriaPendienteDock;
-        const categoriaInicialCatalogo = categoriaPendiente || obtenerCategoriaInicialCatalogo(productosDisponibles);
-        categoriaPendienteDock = null;
-        document.querySelectorAll(".catalog-filter").forEach(boton => {
-            boton.classList.toggle("active", normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaInicialCatalogo));
-        });
-        document.querySelectorAll(".category-card[data-categoria]").forEach(boton => {
-            const activa = Boolean(categoriaPendiente) && normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaPendiente);
-            boton.classList.toggle("is-active", activa);
-            boton.setAttribute("aria-pressed", String(activa));
-        });
-        if (soloOfertas) {
-            renderizarOfertasEnCatalogo();
-        } else {
-            renderizarBarraSubcategorias(categoriaInicialCatalogo);
-            renderizarProductosFiltradosEnCatalogo(productosDisponibles, categoriaInicialCatalogo, "Todos");
-        }
-        if (buscador && document.activeElement === buscador && buscador.value.trim()) {
-            renderizarLiveSearch(buscador.value);
-        }
 }
-    })
 
-    
-
-    .catch(error => {
-
-    console.error(error);
-
-
-    mostrarAvisoApi(contenedorProductos);
-    mostrarAvisoApi(catalogoContainer);
-    productosCatalogoCargado = true;
-    productosCatalogoError = true;
-    renderizarFavoritos();
-    if (buscador && document.activeElement === buscador && buscador.value.trim()) {
-        renderizarLiveSearch(buscador.value);
-    }
-
-});
+cargarCatalogoProductos();
 
 
     // =====================================================
@@ -3767,7 +3796,7 @@ async function abrirVistaProducto(idProducto, elementoOrigen) {
         window.dispatchEvent(new CustomEvent("subli:qv-change"));
     } catch (error) {
         console.error("No se pudo abrir la Vista Rápida del producto.", error);
-        alert("No se pudo abrir la vista rápida. Revisa la consola para ver el error.");
+        alert("No pudimos abrir el detalle del producto en este momento. Por favor, intenta nuevamente.");
     }
 }
 
@@ -4005,7 +4034,7 @@ function renderizarLiveSearch(consultaRaw) {
         const titulo = document.createElement("strong");
         titulo.textContent = "Buscando productos…";
         const detalle = document.createElement("span");
-        detalle.textContent = "Cargando catálogo de SUBLI-INCA";
+        detalle.textContent = CATALOGO_MENSAJE_CARGANDO;
         cargando.append(titulo, detalle);
         liveSearchDropdown.appendChild(cargando);
         return;
@@ -4015,10 +4044,15 @@ function renderizarLiveSearch(consultaRaw) {
         const errorBox = document.createElement("div");
         errorBox.className = "live-search-empty";
         const titulo = document.createElement("strong");
-        titulo.textContent = "Catálogo temporalmente sin conexión";
+        titulo.textContent = CATALOGO_ERROR_TITULO;
         const detalle = document.createElement("span");
-        detalle.textContent = "Inicia el servidor backend para buscar productos en vivo.";
-        errorBox.append(titulo, detalle);
+        detalle.textContent = CATALOGO_ERROR_DESCRIPCION;
+        const btnReintentar = document.createElement("button");
+        btnReintentar.type = "button";
+        btnReintentar.className = "no-products-cta";
+        btnReintentar.textContent = "Reintentar";
+        btnReintentar.addEventListener("click", () => cargarCatalogoProductos());
+        errorBox.append(titulo, detalle, btnReintentar);
         liveSearchDropdown.appendChild(errorBox);
         return;
     }
@@ -5049,12 +5083,10 @@ btnFinalizarPedido?.addEventListener("click", async function (event) {
             error
         });
         const detalleUsuario = error?.name === "AbortError"
-            ? "El servidor tardó demasiado en responder."
+            ? "Estamos teniendo una pequeña demora de conexión."
             : error?.backendMessage
                 ? error.backendMessage
-                : error?.status
-                    ? `Error del servidor (HTTP ${error.status}).`
-                    : "No se pudo conectar con el servidor.";
+                : "No pudimos registrar tu pedido en este momento.";
         const mensajeError = `${detalleUsuario} Tus productos siguen en el carrito; verifica tus datos e inténtalo nuevamente.`;
         if (checkoutStatusBanner) {
             checkoutStatusBanner.className = "checkout-status-banner is-warning";
@@ -5878,7 +5910,7 @@ document.addEventListener("click", event => {
                 mostrarConstanciaReclamacion(data);
             } catch (err) {
                 if (errorBox) {
-                    errorBox.textContent = err?.message || "Ocurrió un error al conectar con el servidor.";
+                    errorBox.textContent = err?.message || "Estamos teniendo una pequeña demora de conexión. Por favor, intenta nuevamente en unos segundos.";
                     errorBox.hidden = false;
                 }
                 if (submitBtn) {
