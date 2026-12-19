@@ -1539,7 +1539,7 @@ function activarVistaOfertas({ scroll = false } = {}) {
         actualizarAmbientacionOfertas(true);
         document.querySelectorAll(".catalog-filter").forEach(boton => boton.classList.remove("active"));
         document.querySelector(".catalog-filter[data-offers-filter='true']")?.classList.add("active");
-        desplazarBarraCategoriasAlActivo({ delayMs: scroll ? 380 : 0, useScrollIntoView: true });
+        desplazarBarraCategoriasAlActivo({ delayMs: 0 });
         if (subcategoryFiltersContainer) subcategoryFiltersContainer.hidden = true;
         if (offersActiveBar) offersActiveBar.hidden = true;
         mostrarSkeletons(catalogoContainer, 6);
@@ -1553,19 +1553,27 @@ document.getElementById("btn-ofertas-ver-todo")?.addEventListener("click", desac
 document.getElementById("btn-navidad-ver-todo")?.addEventListener("click", mostrarCatalogoGeneralPaginado);
 document.getElementById("btn-newyear-ver-todo")?.addEventListener("click", mostrarCatalogoGeneralPaginado);
 
-function desplazarBarraCategoriasAlActivo({ delayMs = 0, useScrollIntoView = true } = {}) {
+function centrarElementoHorizontalEnContenedor(container, targetEl) {
+    if (!container || !targetEl || container.scrollWidth <= container.clientWidth) return;
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = targetEl.getBoundingClientRect();
+    const targetLeft = container.scrollLeft
+        + (targetRect.left - containerRect.left)
+        - (container.clientWidth / 2)
+        + (targetRect.width / 2);
+    const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+    const clampedLeft = Math.min(maxScroll, Math.max(0, targetLeft));
+    container.scrollTo({ left: clampedLeft, behavior: "smooth" });
+}
+
+function desplazarBarraCategoriasAlActivo({ delayMs = 0 } = {}) {
     const ejecutar = () => {
         const container = document.querySelector("#catalogo-completo .catalog-filters")
             || document.querySelector(".catalog-filters");
         const activeBtn = container?.querySelector(".catalog-filter.active");
         if (!container || !activeBtn) return;
         window.requestAnimationFrame(() => {
-            if (useScrollIntoView) {
-                activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-            } else if (container.scrollWidth > container.clientWidth) {
-                const targetLeft = activeBtn.offsetLeft - (container.clientWidth - activeBtn.offsetWidth) / 2;
-                container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
-            }
+            centrarElementoHorizontalEnContenedor(container, activeBtn);
         });
     };
     if (delayMs > 0) {
@@ -1573,6 +1581,16 @@ function desplazarBarraCategoriasAlActivo({ delayMs = 0, useScrollIntoView = tru
     } else {
         ejecutar();
     }
+}
+
+function desplazarHaciaCatalogoCompleto(seccionCatalogo) {
+    if (!seccionCatalogo) return;
+    window.requestAnimationFrame(() => {
+        const header = document.querySelector("header, .site-header, .navbar");
+        const headerOffset = header ? header.getBoundingClientRect().height + 12 : 84;
+        const targetTop = window.scrollY + seccionCatalogo.getBoundingClientRect().top - headerOffset;
+        window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    });
 }
 
 function seleccionarCategoriaDesdeDock(categoriaSeleccionada, { scroll = true } = {}) {
@@ -1604,12 +1622,9 @@ function seleccionarCategoriaDesdeDock(categoriaSeleccionada, { scroll = true } 
         mostrarSkeletons(catalogoContainer, 6);
     }
 
+    desplazarBarraCategoriasAlActivo({ delayMs: 0 });
     if (scroll) {
-        desplazarBarraCategoriasAlActivo({ delayMs: 0, useScrollIntoView: false });
-        seccionCatalogo?.scrollIntoView({ behavior: "smooth", block: "start" });
-        desplazarBarraCategoriasAlActivo({ delayMs: 380, useScrollIntoView: true });
-    } else {
-        desplazarBarraCategoriasAlActivo({ delayMs: 0, useScrollIntoView: true });
+        desplazarHaciaCatalogoCompleto(seccionCatalogo);
     }
 }
 
@@ -1625,7 +1640,8 @@ document.querySelector(".category-dock")?.addEventListener("click", event => {
     const categoria = event.target.closest?.(".category-card[data-categoria]");
     if (!categoria || categoria.dataset.action === "open-special-customization") return;
     event.preventDefault();
-    categoria.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    const dock = event.currentTarget;
+    centrarElementoHorizontalEnContenedor(dock, categoria);
     seleccionarCategoriaDesdeDock(categoria.dataset.categoria, { scroll: true });
 });
 
@@ -2072,7 +2088,7 @@ function cargarCatalogoProductos() {
                 document.querySelectorAll(".catalog-filter").forEach(boton => {
                     boton.classList.toggle("active", normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaInicialCatalogo));
                 });
-                desplazarBarraCategoriasAlActivo({ delayMs: 60, useScrollIntoView: false });
+                desplazarBarraCategoriasAlActivo({ delayMs: 60 });
                 document.querySelectorAll(".category-card[data-categoria]").forEach(boton => {
                     const activa = Boolean(categoriaPendiente) && normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaPendiente);
                     boton.classList.toggle("is-active", activa);
@@ -4355,7 +4371,7 @@ filtrosCatalogo?.addEventListener("click", event => {
     actualizarAmbientacionNavidad(categoriaSeleccionada);
     document.querySelectorAll(".catalog-filter").forEach(boton => boton.classList.remove("active"));
     filtro.classList.add("active");
-    desplazarBarraCategoriasAlActivo({ delayMs: 0, useScrollIntoView: true });
+    desplazarBarraCategoriasAlActivo({ delayMs: 0 });
     document.querySelectorAll(".category-card[data-categoria]").forEach(boton => {
         const activa = normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaSeleccionada);
         boton.classList.toggle("is-active", activa);
