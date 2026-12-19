@@ -1539,6 +1539,7 @@ function activarVistaOfertas({ scroll = false } = {}) {
         actualizarAmbientacionOfertas(true);
         document.querySelectorAll(".catalog-filter").forEach(boton => boton.classList.remove("active"));
         document.querySelector(".catalog-filter[data-offers-filter='true']")?.classList.add("active");
+        desplazarBarraCategoriasAlActivo({ delayMs: scroll ? 380 : 0, useScrollIntoView: true });
         if (subcategoryFiltersContainer) subcategoryFiltersContainer.hidden = true;
         if (offersActiveBar) offersActiveBar.hidden = true;
         mostrarSkeletons(catalogoContainer, 6);
@@ -1551,6 +1552,28 @@ function activarVistaOfertas({ scroll = false } = {}) {
 document.getElementById("btn-ofertas-ver-todo")?.addEventListener("click", desactivarFiltroOfertas);
 document.getElementById("btn-navidad-ver-todo")?.addEventListener("click", mostrarCatalogoGeneralPaginado);
 document.getElementById("btn-newyear-ver-todo")?.addEventListener("click", mostrarCatalogoGeneralPaginado);
+
+function desplazarBarraCategoriasAlActivo({ delayMs = 0, useScrollIntoView = true } = {}) {
+    const ejecutar = () => {
+        const container = document.querySelector("#catalogo-completo .catalog-filters")
+            || document.querySelector(".catalog-filters");
+        const activeBtn = container?.querySelector(".catalog-filter.active");
+        if (!container || !activeBtn) return;
+        window.requestAnimationFrame(() => {
+            if (useScrollIntoView) {
+                activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            } else if (container.scrollWidth > container.clientWidth) {
+                const targetLeft = activeBtn.offsetLeft - (container.clientWidth - activeBtn.offsetWidth) / 2;
+                container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+            }
+        });
+    };
+    if (delayMs > 0) {
+        window.setTimeout(ejecutar, delayMs);
+    } else {
+        ejecutar();
+    }
+}
 
 function seleccionarCategoriaDesdeDock(categoriaSeleccionada, { scroll = true } = {}) {
     if (!categoriaSeleccionada) return;
@@ -1582,7 +1605,11 @@ function seleccionarCategoriaDesdeDock(categoriaSeleccionada, { scroll = true } 
     }
 
     if (scroll) {
+        desplazarBarraCategoriasAlActivo({ delayMs: 0, useScrollIntoView: false });
         seccionCatalogo?.scrollIntoView({ behavior: "smooth", block: "start" });
+        desplazarBarraCategoriasAlActivo({ delayMs: 380, useScrollIntoView: true });
+    } else {
+        desplazarBarraCategoriasAlActivo({ delayMs: 0, useScrollIntoView: true });
     }
 }
 
@@ -2045,6 +2072,7 @@ function cargarCatalogoProductos() {
                 document.querySelectorAll(".catalog-filter").forEach(boton => {
                     boton.classList.toggle("active", normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaInicialCatalogo));
                 });
+                desplazarBarraCategoriasAlActivo({ delayMs: 60, useScrollIntoView: false });
                 document.querySelectorAll(".category-card[data-categoria]").forEach(boton => {
                     const activa = Boolean(categoriaPendiente) && normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaPendiente);
                     boton.classList.toggle("is-active", activa);
@@ -4327,6 +4355,7 @@ filtrosCatalogo?.addEventListener("click", event => {
     actualizarAmbientacionNavidad(categoriaSeleccionada);
     document.querySelectorAll(".catalog-filter").forEach(boton => boton.classList.remove("active"));
     filtro.classList.add("active");
+    desplazarBarraCategoriasAlActivo({ delayMs: 0, useScrollIntoView: true });
     document.querySelectorAll(".category-card[data-categoria]").forEach(boton => {
         const activa = normalizarCategoriaCatalogo(boton.dataset.categoria) === normalizarCategoriaCatalogo(categoriaSeleccionada);
         boton.classList.toggle("is-active", activa);
