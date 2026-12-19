@@ -903,7 +903,13 @@
         <label>Método de pago<select id="order-payment-method"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></label>
         <label>Estado<select id="order-status"><option>Pendiente</option><option>Diseño</option><option>Producción</option><option>Terminado</option><option>Entregado</option><option>Cancelado</option></select></label>
         <label class="form-span-2">Nota de personalización<textarea id="order-note" rows="3" maxlength="500" placeholder="Texto, colores o instrucciones del cliente"></textarea></label>
-        <div class="form-actions form-span-2"><button type="submit" class="button button-primary">Guardar pedido</button><button type="button" class="button button-secondary" data-close-modal>Cancelar</button></div>
+        <div class="form-actions form-span-2 order-modal-actions">
+          <button type="submit" class="button button-primary">Guardar pedido</button>
+          <button type="button" class="button button-secondary" data-close-modal>Cancelar</button>
+          <button type="button" class="button button-danger order-delete-btn" id="order-delete-btn" hidden>
+            <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Eliminar pedido
+          </button>
+        </div>
         <p class="form-message form-span-2" id="order-form-message" role="status"></p>
       </form>
     </section>

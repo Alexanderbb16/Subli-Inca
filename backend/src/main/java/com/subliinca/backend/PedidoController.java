@@ -22,9 +22,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class PedidoController {
 
     private final PedidoRepository pedidoRepository;
+    private final MovimientoInventarioRepository movimientoInventarioRepository;
 
-    public PedidoController(PedidoRepository pedidoRepository) {
+    public PedidoController(
+            PedidoRepository pedidoRepository,
+            MovimientoInventarioRepository movimientoInventarioRepository) {
         this.pedidoRepository = pedidoRepository;
+        this.movimientoInventarioRepository = movimientoInventarioRepository;
     }
 
     @PostMapping
@@ -137,8 +141,14 @@ public class PedidoController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
     public void eliminarPedido(@PathVariable Long id) {
-        pedidoRepository.delete(buscarPedido(id));
+        Pedido pedido = buscarPedido(id);
+        movimientoInventarioRepository.deleteByPedidoId(String.valueOf(id));
+        if (pedido.getCodigo() != null && !pedido.getCodigo().isBlank()) {
+            movimientoInventarioRepository.deleteByPedidoCodigo(pedido.getCodigo().trim());
+        }
+        pedidoRepository.delete(pedido);
     }
 
     @DeleteMapping

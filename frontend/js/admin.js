@@ -6255,6 +6255,12 @@ function openManualOrderForm(mode = "order", selectedDesign = null, existingOrde
     manualOrderForm.querySelector('button[type="submit"]').textContent = existingOrder
         ? "Guardar cambios"
         : mode === "sale" ? "Registrar venta" : "Guardar pedido";
+    const deleteOrderBtn = document.getElementById("order-delete-btn");
+    if (deleteOrderBtn) {
+        deleteOrderBtn.hidden = !existingOrder;
+        deleteOrderBtn.disabled = false;
+        deleteOrderBtn.innerHTML = '<i class="fa-regular fa-trash-can" aria-hidden="true"></i> Eliminar pedido';
+    }
     document.getElementById("order-status").disabled = mode === "sale";
     clearUploadPreview("orderReference");
     renderOrderModalItemsBreakdown(existingOrder);
@@ -8169,6 +8175,125 @@ async function deleteOrderFromServer(orderId, { silent = false } = {}) {
     }
 }
 
+async function deleteCurrentEditingOrder() {
+    if (!state.editingOrderId) return;
+    const order = state.orders.find(item => String(item.id) === String(state.editingOrderId));
+    if (!order) return;
+
+    const codeLabel = order.code
+        ? (String(order.code).startsWith("#") ? String(order.code) : `#${order.code}`)
+        : `#${order.id}`;
+    const hasDeductedStock = isOrderStockDeducted(order);
+    const stockNote = hasDeductedStock
+        ? "\n• El stock descontado en producción se restituirá automáticamente en Inventario."
+        : "";
+    const confirmed = window.confirm(
+        `¿Eliminar permanentemente el pedido ${codeLabel} (${order.customer || "Cliente"})?\n\n`
+        + `• También se eliminará de Ventas, Clientes y los movimientos asociados.${stockNote}\n\n`
+        + "Esta acción no se puede deshacer."
+    );
+    if (!confirmed) return;
+
+    const deleteBtn = document.getElementById("order-delete-btn");
+    const message = document.getElementById("order-form-message");
+    if (message) message.textContent = "";
+    if (deleteBtn) {
+        deleteBtn.disabled = true;
+        deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Eliminando...';
+    }
+
+    try {
+        if (isNumericServerId(order.id)) {
+            const response = await fetchAdmin(`/api/pedidos/${encodeURIComponent(order.id)}`, {
+                method: "DELETE"
+            });
+            if (!response.ok && response.status !== 404) {
+                let serverMsg = "";
+                try {
+                    const errBody = await response.json();
+                    serverMsg = errBody?.message || "";
+                } catch {
+                    // Sin cuerpo JSON
+                }
+                throw new Error(serverMsg || `No se pudo eliminar el pedido en el servidor (${response.status}).`);
+            }
+        }
+
+        let nextInventory = state.inventory;
+        let changedInventory = [];
+        if (hasDeductedStock) {
+            const restoredLines = Array.isArray(order.stockConsumption) && order.stockConsumption.length
+                ? order.stockConsumption
+                : calculateConsumption(order);
+            nextInventory = state.inventory.map(item => {
+                const line = restoredLines.find(entry => String(entry.inventoryItemId) === String(item.id));
+                if (!line) return item;
+                const updatedItem = { ...item, stock: Math.max(0, Number((Number(item.stock) + line.quantity).toFixed(2))) };
+                changedInventory.push(updatedItem);
+                return updatedItem;
+            });
+        }
+
+        const nextOrders = state.orders.filter(item => String(item.id) !== String(order.id));
+        const nextMovements = state.movements.filter(mov =>
+            String(mov.orderId) !== String(order.id)
+            && (!order.code || String(mov.orderCode) !== String(order.code))
+        );
+
+        persistERPData({
+            orders: nextOrders,
+            inventory: nextInventory,
+            movements: nextMovements
+        });
+
+        try {
+            const rawLegacySales = localStorage.getItem(SALES_STORAGE_KEY);
+            if (rawLegacySales) {
+                const parsed = JSON.parse(rawLegacySales);
+                const list = Array.isArray(parsed) ? parsed : parsed?.sales;
+                if (Array.isArray(list)) {
+                    const filtered = list.filter(sale => {
+                        const linked = sale?.order || sale?.pedido || {};
+                        const sId = String(sale?.orderId ?? linked?.id ?? "");
+                        const sCode = String(sale?.orderCode ?? sale?.codigo ?? linked?.code ?? linked?.codigo ?? "");
+                        return sId !== String(order.id) && (!order.code || sCode !== String(order.code));
+                    });
+                    localStorage.setItem(SALES_STORAGE_KEY, JSON.stringify(Array.isArray(parsed) ? filtered : { ...parsed, sales: filtered }));
+                }
+            }
+        } catch {
+            // Ignora errores de caché heredada de ventas
+        }
+
+        if (changedInventory.length && state.apiStatus !== "offline") {
+            await syncInventoryItemsToServer(changedInventory, { silent: true });
+        }
+        if (state.apiStatus !== "offline") {
+            await Promise.all([loadOrders(), loadMovements()]);
+            renderAllViews();
+        }
+
+        state.editingOrderId = null;
+        closeModal(orderModal);
+        showAdminToast(
+            hasDeductedStock
+                ? `Pedido ${codeLabel} eliminado y stock restituido.`
+                : `Pedido ${codeLabel} eliminado correctamente.`,
+            "success",
+            3500
+        );
+    } catch (error) {
+        console.error("Error al eliminar pedido:", error);
+        if (message) message.textContent = error.message || "No se pudo eliminar el pedido.";
+        showAdminToast(error.message || "No se pudo eliminar el pedido.", "error", 4000);
+    } finally {
+        if (deleteBtn) {
+            deleteBtn.disabled = false;
+            deleteBtn.innerHTML = '<i class="fa-regular fa-trash-can" aria-hidden="true"></i> Eliminar pedido';
+        }
+    }
+}
+
 function exportBackup() {
     const message = document.getElementById("backup-message");
     const backup = {
@@ -9257,6 +9382,7 @@ document.getElementById("design-image").addEventListener("change", event => {
 });
 productForm.addEventListener("submit", submitProduct);
 manualOrderForm.addEventListener("submit", submitManualOrder);
+document.getElementById("order-delete-btn")?.addEventListener("click", deleteCurrentEditingOrder);
 inventoryForm.addEventListener("submit", submitInventory);
 paymentForm.addEventListener("submit", submitPayment);
 designForm.addEventListener("submit", submitDesign);
