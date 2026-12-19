@@ -223,7 +223,7 @@ function prepararTarjetaProducto(tarjeta, producto) {
         etiquetaNavidad.className = descuento > 0
             ? "navidad-edition-badge is-top-right"
             : "navidad-edition-badge";
-        etiquetaNavidad.textContent = "🎁 Ed. Navidad";
+        etiquetaNavidad.textContent = descuento > 0 ? "🎁 Ed. Navidad" : "🎁 Edición Navidad";
         imagenProducto.appendChild(etiquetaNavidad);
     } else if (esCategoriaAnoNuevo(producto.categoria) && imagenProducto && !imagenProducto.querySelector(".newyear-edition-badge")) {
         const etiquetaAnoNuevo = document.createElement("span");

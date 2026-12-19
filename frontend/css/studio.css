@@ -9549,7 +9549,7 @@ html body .products-grid .product-card .product-actions {
   gap: 6px !important;
 }
 
-/* 2) Insignias de temporada ("Ed. Navidad" / "Edición 2027") fijadas en esquina superior derecha */
+/* 2) Insignias de temporada: izquierda sin descuento, derecha (.is-top-right) cuando convive con -XX% */
 html body .product-card .product-image > .product-discount-badge {
   position: absolute !important;
   top: 8px !important;
@@ -9562,8 +9562,8 @@ html body .product-card .product-image > .navidad-edition-badge,
 html body .product-card .product-image > .newyear-edition-badge {
   position: absolute !important;
   top: 8px !important;
-  right: 8px !important;
-  left: auto !important;
+  left: 8px !important;
+  right: auto !important;
   transform: none !important;
   z-index: 3 !important;
   margin: 0 !important;
@@ -9577,6 +9577,11 @@ html body .product-card .product-image > .newyear-edition-badge {
   gap: 4px !important;
   white-space: nowrap !important;
   overflow: visible !important;
+}
+html body .product-card .product-image > .navidad-edition-badge.is-top-right,
+html body .product-card .product-image > .newyear-edition-badge.is-top-right {
+  left: auto !important;
+  right: 8px !important;
 }
 html body .navidad-theme-active .product-card .product-image > .navidad-edition-badge {
   display: inline-flex !important;
@@ -9595,8 +9600,8 @@ html body .newyear-theme-active .product-card .product-image > .newyear-edition-
   html body .product-card .product-image > .navidad-edition-badge,
   html body .product-card .product-image > .newyear-edition-badge {
     top: 6px !important;
-    right: 6px !important;
-    left: auto !important;
+    left: 6px !important;
+    right: auto !important;
     transform: none !important;
     padding: 3px 6px !important;
     font-size: 9px !important;
@@ -9604,6 +9609,11 @@ html body .newyear-theme-active .product-card .product-image > .newyear-edition-
     gap: 3px !important;
     white-space: nowrap !important;
     overflow: visible !important;
+  }
+  html body .product-card .product-image > .navidad-edition-badge.is-top-right,
+  html body .product-card .product-image > .newyear-edition-badge.is-top-right {
+    left: auto !important;
+    right: 6px !important;
   }
 }
 
