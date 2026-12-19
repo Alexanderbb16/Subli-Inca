@@ -2735,6 +2735,9 @@ body.qv-open > .wishlist-floating-button {
     margin-right: auto !important;
     transform: translateX(-2.2%) !important;
   }
+  #productos {
+    scroll-margin-top: 84px;
+  }
   #catalogo-completo {
     scroll-margin-top: 132px;
   }

@@ -954,6 +954,18 @@ document.querySelectorAll("[data-smooth-scroll]").forEach(enlace => {
     });
 });
 
+document.querySelectorAll('a.hero-cta-primary[href="#productos"]').forEach(enlace => {
+    enlace.addEventListener("click", event => {
+        const destino = document.getElementById("productos");
+        if (!destino || destino.hidden) return;
+        event.preventDefault();
+        const header = document.querySelector(".site-header, header");
+        const headerHeight = header ? header.getBoundingClientRect().height : 0;
+        const targetTop = window.scrollY + destino.getBoundingClientRect().top - headerHeight;
+        window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    });
+});
+
 function obtenerCategoriaInicialCatalogo(productos) {
     const activos = (Array.isArray(productos) ? productos : []).filter(p => p?.activo === true);
     if (activos.some(p => coincideCategoria(p, "Polos"))) return "Polos";
