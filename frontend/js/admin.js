@@ -8156,6 +8156,10 @@ async function loadActiveSession() {
     }
 }
 
+function isNumericServerId(id) {
+    return /^\d+$/.test(String(id ?? "").trim());
+}
+
 async function deleteOrderFromServer(orderId, { silent = false } = {}) {
     if (state.apiStatus === "offline" || !isNumericServerId(orderId)) return false;
     try {
