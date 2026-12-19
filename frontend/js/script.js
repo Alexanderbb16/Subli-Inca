@@ -217,14 +217,19 @@ function prepararTarjetaProducto(tarjeta, producto) {
         etiquetaOferta.className = "product-discount-badge";
         etiquetaOferta.textContent = `-${descuento}%`;
         imagenProducto.appendChild(etiquetaOferta);
-    } else if (descuento === 0 && esCategoriaNavidad(producto.categoria) && imagenProducto && !imagenProducto.querySelector(".navidad-edition-badge")) {
+    }
+    if (esCategoriaNavidad(producto.categoria) && imagenProducto && !imagenProducto.querySelector(".navidad-edition-badge")) {
         const etiquetaNavidad = document.createElement("span");
-        etiquetaNavidad.className = "navidad-edition-badge";
+        etiquetaNavidad.className = descuento > 0
+            ? "navidad-edition-badge is-top-right"
+            : "navidad-edition-badge";
         etiquetaNavidad.textContent = "🎁 Edición Navidad";
         imagenProducto.appendChild(etiquetaNavidad);
-    } else if (descuento === 0 && esCategoriaAnoNuevo(producto.categoria) && imagenProducto && !imagenProducto.querySelector(".newyear-edition-badge")) {
+    } else if (esCategoriaAnoNuevo(producto.categoria) && imagenProducto && !imagenProducto.querySelector(".newyear-edition-badge")) {
         const etiquetaAnoNuevo = document.createElement("span");
-        etiquetaAnoNuevo.className = "newyear-edition-badge";
+        etiquetaAnoNuevo.className = descuento > 0
+            ? "newyear-edition-badge is-top-right"
+            : "newyear-edition-badge";
         etiquetaAnoNuevo.textContent = "✦ Edición 2027";
         imagenProducto.appendChild(etiquetaAnoNuevo);
     }

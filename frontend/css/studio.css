@@ -6376,7 +6376,7 @@ body.mug-is-dragging * {
     opacity:0
   }
 }
-.ofertas-theme-active .product-discount-badge {
+.product-discount-badge {
   animation:badgePromoPulse 2.4s ease-in-out infinite
 }
 @keyframes badgePromoPulse {
@@ -6394,7 +6394,7 @@ body.mug-is-dragging * {
   .ofertas-banner-emblem,
   .ofertas-corner-ornament,
   .ofertas-particle,
-  .ofertas-theme-active .product-discount-badge,
+  .product-discount-badge,
   #ofertas-banner.is-visible {
     animation:none!important
   }
@@ -9571,8 +9571,32 @@ html body .product-card .product-image > .newyear-edition-badge {
   width: auto;
   align-self: auto;
 }
+html body .product-card .product-image > .newyear-edition-badge.is-top-right,
+html body .product-card .product-image > .navidad-edition-badge.is-top-right {
+  left: auto !important;
+  right: 8px !important;
+}
 html body .newyear-theme-active .product-card .product-image > .newyear-edition-badge {
   display: inline-flex !important;
+}
+@media (max-width: 480px) {
+  html body .product-card .product-image > .product-discount-badge {
+    top: 6px !important;
+    left: 6px !important;
+    padding: 3px 7px !important;
+    font-size: 10px !important;
+  }
+  html body .product-card .product-image > .newyear-edition-badge.is-top-right,
+  html body .product-card .product-image > .navidad-edition-badge.is-top-right {
+    top: 6px !important;
+    right: 6px !important;
+    padding: 3px 6px !important;
+    font-size: 9.5px !important;
+    max-width: calc(100% - 62px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 /* 3) Vista rápida: estructura limpia bloqueada sin transiciones ni flex vertical */
