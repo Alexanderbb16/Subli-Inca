@@ -8058,7 +8058,8 @@ body {
   text-align:center;
   font-size:18px
 }
-.sidebar-badge[hidden] {
+.sidebar-badge[hidden],
+.notification-count[hidden] {
   display:none !important
 }
 .sidebar-badge.sidebar-badge--stock {

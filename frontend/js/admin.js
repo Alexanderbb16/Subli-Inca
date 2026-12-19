@@ -1531,15 +1531,22 @@ function getCriticalStockItems(inventory = state.inventory) {
 function updatePendingIndicators() {
     const count = getPendingOrders().length;
     const pendingBadge = document.getElementById("pending-orders-badge");
-    if (pendingBadge) pendingBadge.textContent = String(count);
+    if (pendingBadge) {
+        pendingBadge.textContent = String(count);
+        pendingBadge.hidden = count <= 0;
+    }
     const lowStock = getCriticalStockItems().length;
     const lowBadge = document.getElementById("low-stock-badge");
     if (lowBadge) {
         lowBadge.textContent = String(lowStock);
         lowBadge.hidden = lowStock <= 0;
     }
+    const totalNotifications = count + lowStock;
     const notifBadge = document.getElementById("notification-count");
-    if (notifBadge) notifBadge.textContent = String(count + lowStock);
+    if (notifBadge) {
+        notifBadge.textContent = String(totalNotifications);
+        notifBadge.hidden = totalNotifications <= 0;
+    }
     const ordersCount = document.getElementById("orders-result-count");
     if (ordersCount) ordersCount.textContent = `${state.orders.length} ${state.orders.length === 1 ? "pedido" : "pedidos"}`;
     if (typeof renderNotificationPopover === "function") renderNotificationPopover();
